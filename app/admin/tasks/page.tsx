@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { getTasksList } from "@/lib/tasks/queries";
 import { getProjectsList, getActiveEmployees } from "@/lib/projects/queries";
 import { TasksClient } from "./tasks-client";
-import { Loader2 } from "lucide-react";
+import { PageSkeleton } from "@/components/skeleton";
 
 async function TasksContent() {
   await connection();
@@ -37,12 +37,7 @@ async function TasksContent() {
 export default function AdminTasksPage() {
   return (
     <Suspense
-      fallback={
-        <div className="p-16 text-center text-slate-400 flex flex-col items-center justify-center gap-3 text-xs">
-          <Loader2 className="w-5 h-5 animate-spin text-amber-400" />
-          <span>Loading tasks, blockers, and project issues...</span>
-        </div>
-      }
+      fallback={<PageSkeleton />}
     >
       <TasksContent />
     </Suspense>

@@ -3,8 +3,8 @@ import { connection } from "next/server";
 import { getCollectionsOverviewData, getExportBillingData } from "@/lib/billing/queries";
 import { CollectionsClient } from "./collections-client";
 import { createClient } from "@/lib/supabase/server";
-import { Loader2 } from "lucide-react";
 import { computeInvoiceCalculation, getTodayISTString } from "@/lib/rules/billing";
+import { PageSkeleton } from "@/components/skeleton";
 
 async function CollectionsPageContent() {
   await connection();
@@ -95,12 +95,7 @@ async function CollectionsPageContent() {
 export default function AdminCollectionsPage() {
   return (
     <Suspense
-      fallback={
-        <div className="p-16 text-center text-slate-400 flex flex-col items-center justify-center gap-3 text-xs">
-          <Loader2 className="w-5 h-5 animate-spin text-amber-400" />
-          <span>Loading customer billing, aging buckets, and collections...</span>
-        </div>
-      }
+      fallback={<PageSkeleton />}
     >
       <CollectionsPageContent />
     </Suspense>

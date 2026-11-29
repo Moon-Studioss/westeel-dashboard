@@ -5,19 +5,8 @@ import { useRouter } from "next/navigation";
 import { submitSiteReportAction } from "@/lib/site-reports/actions";
 import { compressSitePhoto } from "@/lib/site-reports/compression";
 import { DELAY_REASONS, DELAY_REASON_LABELS } from "@/lib/projects/types";
-import {
-  Camera,
-  Upload,
-  CheckCircle2,
-  AlertTriangle,
-  Loader2,
-  Trash2,
-  Sparkles,
-  FileText,
-  Building2,
-  Users,
-  Package,
-} from "lucide-react";
+import { Camera, Upload, CheckCircle2, AlertTriangle, Loader2, Trash2, FileText, Building2, Users, Package } from "lucide-react";
+import { PageHeader } from "@/components/page-kit";
 
 interface ProjectOption {
   id: string;
@@ -285,35 +274,21 @@ export function SiteReportForm({ projects, prefilledReport }: SiteReportFormProp
 
   return (
     <div className="max-w-xl mx-auto space-y-6">
-      {/* Title Header */}
-      <div className="border-b border-slate-800 pb-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Camera className="w-5 h-5 text-amber-400" />
-            <h1 className="text-lg font-bold text-slate-100 tracking-tight">
-              {prefilledReport ? "Edit Site Report" : "Daily Site Report"}
-            </h1>
-          </div>
-          {hasDraftRestored && !prefilledReport && (
-            <div className="flex items-center gap-2">
-              <span className="text-[11px] text-amber-400 flex items-center gap-1">
-                <Sparkles className="w-3 h-3" />
-                <span>Draft Restored</span>
-              </span>
-              <button
-                type="button"
-                onClick={clearDraft}
-                className="text-[10px] text-slate-400 hover:text-slate-200 underline"
-              >
-                Clear
+      <PageHeader
+        title={prefilledReport ? "Edit site report" : "Daily site report"}
+        summary="Today's work, headcount, materials and photos."
+        action={
+          hasDraftRestored &&
+          !prefilledReport && (
+            <span className="text-xs text-slate-500">
+              Draft restored ·{" "}
+              <button type="button" onClick={clearDraft} className="underline hover:text-slate-900 cursor-pointer">
+                Start over
               </button>
-            </div>
-          )}
-        </div>
-        <p className="text-xs text-slate-400 mt-1">
-          Log daily site progress, workforce headcount, material status, and construction photos.
-        </p>
-      </div>
+            </span>
+          )
+        }
+      />
 
       {/* Global Error & Success Banners */}
       {errorMessage && (

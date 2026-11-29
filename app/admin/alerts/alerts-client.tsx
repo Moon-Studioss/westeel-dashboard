@@ -3,14 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { AlertItem } from "@/lib/rules/alerts";
-import {
-  AlertCircle,
-  Clock,
-  Search,
-  CheckCircle2,
-  ArrowRight,
-  ShieldAlert,
-} from "lucide-react";
+import { Search, CheckCircle2, ChevronRight } from "lucide-react";
+import { EmptyState, PageHeader, StatusDot, StatusTabs } from "@/components/page-kit";
 
 interface AlertsClientProps {
   initialAlerts: AlertItem[];
@@ -40,188 +34,108 @@ export function AlertsClient({ initialAlerts, projects }: AlertsClientProps) {
   const criticalCount = initialAlerts.filter((a) => a.severity === "critical").length;
   const highCount = initialAlerts.filter((a) => a.severity === "high").length;
   const warningCount = initialAlerts.filter((a) => a.severity === "warning").length;
+  const tabs = [
+    { key: "all", label: "All", count: initialAlerts.length },
+    { key: "critical", label: "Critical", count: criticalCount },
+    { key: "high", label: "High", count: highCount },
+    { key: "warning", label: "Warning", count: warningCount },
+  ];
+  const filtersOn = searchTerm !== "" || severityFilter !== "all" || typeFilter !== "all" || projectFilter !== "all";
+  const summary =
+    initialAlerts.length === 0
+      ? "All clear"
+      : [criticalCount && `${criticalCount} critical`, highCount && `${highCount} high`, warningCount && `${warningCount} warnings`]
+          .filter(Boolean)
+          .join(" · ");
 
   return (
-    <div className="space-y-6 max-w-6xl">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-800 pb-5">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-xl font-bold tracking-tight text-slate-100">
-              Operational Alerts
-            </h1>
-            <span className="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-mono border border-slate-700">
-              {initialAlerts.length} total
-            </span>
+    <div className="space-y-6">
+      <PageHeader title="Alerts" summary={summary} />
+
+      {initialAlerts.length > 0 && (
+        <div className="flex flex-col lg:flex-row lg:items-center gap-3">
+          <StatusTabs label="Filter by severity" tabs={tabs} value={severityFilter} onChange={setSeverityFilter} />
+          <div className="flex flex-wrap gap-2 lg:ml-auto">
+            <div className="relative flex-1 min-w-48 sm:w-64 sm:flex-none">
+              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+              <label htmlFor="alert-search" className="sr-only">Search alerts</label>
+              <input
+                id="alert-search"
+                type="search"
+                placeholder="Search alerts"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full h-10 pl-9 pr-3 rounded-xl text-sm"
+              />
+            </div>
+            <label htmlFor="alert-type" className="sr-only">Type</label>
+            <select id="alert-type" value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="h-10 px-3 rounded-xl text-sm cursor-pointer">
+              <option value="all">All types</option>
+              <option value="blocked_task">Blocked tasks</option>
+              <option value="overdue_task">Overdue tasks</option>
+              <option value="delayed_project">Delayed projects</option>
+              <option value="missing_site_report">Missing site reports</option>
+              <option value="pending_drawing">Pending drawings</option>
+            </select>
+            <label htmlFor="alert-project" className="sr-only">Project</label>
+            <select id="alert-project" value={projectFilter} onChange={(e) => setProjectFilter(e.target.value)} className="h-10 px-3 rounded-xl text-sm cursor-pointer max-w-56">
+              <option value="all">All projects</option>
+              {projects.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.code} {p.name}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
-      </div>
+      )}
 
-      {/* Severity Metric Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="p-3.5 rounded-xl border border-rose-800/80 bg-rose-950/20">
-          <div className="text-[11px] font-medium text-rose-300 uppercase tracking-wider flex items-center justify-between">
-            <span>Critical Alerts</span>
-            <ShieldAlert className="w-3.5 h-3.5 text-rose-400" />
-          </div>
-          <div className="text-2xl font-bold text-rose-400 font-mono mt-1">
-            {criticalCount}
-          </div>
-          <div className="text-[10px] text-slate-400 mt-1">Halted work / Blockers</div>
-        </div>
-
-        <div className="p-3.5 rounded-xl border border-amber-800/80 bg-amber-950/20">
-          <div className="text-[11px] font-medium text-amber-300 uppercase tracking-wider flex items-center justify-between">
-            <span>High Severity</span>
-            <AlertCircle className="w-3.5 h-3.5 text-amber-400" />
-          </div>
-          <div className="text-2xl font-bold text-amber-400 font-mono mt-1">
-            {highCount}
-          </div>
-          <div className="text-[10px] text-slate-400 mt-1">Delays &amp; missing reports</div>
-        </div>
-
-        <div className="p-3.5 rounded-xl border border-slate-800 bg-slate-900/60">
-          <div className="text-[11px] font-medium text-slate-400 uppercase tracking-wider flex items-center justify-between">
-            <span>Warnings</span>
-            <Clock className="w-3.5 h-3.5 text-slate-400" />
-          </div>
-          <div className="text-2xl font-bold text-slate-200 font-mono mt-1">
-            {warningCount}
-          </div>
-          <div className="text-[10px] text-slate-500 mt-1">Pending reviews &amp; approvals</div>
-        </div>
-      </div>
-
-      {/* Filter and Search Bar */}
-      <div className="flex flex-col md:flex-row gap-3">
-        <div className="relative flex-1">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input
-            type="text"
-            placeholder="Search alert title, project, or assignee..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 bg-slate-900/80 border border-slate-800 rounded-lg text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-amber-500"
+      <div className="glass-panel rounded-2xl overflow-hidden">
+        {initialAlerts.length === 0 ? (
+          <EmptyState icon={<CheckCircle2 />} title="All clear" text="Nothing needs your attention right now." />
+        ) : filteredAlerts.length === 0 ? (
+          <EmptyState
+            title="No alerts match these filters"
+            action={
+              filtersOn && (
+                <button
+                  onClick={() => {
+                    setSearchTerm("");
+                    setSeverityFilter("all");
+                    setTypeFilter("all");
+                    setProjectFilter("all");
+                  }}
+                  className="h-9 px-4 btn-spatial-glass text-xs cursor-pointer"
+                >
+                  Clear filters
+                </button>
+              )
+            }
           />
-        </div>
-
-        <div className="flex flex-wrap gap-2">
-          <select
-            value={severityFilter}
-            onChange={(e) => setSeverityFilter(e.target.value)}
-            className="px-3 py-2 bg-slate-900/80 border border-slate-800 rounded-lg text-xs text-slate-200 focus:outline-none focus:border-amber-500 cursor-pointer"
-          >
-            <option value="all">All Severities</option>
-            <option value="critical">Critical Only</option>
-            <option value="high">High Severity</option>
-            <option value="warning">Warnings</option>
-          </select>
-
-          <select
-            value={typeFilter}
-            onChange={(e) => setTypeFilter(e.target.value)}
-            className="px-3 py-2 bg-slate-900/80 border border-slate-800 rounded-lg text-xs text-slate-200 focus:outline-none focus:border-amber-500 cursor-pointer"
-          >
-            <option value="all">All Alert Types</option>
-            <option value="blocked_task">Blocked Tasks / Issues</option>
-            <option value="overdue_task">Overdue Tasks</option>
-            <option value="delayed_project">Delayed Projects</option>
-            <option value="missing_site_report">Missing Site Reports</option>
-            <option value="pending_drawing">Pending Drawings</option>
-          </select>
-
-          <select
-            value={projectFilter}
-            onChange={(e) => setProjectFilter(e.target.value)}
-            className="px-3 py-2 bg-slate-900/80 border border-slate-800 rounded-lg text-xs text-slate-200 focus:outline-none focus:border-amber-500 cursor-pointer"
-          >
-            <option value="all">All Projects</option>
-            {projects.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.code} - {p.name}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
-
-      {/* Alerts Feed */}
-      <div className="space-y-3">
-        {filteredAlerts.length === 0 ? (
-          <div className="bg-slate-900/40 border border-slate-800 rounded-xl p-12 text-center text-slate-400 text-xs">
-            <CheckCircle2 className="w-8 h-8 mx-auto mb-2 text-emerald-400" />
-            <p className="font-semibold text-slate-200">No alerts matching your criteria.</p>
-            <p className="text-[11px] text-slate-500 mt-1">
-              Change your filters or search terms to inspect other alert categories.
-            </p>
-          </div>
         ) : (
-          filteredAlerts.map((alert) => {
-            const isCritical = alert.severity === "critical";
-            const isHigh = alert.severity === "high";
-
-            return (
-              <div
-                key={alert.id}
-                className={`p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition ${
-                  isCritical
-                    ? "bg-rose-950/30 border-rose-800 text-rose-200"
-                    : isHigh
-                    ? "bg-amber-950/20 border-amber-800/80 text-amber-200"
-                    : "bg-slate-900/60 border-slate-800 text-slate-300"
-                }`}
-              >
-                <div className="space-y-1.5 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span
-                      className={`text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded ${
-                        isCritical
-                          ? "bg-rose-500 text-slate-950"
-                          : isHigh
-                          ? "bg-amber-500 text-slate-950"
-                          : "bg-slate-700 text-slate-200"
-                      }`}
-                    >
-                      {alert.severity}
-                    </span>
-
-                    {alert.project_code && (
-                      <span className="font-mono text-xs px-2 py-0.5 rounded bg-slate-800 text-amber-400 font-bold border border-slate-700">
-                        {alert.project_code}
-                      </span>
-                    )}
-
-                    <span className="font-semibold text-sm text-slate-100">
-                      {alert.title}
-                    </span>
+          <ul>
+            {filteredAlerts.map((alert) => (
+              <li key={alert.id} className="border-t border-[var(--line)] first:border-0">
+                <Link href={alert.source_url} className="flex items-start gap-4 px-5 py-4 hover:bg-[var(--hover)] transition-colors">
+                  <div className="flex-1 min-w-0">
+                    <div className="font-medium text-slate-900">{alert.title}</div>
+                    <p className="text-sm text-slate-600 mt-0.5">{alert.description}</p>
+                    <div className="text-xs text-slate-500 mt-1">
+                      {[alert.project_code && `${alert.project_code} ${alert.project_name ?? ""}`.trim(), alert.assigned_person, `${alert.age_days} ${alert.age_days === 1 ? "day" : "days"} old`]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </div>
                   </div>
-
-                  <p className="text-xs text-slate-300">{alert.description}</p>
-
-                  <div className="flex flex-wrap items-center gap-4 text-[11px] text-slate-400 pt-0.5">
-                    <span>Age: {alert.age_days} days</span>
-                    {alert.assigned_person && (
-                      <span>Assigned to: {alert.assigned_person}</span>
-                    )}
-                    {alert.project_name && (
-                      <span>Project: {alert.project_name}</span>
-                    )}
+                  <div className="shrink-0 flex items-center gap-3 pt-0.5">
+                    <StatusDot tone={alert.severity === "critical" ? "bad" : alert.severity === "high" ? "warn" : "neutral"}>
+                      <span className="capitalize">{alert.severity}</span>
+                    </StatusDot>
+                    <ChevronRight className="w-4 h-4 text-slate-400" />
                   </div>
-                </div>
-
-                <div className="shrink-0">
-                  <Link
-                    href={alert.source_url}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition"
-                  >
-                    <span>View Record</span>
-                    <ArrowRight className="w-3.5 h-3.5 text-amber-400" />
-                  </Link>
-                </div>
-              </div>
-            );
-          })
+                </Link>
+              </li>
+            ))}
+          </ul>
         )}
       </div>
     </div>

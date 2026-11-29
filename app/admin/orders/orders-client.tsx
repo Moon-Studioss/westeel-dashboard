@@ -14,25 +14,8 @@ import {
 } from "@/lib/costs/actions";
 import { uploadDocumentAction, getSignedDocumentUrlAction } from "@/lib/documents/actions";
 import { formatPaise, rupeesToPaise } from "@/lib/money";
-import {
-  ShoppingBag,
-  Truck,
-  Plus,
-  Edit2,
-  Calendar,
-  AlertTriangle,
-  CheckCircle2,
-  Clock,
-  Search,
-  Filter,
-  Loader2,
-  Check,
-  X,
-  Download,
-  Building2,
-  Layers,
-  Paperclip,
-} from "lucide-react";
+import { ShoppingBag, Truck, Plus, Search, Loader2, Check, X, ChevronRight } from "lucide-react";
+import { EmptyState, PageHeader, StatusDot, StatusTabs, shortDate } from "@/components/page-kit";
 
 export interface QueueOrderItem {
   id: string;
@@ -186,6 +169,20 @@ export function OrdersClient({
     .filter((o) => o.fulfilment_status !== "cancelled")
     .reduce((acc, o) => acc + rupeesToPaise(o.amount_excl_gst), 0);
 
+  const countStatus = (st: string) => orders.filter((o) => o.fulfilment_status === st).length;
+  const tabs = [
+    { key: "all", label: "All", count: totalOrdersCount },
+    { key: "late_issue", label: "Late or issue", count: lateOrdersCount },
+    { key: "ordered", label: "Ordered", count: countStatus("ordered") },
+    { key: "in_progress", label: "In progress", count: countStatus("in_progress") },
+    { key: "partially_fulfilled", label: "Part delivered", count: countStatus("partially_fulfilled") },
+    { key: "fulfilled", label: "Delivered", count: countStatus("fulfilled") },
+    { key: "cancelled", label: "Cancelled", count: countStatus("cancelled") },
+  ].filter((t) => t.count > 0 || t.key === "all" || t.key === "late_issue");
+  const statusTone = (st: string) =>
+    st === "fulfilled" ? "good" : st === "issue" ? "bad" : st === "in_progress" || st === "partially_fulfilled" ? "info" : "neutral";
+  const filtersOn = searchQuery !== "" || statusFilter !== "all" || kindFilter !== "all" || projectFilter !== "all";
+
   // Handlers
   async function handleCreateOrder(e: React.FormEvent) {
     e.preventDefault();
@@ -264,266 +261,166 @@ export function OrdersClient({
   }
 
   return (
-    <div className="space-y-8">
-      {/* HEADER */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-bold text-slate-100 flex items-center gap-2">
-            <ShoppingBag className="w-6 h-6 text-amber-400" />
-            Vendor Orders &amp; Purchase Queue
-          </h1>
-        </div>
-
-        {canManageOrders && (
-          <button
-            onClick={() => setIsCreateModalOpen(true)}
-            className="fab px-4 py-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-2 transition cursor-pointer self-start sm:self-auto shadow-md shadow-blue-600/25"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Create Vendor Order</span>
-          </button>
-        )}
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        title="Vendor orders"
+        summary={
+          totalOrdersCount === 0
+            ? "No orders yet"
+            : `${inProgressCount} open${lateOrdersCount ? ` · ${lateOrdersCount} late or with an issue` : ""} · ${formatPaise(totalCommittedPaise)} committed (ex-GST)`
+        }
+        action={
+          canManageOrders && (
+            <button onClick={() => setIsCreateModalOpen(true)} className="fab inline-flex items-center gap-2 px-4 h-10 rounded-full bg-blue-600 text-white text-sm font-medium cursor-pointer">
+              <Plus className="w-4 h-4" />
+              <span>New order</span>
+            </button>
+          )
+        }
+      />
 
       {actionError && (
-        <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-xs flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <AlertTriangle className="w-4 h-4 shrink-0" />
-            <span>{actionError}</span>
-          </div>
-          <button
-            onClick={() => setActionError(null)}
-            className="text-red-400 hover:text-red-200 cursor-pointer"
-          >
+        <div role="alert" className="p-3 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 text-sm flex items-center justify-between gap-3">
+          <span>{actionError}</span>
+          <button onClick={() => setActionError(null)} aria-label="Dismiss" className="text-rose-700 cursor-pointer">
             <X className="w-4 h-4" />
           </button>
         </div>
       )}
 
-      {/* KPI ROW */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Total Orders */}
-        <div className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800/80 backdrop-blur-sm">
-          <div className="text-xs text-slate-400 font-medium flex items-center gap-1.5 mb-1">
-            <ShoppingBag className="w-3.5 h-3.5 text-blue-400" />
-            Total Orders Placed
-          </div>
-          <div className="text-2xl font-bold font-mono text-slate-100">{totalOrdersCount}</div>
-          <div className="mt-2 text-[11px] text-slate-400">
-            Across {projects.length} active projects
+      {totalOrdersCount > 0 && (
+        <div className="flex flex-col lg:flex-row lg:items-center gap-3">
+          <StatusTabs label="Filter by status" tabs={tabs} value={statusFilter} onChange={setStatusFilter} />
+          <div className="flex flex-wrap gap-2 lg:ml-auto">
+            <div className="relative flex-1 min-w-48 sm:w-64 sm:flex-none">
+              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+              <label htmlFor="order-search" className="sr-only">Search orders</label>
+              <input
+                id="order-search"
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search orders"
+                className="w-full h-10 pl-9 pr-3 rounded-xl text-sm"
+              />
+            </div>
+            <label htmlFor="order-kind" className="sr-only">Order type</label>
+            <select id="order-kind" value={kindFilter} onChange={(e) => setKindFilter(e.target.value)} className="h-10 px-3 rounded-xl text-sm cursor-pointer">
+              <option value="all">All types</option>
+              <option value="material">Material</option>
+              <option value="fabrication">Fabrication</option>
+              <option value="subcontract">Subcontract</option>
+              <option value="service">Service</option>
+            </select>
+            <label htmlFor="order-project" className="sr-only">Project</label>
+            <select id="order-project" value={projectFilter} onChange={(e) => setProjectFilter(e.target.value)} className="h-10 px-3 rounded-xl text-sm cursor-pointer max-w-56">
+              <option value="all">All projects</option>
+              {projects.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.code} {p.name}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
+      )}
 
-        {/* Late Orders / Issues (Rule R9) */}
-        <div className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800/80 backdrop-blur-sm">
-          <div className="text-xs text-slate-400 font-medium flex items-center justify-between mb-1">
-            <span className="flex items-center gap-1.5">
-              <AlertTriangle className="w-3.5 h-3.5 text-red-400" />
-              Late Orders / Issues
-            </span>
-          </div>
-          <div className="text-2xl font-bold font-mono text-red-400">{lateOrdersCount}</div>
-          <div className="mt-2 text-[11px] text-slate-400">
-            {lateOrdersCount > 0
-              ? "Past delivery date or flagged issue"
-              : "All active deliveries on schedule"}
-          </div>
-        </div>
-
-        {/* In Progress */}
-        <div className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800/80 backdrop-blur-sm">
-          <div className="text-xs text-slate-400 font-medium flex items-center gap-1.5 mb-1">
-            <Clock className="w-3.5 h-3.5 text-amber-400" />
-            Active / In Progress
-          </div>
-          <div className="text-2xl font-bold font-mono text-amber-400">{inProgressCount}</div>
-          <div className="mt-2 text-[11px] text-slate-400">Ordered or in fabrication</div>
-        </div>
-
-        {/* Total Committed Value */}
-        <div className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800/80 backdrop-blur-sm">
-          <div className="text-xs text-slate-400 font-medium flex items-center gap-1.5 mb-1">
-            <Layers className="w-3.5 h-3.5 text-emerald-400" />
-            Total Value Committed
-          </div>
-          <div className="text-2xl font-bold font-mono text-emerald-400">
-            {formatPaise(totalCommittedPaise)}
-          </div>
-          <div className="mt-2 text-[11px] text-slate-400">Ex-GST purchase commitments</div>
-        </div>
-      </div>
-
-      {/* FILTER & SEARCH BAR */}
-      <div className="p-4 rounded-2xl bg-slate-900/60 border border-slate-800/80 backdrop-blur-sm space-y-3">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          {/* Search */}
-          <div className="relative">
-            <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search vendor, description..."
-              className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-200 placeholder:text-slate-500 focus:border-amber-400 focus:outline-none"
-            />
-          </div>
-
-          {/* Status Filter */}
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="w-full px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-200 focus:border-amber-400 focus:outline-none"
-          >
-            <option value="all">All Statuses</option>
-            <option value="late_issue">Late / Issues Only</option>
-            <option value="ordered">Ordered (PO Issued)</option>
-            <option value="in_progress">In Progress</option>
-            <option value="partially_fulfilled">Partially Fulfilled</option>
-            <option value="fulfilled">Fulfilled</option>
-            <option value="issue">Delivery Issue</option>
-            <option value="cancelled">Cancelled</option>
-          </select>
-
-          {/* Kind Filter */}
-          <select
-            value={kindFilter}
-            onChange={(e) => setKindFilter(e.target.value)}
-            className="w-full px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-200 focus:border-amber-400 focus:outline-none"
-          >
-            <option value="all">All Order Types</option>
-            <option value="material">Material</option>
-            <option value="fabrication">Fabrication</option>
-            <option value="subcontract">Subcontract</option>
-            <option value="service">Service</option>
-          </select>
-
-          {/* Project Filter */}
-          <select
-            value={projectFilter}
-            onChange={(e) => setProjectFilter(e.target.value)}
-            className="w-full px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-200 focus:border-amber-400 focus:outline-none"
-          >
-            <option value="all">All Projects</option>
-            {projects.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.code} — {p.name}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
-
-      {/* ORDERS QUEUE TABLE */}
-      <div className="rounded-2xl bg-slate-900/60 border border-slate-800/80 overflow-hidden backdrop-blur-sm">
-        {filteredOrders.length === 0 ? (
-          <div className="p-16 text-center text-slate-400 text-xs">
-            <ShoppingBag className="w-8 h-8 mx-auto mb-2 text-slate-600 opacity-60" />
-            <p>No vendor orders found matching your filter criteria.</p>
-          </div>
+      <div className="glass-panel rounded-2xl overflow-hidden">
+        {totalOrdersCount === 0 ? (
+          <EmptyState
+            icon={<ShoppingBag />}
+            title="No orders yet"
+            text="Orders placed with vendors show up here with their delivery dates and status."
+            action={
+              canManageOrders && (
+                <button onClick={() => setIsCreateModalOpen(true)} className="inline-flex items-center gap-2 px-4 h-10 rounded-full bg-blue-600 text-white text-sm font-medium cursor-pointer">
+                  <Plus className="w-4 h-4" />
+                  <span>New order</span>
+                </button>
+              )
+            }
+          />
+        ) : filteredOrders.length === 0 ? (
+          <EmptyState
+            title="No orders match these filters"
+            action={
+              filtersOn && (
+                <button
+                  onClick={() => {
+                    setSearchQuery("");
+                    setStatusFilter("all");
+                    setKindFilter("all");
+                    setProjectFilter("all");
+                  }}
+                  className="h-9 px-4 btn-spatial-glass text-xs cursor-pointer"
+                >
+                  Clear filters
+                </button>
+              )
+            }
+          />
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-950/60 text-slate-400 border-b border-slate-800 text-[11px] uppercase font-mono">
+            <table className="w-full min-w-[900px] text-left text-sm">
+              <thead>
                 <tr>
-                  <th className="py-3 px-4">Description / Vendor</th>
+                  <th className="py-3 px-5">Order</th>
                   <th className="py-3 px-4">Project</th>
-                  <th className="py-3 px-4">Category &amp; Kind</th>
-                  <th className="py-3 px-4">Expected Delivery</th>
+                  <th className="py-3 px-4">Type</th>
+                  <th className="py-3 px-4">Delivery</th>
                   <th className="py-3 px-4">Status</th>
-                  <th className="py-3 px-4 text-right">Amount (Ex-GST)</th>
-                  <th className="py-3 px-4 text-right">Total</th>
-                  <th className="py-3 px-4 text-right">Actions</th>
+                  <th className="py-3 px-4 text-right">Amount</th>
+                  <th className="py-3 px-5 text-right">
+                    <span className="sr-only">Actions</span>
+                  </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/60 text-slate-300">
+              <tbody>
                 {filteredOrders.map((ord) => {
-                  const statusConfig = FULFILMENT_STATUS_LABELS[ord.fulfilment_status] || {
-                    label: ord.fulfilment_status,
-                    color: "bg-slate-800 text-slate-400",
-                  };
-                  const totalPaise =
-                    rupeesToPaise(ord.amount_excl_gst) + rupeesToPaise(ord.gst_amount || 0);
-
+                  const statusLabel = FULFILMENT_STATUS_LABELS[ord.fulfilment_status]?.label || ord.fulfilment_status;
+                  const totalPaise = rupeesToPaise(ord.amount_excl_gst) + rupeesToPaise(ord.gst_amount || 0);
+                  const projectHref = `${baseHref}/projects/${ord.project_id}?tab=orders`;
                   return (
-                    <tr
-                      key={ord.id}
-                      className={`hover:bg-slate-800/30 transition ${
-                        ord.isTrouble ? "bg-red-500/5" : ""
-                      }`}
-                    >
-                      <td className="py-3 px-4">
-                        <div className="font-semibold text-slate-100">{ord.description}</div>
-                        <div className="text-[11px] text-slate-400 flex items-center gap-1 mt-0.5">
-                          <Truck className="w-3 h-3 text-slate-500" />
-                          <span>{ord.vendor_name}</span>
-                        </div>
+                    <tr key={ord.id} className="border-t border-[var(--line)]">
+                      <td className="py-4 px-5 max-w-xs">
+                        <div className="font-medium text-slate-900">{ord.description}</div>
+                        <div className="text-xs text-slate-500 mt-0.5">{ord.vendor_name}</div>
                       </td>
-                      <td className="py-3 px-4">
-                        <Link
-                          href={`${baseHref}/projects/${ord.project_id}?tab=orders`}
-                          className="font-medium text-slate-200 hover:text-amber-400 transition"
-                        >
+                      <td className="py-4 px-4">
+                        <Link href={projectHref} className="text-slate-700 hover:underline">
                           {ord.projectName}
                         </Link>
-                        <div className="text-[10px] font-mono text-slate-500 mt-0.5">
-                          {ord.projectCode}
-                        </div>
+                        <div className="text-xs text-slate-500 mt-0.5">{ord.projectCode}</div>
                       </td>
-                      <td className="py-3 px-4">
-                        <div className="text-slate-200">{ord.categoryName}</div>
-                        <span className="text-[10px] font-mono text-slate-500 uppercase">
-                          {ORDER_KIND_LABELS[ord.kind] || ord.kind}
-                        </span>
+                      <td className="py-4 px-4 text-slate-600">
+                        <div>{ord.categoryName}</div>
+                        <div className="text-xs text-slate-500 mt-0.5">{ORDER_KIND_LABELS[ord.kind] || ord.kind}</div>
                       </td>
-                      <td className="py-3 px-4">
-                        <div className="font-mono text-slate-300 flex items-center gap-1">
-                          <Calendar className="w-3 h-3 text-slate-500" />
-                          {ord.expected_delivery_date}
-                        </div>
-                        {ord.isLate && (
-                          <div className="text-[10px] font-semibold text-red-400 flex items-center gap-1 mt-0.5">
-                            <Clock className="w-3 h-3" /> {ord.daysLate}d late
-                          </div>
-                        )}
+                      <td className="py-4 px-4 whitespace-nowrap tabular-nums">
+                        <div className={ord.isLate ? "text-rose-600" : "text-slate-600"}>{shortDate(ord.expected_delivery_date)}</div>
+                        {ord.isLate && <div className="text-xs text-rose-600 mt-0.5">{ord.daysLate} {ord.daysLate === 1 ? "day" : "days"} late</div>}
                       </td>
-                      <td className="py-3 px-4">
-                        <span
-                          className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium border ${statusConfig.color}`}
-                        >
-                          {statusConfig.label}
-                        </span>
+                      <td className="py-4 px-4">
+                        <StatusDot tone={statusTone(ord.fulfilment_status)}>{statusLabel}</StatusDot>
                         {ord.delivery_note && (
-                          <div
-                            className="text-[10px] text-slate-400 mt-1 max-w-[160px] truncate"
-                            title={ord.delivery_note}
-                          >
+                          <div className="text-xs text-slate-500 mt-0.5 max-w-[180px] truncate" title={ord.delivery_note}>
                             {ord.delivery_note}
                           </div>
                         )}
                       </td>
-                      <td className="py-3 px-4 text-right font-mono font-medium text-slate-200">
-                        {formatPaise(rupeesToPaise(ord.amount_excl_gst))}
+                      <td className="py-4 px-4 text-right whitespace-nowrap tabular-nums">
+                        <div className="font-medium text-slate-900">{formatPaise(totalPaise)}</div>
+                        <div className="text-xs text-slate-500 mt-0.5">{formatPaise(rupeesToPaise(ord.amount_excl_gst))} ex-GST</div>
                       </td>
-                      <td className="py-3 px-4 text-right font-mono font-medium text-amber-400">
-                        {formatPaise(totalPaise)}
-                      </td>
-                      <td className="py-3 px-4 text-right">
-                        <div className="flex items-center justify-end gap-1.5">
+                      <td className="py-4 px-5">
+                        <div className="flex items-center justify-end gap-1">
                           {canManageOrders && (
-                            <button
-                              onClick={() => openUpdateModal(ord)}
-                              className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-amber-400 text-xs transition cursor-pointer"
-                              title="Update delivery status & date"
-                            >
+                            <button onClick={() => openUpdateModal(ord)} className="h-8 px-3 btn-spatial-glass text-xs cursor-pointer">
                               Update
                             </button>
                           )}
-                          <Link
-                            href={`${baseHref}/projects/${ord.project_id}?tab=orders`}
-                            className="p-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-slate-200 transition"
-                            title="View in project orders tab"
-                          >
-                            <Building2 className="w-3.5 h-3.5" />
+                          <Link href={projectHref} aria-label={`Open ${ord.projectName} orders`} title="Open in project" className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-900 hover:bg-[var(--hover)]">
+                            <ChevronRight className="w-4 h-4" />
                           </Link>
                         </div>
                       </td>

@@ -6,18 +6,8 @@ import { useRouter } from "next/navigation";
 import { ProjectListItem } from "@/lib/projects/queries";
 import { ProjectStage } from "@/lib/projects/types";
 import { createProjectAction } from "@/lib/projects/actions";
-import {
-  Building2,
-  Plus,
-  Search,
-  Calendar,
-  MapPin,
-  AlertCircle,
-  CheckCircle2,
-  ArrowRight,
-  X,
-  Loader2,
-} from "lucide-react";
+import { Building2, Plus, Search, AlertCircle, ChevronRight, X, Loader2 } from "lucide-react";
+import { EmptyState, PageHeader, StatusDot, StatusTabs, shortDate } from "@/components/page-kit";
 
 interface ProjectsClientProps {
   initialProjects: ProjectListItem[];
@@ -55,6 +45,21 @@ export function ProjectsClient({ initialProjects, stages }: ProjectsClientProps)
 
   const delayedCount = initialProjects.filter((p) => p.is_delayed).length;
   const activeCount = initialProjects.filter((p) => p.status === "active").length;
+  const countOf = (status: string) => initialProjects.filter((p) => p.status === status).length;
+  // Status tabs replace the old stat cards: each count is also a one-click filter.
+  const tabs = [
+    { key: "all", label: "All", count: initialProjects.length },
+    { key: "active", label: "Active", count: activeCount },
+    { key: "delayed", label: "Delayed", count: delayedCount },
+    { key: "on_hold", label: "On hold", count: countOf("on_hold") },
+    { key: "closed", label: "Closed", count: countOf("closed") },
+    { key: "cancelled", label: "Cancelled", count: countOf("cancelled") },
+  ].filter((t) => t.count > 0 || ["all", "active", "delayed"].includes(t.key));
+  const filtersOn = searchTerm !== "" || statusFilter !== "all" || stageFilter !== "all";
+  const openCreate = () => {
+    setFormError(null);
+    setIsCreateModalOpen(true);
+  };
 
   async function handleCreateProject(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -77,237 +82,158 @@ export function ProjectsClient({ initialProjects, stages }: ProjectsClientProps)
 
   return (
     <div className="space-y-6">
-      {/* Top Banner / Stat Cards */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-800 pb-5">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-xl font-bold text-slate-100 tracking-tight">
-              Projects Directory
-            </h1>
-            <span className="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-mono border border-slate-700">
-              {initialProjects.length} total
-            </span>
-          </div>
-        </div>
+      <PageHeader
+        title="Projects"
+        summary={initialProjects.length === 0 ? "No projects yet" : `${activeCount} active${delayedCount ? ` · ${delayedCount} delayed` : ""}`}
+        action={
+          <button onClick={openCreate} className="fab inline-flex items-center gap-2 px-4 h-10 rounded-full bg-blue-600 text-white text-sm font-medium cursor-pointer">
+            <Plus className="w-4 h-4" />
+            <span>New project</span>
+          </button>
+        }
+      />
 
-        <button
-          onClick={() => {
-            setFormError(null);
-            setIsCreateModalOpen(true);
-          }}
-          className="fab inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs tracking-wide transition shadow-md shadow-blue-600/25 cursor-pointer"
-        >
-          <Plus className="w-4 h-4" />
-          <span>New Project</span>
-        </button>
-      </div>
-
-      {/* Metrics Row */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="bg-slate-900/60 border border-slate-800 rounded-lg p-3">
-          <div className="text-[11px] font-medium text-slate-400 uppercase tracking-wider">
-            Total Projects
+      {initialProjects.length > 0 && (
+      <div className="flex flex-col lg:flex-row lg:items-center gap-3">
+        <StatusTabs label="Filter by status" tabs={tabs} value={statusFilter} onChange={setStatusFilter} />
+        <div className="flex gap-2 lg:ml-auto">
+          <div className="relative flex-1 sm:w-64 sm:flex-none">
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+            <label htmlFor="project-search" className="sr-only">Search projects</label>
+            <input
+              id="project-search"
+              type="search"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Search projects"
+              className="w-full h-10 pl-9 pr-3 rounded-xl text-sm"
+            />
           </div>
-          <div className="text-xl font-bold text-slate-100 font-mono mt-1">
-            {initialProjects.length}
-          </div>
-        </div>
-
-        <div className="bg-slate-900/60 border border-slate-800 rounded-lg p-3">
-          <div className="text-[11px] font-medium text-slate-400 uppercase tracking-wider">
-            Active Projects
-          </div>
-          <div className="text-xl font-bold text-emerald-400 font-mono mt-1">
-            {activeCount}
-          </div>
-        </div>
-
-        <div className="bg-slate-900/60 border border-slate-800 rounded-lg p-3">
-          <div className="text-[11px] font-medium text-slate-400 uppercase tracking-wider">
-            Delayed
-          </div>
-          <div
-            className={`text-xl font-bold font-mono mt-1 ${
-              delayedCount > 0 ? "text-rose-400" : "text-slate-400"
-            }`}
-          >
-            {delayedCount}
-          </div>
-        </div>
-
-        <div className="bg-slate-900/60 border border-slate-800 rounded-lg p-3">
-          <div className="text-[11px] font-medium text-slate-400 uppercase tracking-wider">
-            Pipeline Stages
-          </div>
-          <div className="text-xl font-bold text-amber-400 font-mono mt-1">
-            {stages.length} Fixed
-          </div>
-        </div>
-      </div>
-
-      {/* Filter and Search Bar */}
-      <div className="flex flex-col md:flex-row gap-3">
-        <div className="relative flex-1">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input
-            type="text"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search by code (e.g. WB-2026-001), name, or site location..."
-            className="w-full pl-9 pr-4 py-2 bg-slate-900/80 border border-slate-800 rounded-lg text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-amber-500/50"
-          />
-        </div>
-
-        <div className="flex gap-2 md:shrink-0">
+          <label htmlFor="project-stage" className="sr-only">Stage</label>
           <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="min-w-0 flex-1 px-3 py-2 bg-slate-900/80 border border-slate-800 rounded-lg text-xs text-slate-300 focus:outline-none focus:border-amber-500/50 cursor-pointer"
-          >
-            <option value="all">All Statuses</option>
-            <option value="delayed">Delayed Only</option>
-            <option value="active">Active</option>
-            <option value="on_hold">On Hold</option>
-            <option value="closed">Closed</option>
-            <option value="cancelled">Cancelled</option>
-          </select>
-
-          <select
+            id="project-stage"
             value={stageFilter}
             onChange={(e) => setStageFilter(e.target.value)}
-            className="min-w-0 flex-1 px-3 py-2 bg-slate-900/80 border border-slate-800 rounded-lg text-xs text-slate-300 focus:outline-none focus:border-amber-500/50 cursor-pointer"
+            className="h-10 px-3 rounded-xl text-sm cursor-pointer min-w-0"
           >
-            <option value="all">All Stages</option>
+            <option value="all">All stages</option>
             {stages.map((s) => (
               <option key={s.id} value={s.id}>
-                Stage {s.position}: {s.name}
+                {s.position}. {s.name}
               </option>
             ))}
           </select>
         </div>
       </div>
+      )}
 
-      {/* Project Table */}
-      <div className="bg-slate-900/50 border border-slate-800 rounded-xl overflow-hidden shadow-sm">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-slate-950/60 border-b border-slate-800 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
-              <tr>
-                <th className="py-3 px-4">Code & Project</th>
-                <th className="py-3 px-4">Site Location</th>
-                <th className="py-3 px-4">Current Stage</th>
-                <th className="py-3 px-4">Milestone Progress</th>
-                <th className="py-3 px-4">Status & Health</th>
-                <th className="py-3 px-4">Planned Completion</th>
-                <th className="py-3 px-4 text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-800/60">
-              {filteredProjects.length === 0 ? (
+      <div className="glass-panel rounded-2xl overflow-hidden">
+        {initialProjects.length === 0 ? (
+          <EmptyState
+            icon={<Building2 />}
+            title="No projects yet"
+            text="Create a project to track its stages, milestones and site reports."
+            action={
+              <button onClick={openCreate} className="inline-flex items-center gap-2 px-4 h-10 rounded-full bg-blue-600 text-white text-sm font-medium cursor-pointer">
+                <Plus className="w-4 h-4" />
+                <span>New project</span>
+              </button>
+            }
+          />
+        ) : filteredProjects.length === 0 ? (
+          <EmptyState
+            title="No projects match these filters"
+            action={
+              filtersOn && (
+              <button
+                onClick={() => {
+                  setSearchTerm("");
+                  setStatusFilter("all");
+                  setStageFilter("all");
+                }}
+                className="h-9 px-4 btn-spatial-glass text-xs cursor-pointer"
+              >
+                Clear filters
+              </button>
+              )
+            }
+          />
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[820px] text-left text-sm">
+              <thead>
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-slate-500">
-                    <Building2 className="w-8 h-8 mx-auto mb-2 text-slate-600" />
-                    <div>No projects found matching your search and filter criteria.</div>
-                  </td>
+                  <th className="py-3 px-5">Project</th>
+                  <th className="py-3 px-4">Site</th>
+                  <th className="py-3 px-4">Stage</th>
+                  <th className="py-3 px-4">Milestones</th>
+                  <th className="py-3 px-4">Status</th>
+                  <th className="py-3 px-4">Due</th>
+                  <th className="w-10" aria-label="Open" />
                 </tr>
-              ) : (
-                filteredProjects.map((p) => {
+              </thead>
+              <tbody>
+                {filteredProjects.map((p) => {
+                  const href = `/x9admin/projects/${p.id}`;
+                  // Rule R2: progress is "X of Y", never a percentage; the bar only draws that fraction.
+                  const done = p.milestones_count ? p.milestones_done / p.milestones_count : 0;
+                  const [label, tone] = p.is_delayed
+                    ? (["Delayed", "bad"] as const)
+                    : p.status === "active"
+                    ? (["On track", "good"] as const)
+                    : p.status === "on_hold"
+                    ? (["On hold", "warn"] as const)
+                    : ([p.status === "closed" ? "Closed" : "Cancelled", "neutral"] as const);
                   return (
-                    <tr
-                      key={p.id}
-                      className="hover:bg-slate-800/30 transition group"
-                    >
-                      <td className="py-3 px-4">
-                        <Link
-                          href={`/x9admin/projects/${p.id}`}
-                          className="font-mono font-semibold text-amber-400 hover:text-amber-300 tracking-tight block"
-                        >
-                          {p.code}
-                        </Link>
-                        <div className="text-slate-200 font-medium mt-0.5">
+                    <tr key={p.id} onClick={() => router.push(href)} className="cursor-pointer border-t border-[var(--line)]">
+                      <td className="py-4 px-5">
+                        <Link href={href} onClick={(e) => e.stopPropagation()} className="font-medium text-slate-900 hover:underline">
                           {p.name}
-                        </div>
-                      </td>
-
-                      <td className="py-3 px-4 text-slate-300">
-                        <div className="flex items-center gap-1.5">
-                          <MapPin className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-                          <span className="truncate max-w-[180px]">{p.site_location}</span>
-                        </div>
-                      </td>
-
-                      <td className="py-3 px-4">
-                        {p.current_stage ? (
-                          <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-blue-950/40 border border-blue-800/40 text-blue-300 text-[11px]">
-                            <span className="font-mono font-bold">
-                              {p.current_stage.position}
-                            </span>
-                            <span className="truncate max-w-[160px]">
-                              {p.current_stage.name}
-                            </span>
-                          </div>
-                        ) : (
-                          <span className="text-slate-500 italic">No stage set</span>
-                        )}
-                      </td>
-
-                      <td className="py-3 px-4 font-mono text-slate-300">
-                        {/* Rule R2 Progress: Display "X of Y milestones done", never a percentage */}
-                        <div className="flex items-center gap-1.5">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-slate-500" />
-                          <span>{p.progress_text}</span>
-                        </div>
-                      </td>
-
-                      <td className="py-3 px-4">
-                        {/* Rule R1: Delayed status */}
-                        {p.is_delayed ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-950/50 border border-rose-800/60 text-rose-300 text-[11px] font-semibold">
-                            <AlertCircle className="w-3 h-3 text-rose-400" />
-                            <span>
-                              {p.delay_reason === "project_overdue"
-                                ? "Delayed: Project Overdue"
-                                : "Delayed: Milestone Overdue"}
-                            </span>
-                          </span>
-                        ) : (
-                          <span
-                            className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium capitalize ${
-                              p.status === "active"
-                                ? "bg-emerald-950/40 border border-emerald-800/40 text-emerald-300"
-                                : p.status === "on_hold"
-                                ? "bg-amber-950/40 border border-amber-800/40 text-amber-300"
-                                : "bg-slate-800 border border-slate-700 text-slate-300"
-                            }`}
-                          >
-                            {p.status.replace("_", " ")}
-                          </span>
-                        )}
-                      </td>
-
-                      <td className="py-3 px-4 text-slate-400 font-mono text-[11px]">
-                        <div className="flex items-center gap-1.5">
-                          <Calendar className="w-3.5 h-3.5 text-slate-500" />
-                          <span>{p.planned_completion_date}</span>
-                        </div>
-                      </td>
-
-                      <td className="py-3 px-4 text-right">
-                        <Link
-                          href={`/x9admin/projects/${p.id}`}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 transition text-[11px]"
-                        >
-                          <span>Manage</span>
-                          <ArrowRight className="w-3 h-3 text-slate-400" />
                         </Link>
+                        <div className="text-xs text-slate-500 mt-0.5 tabular-nums">{p.code}</div>
+                      </td>
+                      <td className="py-4 px-4 text-slate-600 max-w-[200px] truncate">{p.site_location}</td>
+                      <td className="py-4 px-4 text-slate-600 whitespace-nowrap">
+                        {p.current_stage ? (
+                          <>
+                            <span className="text-slate-400 tabular-nums mr-1.5">{p.current_stage.position}</span>
+                            {p.current_stage.name}
+                          </>
+                        ) : (
+                          <span className="text-slate-400">Not set</span>
+                        )}
+                      </td>
+                      <td className="py-4 px-4">
+                        <div className="flex items-center gap-3">
+                          <div className="w-24 h-1.5 rounded-full bg-[var(--line)]">
+                            <div className="h-full rounded-full bg-[var(--ink)]" style={{ width: `${done * 100}%` }} />
+                          </div>
+                          <span className="text-xs text-slate-500 tabular-nums whitespace-nowrap">
+                            {p.milestones_done} of {p.milestones_count}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="py-4 px-4 whitespace-nowrap">
+                        <StatusDot tone={tone}>{label}</StatusDot>
+                        {p.is_delayed && (
+                          <div className="text-xs text-slate-500 mt-0.5">
+                            {p.delay_reason === "project_overdue" ? "Past due date" : "Milestone overdue"}
+                          </div>
+                        )}
+                      </td>
+                      <td className="py-4 px-4 text-slate-600 whitespace-nowrap tabular-nums">
+                        {shortDate(p.planned_completion_date)}
+                      </td>
+                      <td className="py-4 pr-4">
+                        <ChevronRight className="w-4 h-4 text-slate-400" />
                       </td>
                     </tr>
                   );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
 
       {/* Create Project Modal */}

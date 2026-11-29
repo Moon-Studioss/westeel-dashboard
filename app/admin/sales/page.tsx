@@ -10,7 +10,7 @@ import {
   getSalesAlerts,
 } from "@/lib/sales/queries";
 import { SalesWorkspaceClient } from "./sales-client";
-import { Loader2 } from "lucide-react";
+import { PageSkeleton } from "@/components/skeleton";
 
 
 async function SalesWorkspaceContent() {
@@ -49,12 +49,7 @@ async function SalesWorkspaceContent() {
 export default function AdminSalesPage() {
   return (
     <Suspense
-      fallback={
-        <div className="p-16 text-center text-slate-500 flex flex-col items-center justify-center gap-3 text-sm">
-          <Loader2 className="w-6 h-6 animate-spin text-blue-600" />
-          <span>Loading Sales Workspace...</span>
-        </div>
-      }
+      fallback={<PageSkeleton />}
     >
       <SalesWorkspaceContent />
     </Suspense>

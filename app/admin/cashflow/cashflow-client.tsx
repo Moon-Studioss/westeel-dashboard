@@ -20,25 +20,8 @@ import {
   downloadCsvInBrowser,
 } from "@/lib/cashflow/csv";
 import { getTodayISTString } from "@/lib/rules/cashflow";
-import {
-  IndianRupee,
-  Calendar,
-  AlertTriangle,
-  CheckCircle2,
-  Download,
-  Plus,
-  Trash2,
-  Building,
-  Clock,
-  ArrowUpRight,
-  ArrowDownLeft,
-  Info,
-  Loader2,
-  X,
-  Layers,
-  Repeat,
-  AlertCircle,
-} from "lucide-react";
+import { AlertTriangle, Download, Plus, Trash2, Building, ArrowUpRight, ArrowDownLeft, Info, Loader2, X, Repeat, AlertCircle } from "lucide-react";
+import { PageHeader, StatTile, StatusTabs, shortDate } from "@/components/page-kit";
 
 interface CashflowClientProps {
   data: CashFlowWorkspaceData;
@@ -186,244 +169,99 @@ export function CashflowClient({ data }: CashflowClientProps) {
   });
 
   return (
-    <div className="space-y-6 max-w-7xl">
-      {/* 1. Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-800 pb-5">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-xl font-bold tracking-tight text-slate-100 flex items-center gap-2">
-              <IndianRupee className="w-5 h-5 text-emerald-400" />
-              <span>Cash Flow &amp; Projections</span>
-            </h1>
-          </div>
-          {/* Required disclaimer: keep visible */}
-          <p className="text-xs text-slate-500 mt-1 italic">
-            &ldquo;{projection.mandatory_label}&rdquo;
-          </p>
-        </div>
-
-        {/* Action Buttons */}
-        <div className="flex flex-wrap items-center gap-2">
-          {canAddBalance && (
-            <button
-              onClick={() => {
-                setFormError(null);
-                setShowBalanceModal(true);
-              }}
-              className="px-3 py-1.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-md shadow-blue-600/25"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Add Balance Entry</span>
+    <div className="space-y-6">
+      <PageHeader
+        title="Cash flow"
+        summary={`${formatPaise(cashOnHand.total_cash_on_hand_paise)} in the bank · ${formatPaise(projection.buckets.days_8_to_30.running_balance_paise)} expected after 30 days`}
+        action={
+          <>
+            <button onClick={handleExportProjection} className="h-10 px-4 btn-spatial-glass text-sm cursor-pointer inline-flex items-center gap-2" title="Download the forecast as CSV">
+              <Download className="w-4 h-4" />
+              <span>Forecast</span>
             </button>
-          )}
-
-          {canManageCashItems && (
-            <button
-              onClick={() => {
-                setFormError(null);
-                setShowCashItemModal(true);
-              }}
-              className="px-3 py-1.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-md shadow-blue-600/25"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Add Cash Item</span>
+            <button onClick={handleExportBalances} className="h-10 px-4 btn-spatial-glass text-sm cursor-pointer inline-flex items-center gap-2" title="Download bank balances as CSV">
+              <Download className="w-4 h-4" />
+              <span>Balances</span>
             </button>
-          )}
+            {canManageCashItems && (
+              <button
+                onClick={() => {
+                  setFormError(null);
+                  setShowCashItemModal(true);
+                }}
+                className="h-10 px-4 btn-spatial-glass text-sm cursor-pointer inline-flex items-center gap-2"
+              >
+                <Plus className="w-4 h-4" />
+                <span>Cash item</span>
+              </button>
+            )}
+            {canAddBalance && (
+              <button
+                onClick={() => {
+                  setFormError(null);
+                  setShowBalanceModal(true);
+                }}
+                className="inline-flex items-center gap-2 px-4 h-10 rounded-full bg-blue-600 text-white text-sm font-medium cursor-pointer"
+              >
+                <Plus className="w-4 h-4" />
+                <span>Bank balance</span>
+              </button>
+            )}
+          </>
+        }
+      />
 
-          <div className="flex items-center gap-1.5 border-l border-slate-200 pl-2">
-            <button
-              onClick={handleExportProjection}
-              title="Export 5-Bucket Projection CSV"
-              className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition shadow-sm"
-            >
-              <Download className="w-3.5 h-3.5 text-slate-500" />
-              <span>Projection CSV</span>
-            </button>
-            <button
-              onClick={handleExportBalances}
-              title="Export Bank Balances CSV"
-              className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition shadow-sm"
-            >
-              <Download className="w-3.5 h-3.5 text-slate-500" />
-              <span>Balances CSV</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* 2. Top Summary KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        {/* Card 1: Cash on Hand (F11) */}
-        <div
-          className={`p-4 rounded-xl border flex flex-col justify-between shadow-sm ${
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <StatTile
+          label="Cash in bank"
+          value={formatPaise(cashOnHand.total_cash_on_hand_paise)}
+          tone={cashOnHand.is_stale ? "warn" : undefined}
+          note={
             cashOnHand.is_stale
-              ? "bg-amber-50 border-amber-200"
-              : "bg-white border-slate-200"
-          }`}
-        >
-          <div className="flex items-center justify-between text-[11px] font-semibold text-slate-700">
-            <span>Cash on Hand</span>
-            {cashOnHand.is_stale ? (
-              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200 font-bold">
-                Stale: update balances
-              </span>
-            ) : (
-              <span className="text-[10px] font-mono text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200 font-semibold">Active</span>
-            )}
-          </div>
-          <div className="text-2xl font-bold font-mono text-cyan-700 mt-2">
-            {formatPaise(cashOnHand.total_cash_on_hand_paise)}
-          </div>
-          <div className="text-[10px] text-slate-600 mt-1 flex items-center justify-between">
-            <span>
-              {cashOnHand.as_of_date
-                ? `As of: ${cashOnHand.as_of_date} (oldest)`
-                : "No balances recorded"}
-            </span>
-            <span className="text-slate-600 font-medium">{cashOnHand.accounts.length} accounts</span>
-          </div>
-        </div>
-
-        {/* Card 2: 30-Day Liquidity & Shortfall (F12) */}
-        <div
-          className={`p-4 rounded-xl border flex flex-col justify-between shadow-sm ${
-            projection.has_projected_shortfall
-              ? "bg-rose-50 border-rose-200"
-              : "bg-white border-slate-200"
-          }`}
-        >
-          <div className="flex items-center justify-between text-[11px] font-semibold text-slate-700">
-            <span>Projected 30-Day Cash</span>
-            {projection.has_projected_shortfall ? (
-              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 border border-rose-200 font-bold flex items-center gap-1">
-                <AlertTriangle className="w-3 h-3 text-rose-600" />
-                Shortfall Alert
-              </span>
-            ) : (
-              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold">
-                Stable
-              </span>
-            )}
-          </div>
-          <div
-            className={`text-2xl font-bold font-mono mt-2 ${
-              projection.buckets.days_8_to_30.running_balance_paise < 0
-                ? "text-rose-700"
-                : "text-emerald-700"
-            }`}
-          >
-            {formatPaise(projection.buckets.days_8_to_30.running_balance_paise)}
-          </div>
-          <div className="text-[10px] text-slate-600 mt-1">
-            {projection.has_projected_shortfall
-              ? projection.shortfall_message || "Deficit expected within 30 days"
-              : "Running balance through day 30"}
-          </div>
-        </div>
-
-        {/* Card 3: Overdue Receivables (Excluded from projection) */}
-        <div className="p-4 rounded-xl border border-slate-200 bg-white shadow-sm flex flex-col justify-between">
-          <div className="flex items-center justify-between text-[11px] font-semibold text-slate-700">
-            <span>Overdue Receivables</span>
-            <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200 font-semibold">
-              Excluded
-            </span>
-          </div>
-          <div className="text-2xl font-bold font-mono text-amber-700 mt-2">
-            {formatPaise(projection.overdue_receivables_paise)}
-          </div>
-          <div className="text-[10px] text-slate-600 mt-1 italic">
-            Not assumed received
-          </div>
-        </div>
-
-        {/* Card 4: Committed Not Yet Billed Orders */}
-        <div className="p-4 rounded-xl border border-slate-200 bg-white shadow-sm flex flex-col justify-between">
-          <div className="flex items-center justify-between text-[11px] font-semibold text-slate-700">
-            <span>Committed Not Billed</span>
-            <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200 font-semibold">
-              Informational
-            </span>
-          </div>
-          <div className="text-2xl font-bold font-mono text-slate-900 mt-2">
-            {formatPaise(projection.total_committed_not_billed_paise)}
-          </div>
-          <div className="text-[10px] text-slate-600 mt-1">
-            Vendor orders pending bills (excluded from net)
-          </div>
-        </div>
+              ? "Balances are out of date"
+              : cashOnHand.as_of_date
+              ? `As of ${shortDate(cashOnHand.as_of_date)} · ${cashOnHand.accounts.length} ${cashOnHand.accounts.length === 1 ? "account" : "accounts"}`
+              : "No balances recorded yet"
+          }
+        />
+        <StatTile
+          label="Cash after 30 days"
+          value={formatPaise(projection.buckets.days_8_to_30.running_balance_paise)}
+          tone={projection.has_projected_shortfall ? "bad" : undefined}
+          note={projection.has_projected_shortfall ? projection.shortfall_message || "Shortfall expected within 30 days" : "Forecast running balance"}
+        />
+        <StatTile label="Overdue from customers" value={formatPaise(projection.overdue_receivables_paise)} note="Not counted in the forecast" />
+        <StatTile label="Ordered, not yet billed" value={formatPaise(projection.total_committed_not_billed_paise)} note="Vendor orders without a bill yet" />
       </div>
 
-      {/* Account Balance Chips Preview */}
+      {/* Required disclaimer: keep visible */}
+      <p className="text-xs text-slate-500">{projection.mandatory_label}</p>
+
       {cashOnHand.accounts.length > 0 && (
-        <div className="p-3 rounded-lg border border-slate-800/80 bg-slate-900/40 flex flex-wrap items-center gap-2">
-          <span className="text-[11px] font-semibold text-slate-400 flex items-center gap-1.5 mr-2">
-            <Building className="w-3.5 h-3.5 text-cyan-400" />
-            Accounts on Hand:
-          </span>
+        <div className="glass-panel rounded-2xl px-5 py-4 flex flex-wrap gap-x-8 gap-y-2 text-sm">
           {cashOnHand.accounts.map((acc) => (
-            <div
-              key={acc.account_label}
-              className={`px-2.5 py-1 rounded-md text-xs font-mono border flex items-center gap-2 ${
-                acc.is_stale
-                  ? "bg-amber-950/30 border-amber-800/60 text-amber-300"
-                  : "bg-slate-950/60 border-slate-800 text-slate-200"
-              }`}
-            >
-              <span className="font-sans font-medium text-slate-300">{acc.account_label}:</span>
-              <span className="font-bold text-cyan-300">{formatPaise(acc.balance_paise)}</span>
-              <span className="text-[10px] text-slate-500">
-                ({acc.as_of_date}{acc.is_stale ? ` • ${acc.age_days}d stale` : ""})
+            <div key={acc.account_label}>
+              <span className="text-slate-500">{acc.account_label}</span>{" "}
+              <span className="font-medium text-slate-900 tabular-nums">{formatPaise(acc.balance_paise)}</span>{" "}
+              <span className={`text-xs ${acc.is_stale ? "text-amber-600" : "text-slate-400"}`}>
+                {shortDate(acc.as_of_date)}
+                {acc.is_stale ? ` · ${acc.age_days} days old` : ""}
               </span>
             </div>
           ))}
         </div>
       )}
 
-      {/* 3. Navigation Tabs */}
-      <div className="flex items-center gap-1.5 border-b border-slate-200 pt-2">
-        <button
-          onClick={() => setActiveTab("projection")}
-          className={`px-4 py-2 text-xs rounded-t-lg transition-colors border-t border-l border-r ${
-            activeTab === "projection"
-              ? "bg-white text-slate-900 border-slate-200 font-bold shadow-sm"
-              : "text-slate-600 hover:text-slate-900 border-transparent hover:bg-slate-100 font-medium"
-          }`}
-        >
-          <span className="flex items-center gap-1.5">
-            <Layers className="w-3.5 h-3.5 text-cyan-600" />
-            <span>5-Bucket Projection Table</span>
-          </span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab("balances")}
-          className={`px-4 py-2 text-xs rounded-t-lg transition-colors border-t border-l border-r ${
-            activeTab === "balances"
-              ? "bg-white text-slate-900 border-slate-200 font-bold shadow-sm"
-              : "text-slate-600 hover:text-slate-900 border-transparent hover:bg-slate-100 font-medium"
-          }`}
-        >
-          <span className="flex items-center gap-1.5">
-            <Building className="w-3.5 h-3.5 text-emerald-600" />
-            <span>Bank Balances History ({bankBalances.length})</span>
-          </span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab("cash_items")}
-          className={`px-4 py-2 text-xs rounded-t-lg transition-colors border-t border-l border-r ${
-            activeTab === "cash_items"
-              ? "bg-white text-slate-900 border-slate-200 font-bold shadow-sm"
-              : "text-slate-600 hover:text-slate-900 border-transparent hover:bg-slate-100 font-medium"
-          }`}
-        >
-          <span className="flex items-center gap-1.5">
-            <Repeat className="w-3.5 h-3.5 text-amber-600" />
-            <span>Company Cash Items ({companyCashItems.length})</span>
-          </span>
-        </button>
-      </div>
+      <StatusTabs
+        label="View"
+        value={activeTab}
+        onChange={setActiveTab}
+        tabs={[
+          { key: "projection", label: "Forecast" },
+          { key: "balances", label: "Bank balances", count: bankBalances.length },
+          { key: "cash_items", label: "Cash items", count: companyCashItems.length },
+        ]}
+      />
 
       {/* 4. Tab Content */}
       {activeTab === "projection" && (

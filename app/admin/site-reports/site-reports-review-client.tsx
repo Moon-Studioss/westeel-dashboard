@@ -5,19 +5,8 @@ import { useRouter } from "next/navigation";
 import { SiteReportItem } from "@/lib/site-reports/types";
 import { reviewSiteReportAction } from "@/lib/site-reports/actions";
 import { DELAY_REASON_LABELS } from "@/lib/projects/types";
-import {
-  ClipboardList,
-  CheckCircle2,
-  AlertTriangle,
-  Clock,
-  Camera,
-  Search,
-  Check,
-  Ban,
-  Loader2,
-  ChevronDown,
-  ChevronUp,
-} from "lucide-react";
+import { ClipboardList, CheckCircle2, Camera, Search, Ban, Loader2, ChevronDown, ChevronUp } from "lucide-react";
+import { EmptyState, PageHeader, StatusDot, StatusTabs } from "@/components/page-kit";
 
 interface SiteReportsReviewClientProps {
   initialReports: SiteReportItem[];
@@ -60,6 +49,13 @@ export function SiteReportsReviewClient({
   const submittedCount = initialReports.filter((r) => r.status === "submitted").length;
   const correctionCount = initialReports.filter((r) => r.status === "correction_required").length;
   const reviewedCount = initialReports.filter((r) => r.status === "reviewed").length;
+  const tabs = [
+    { key: "all", label: "All", count: initialReports.length },
+    { key: "submitted", label: "Waiting for review", count: submittedCount },
+    { key: "correction_required", label: "Correction needed", count: correctionCount },
+    { key: "reviewed", label: "Reviewed", count: reviewedCount },
+  ];
+  const filtersOn = searchTerm !== "" || projectFilter !== "all" || statusFilter !== "all";
 
   async function handleReviewSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -82,114 +78,67 @@ export function SiteReportsReviewClient({
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-800 pb-5">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-xl font-bold text-slate-100 tracking-tight">
-              Daily Site Reports Review
-            </h1>
-            <span className="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-mono border border-slate-700">
-              {initialReports.length} reports
-            </span>
+      <PageHeader
+        title="Site reports"
+        summary={
+          initialReports.length === 0
+            ? "No reports yet"
+            : submittedCount
+            ? `${submittedCount} waiting for your review${correctionCount ? ` · ${correctionCount} sent back for correction` : ""}`
+            : "All reports reviewed"
+        }
+      />
+
+      {initialReports.length > 0 && (
+        <div className="flex flex-col lg:flex-row lg:items-center gap-3">
+          <StatusTabs label="Filter by review" tabs={tabs} value={statusFilter} onChange={setStatusFilter} />
+          <div className="flex flex-wrap gap-2 lg:ml-auto">
+            <div className="relative flex-1 min-w-48 sm:w-64 sm:flex-none">
+              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+              <label htmlFor="report-search" className="sr-only">Search reports</label>
+              <input
+                id="report-search"
+                type="search"
+                placeholder="Search reports"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full h-10 pl-9 pr-3 rounded-xl text-sm"
+              />
+            </div>
+            <label htmlFor="report-project" className="sr-only">Project</label>
+            <select id="report-project" value={projectFilter} onChange={(e) => setProjectFilter(e.target.value)} className="h-10 px-3 rounded-xl text-sm cursor-pointer max-w-56">
+              <option value="all">All projects</option>
+              {projects.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.code} {p.name}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
-      </div>
+      )}
 
-      {/* Metrics Row */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="bg-slate-900/60 border border-slate-800 rounded-lg p-3">
-          <div className="text-[11px] font-medium text-slate-400 uppercase tracking-wider">
-            Total Reports
-          </div>
-          <div className="text-xl font-bold text-slate-100 font-mono mt-1">
-            {initialReports.length}
-          </div>
-        </div>
-
-        <div className="bg-slate-900/60 border border-slate-800 rounded-lg p-3">
-          <div className="text-[11px] font-medium text-slate-400 uppercase tracking-wider">
-            Awaiting Review
-          </div>
-          <div
-            className={`text-xl font-bold font-mono mt-1 ${
-              submittedCount > 0 ? "text-amber-400" : "text-slate-400"
-            }`}
-          >
-            {submittedCount}
-          </div>
-        </div>
-
-        <div className="bg-slate-900/60 border border-slate-800 rounded-lg p-3">
-          <div className="text-[11px] font-medium text-slate-400 uppercase tracking-wider">
-            Correction Requested
-          </div>
-          <div
-            className={`text-xl font-bold font-mono mt-1 ${
-              correctionCount > 0 ? "text-rose-400" : "text-slate-400"
-            }`}
-          >
-            {correctionCount}
-          </div>
-        </div>
-
-        <div className="bg-slate-900/60 border border-slate-800 rounded-lg p-3">
-          <div className="text-[11px] font-medium text-slate-400 uppercase tracking-wider">
-            Reviewed &amp; Locked
-          </div>
-          <div className="text-xl font-bold text-emerald-400 font-mono mt-1">
-            {reviewedCount}
-          </div>
-        </div>
-      </div>
-
-      {/* Filter and Search Bar */}
-      <div className="flex flex-col md:flex-row gap-3">
-        <div className="relative flex-1">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input
-            type="text"
-            placeholder="Search work description, engineer, or project..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 bg-slate-900/80 border border-slate-800 rounded-lg text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-amber-500"
+      <div className="glass-panel rounded-2xl overflow-hidden">
+        {initialReports.length === 0 ? (
+          <EmptyState icon={<ClipboardList />} title="No reports yet" text="Daily reports from site engineers will appear here for your review." />
+        ) : filteredReports.length === 0 ? (
+          <EmptyState
+            title="No reports match these filters"
+            action={
+              filtersOn && (
+                <button
+                  onClick={() => {
+                    setSearchTerm("");
+                    setProjectFilter("all");
+                    setStatusFilter("all");
+                  }}
+                  className="h-9 px-4 btn-spatial-glass text-xs cursor-pointer"
+                >
+                  Clear filters
+                </button>
+              )
+            }
           />
-        </div>
-
-        <div className="flex flex-wrap gap-2">
-          <select
-            value={projectFilter}
-            onChange={(e) => setProjectFilter(e.target.value)}
-            className="px-3 py-2 bg-slate-900/80 border border-slate-800 rounded-lg text-xs text-slate-200 focus:outline-none focus:border-amber-500 cursor-pointer"
-          >
-            <option value="all">All Projects</option>
-            {projects.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.code} - {p.name}
-              </option>
-            ))}
-          </select>
-
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-2 bg-slate-900/80 border border-slate-800 rounded-lg text-xs text-slate-200 focus:outline-none focus:border-amber-500 cursor-pointer"
-          >
-            <option value="all">All Review Statuses</option>
-            <option value="submitted">Awaiting Review ({submittedCount})</option>
-            <option value="correction_required">Correction Required ({correctionCount})</option>
-            <option value="reviewed">Reviewed &amp; Locked ({reviewedCount})</option>
-          </select>
-        </div>
-      </div>
-
-      {/* Reports List */}
-      <div className="space-y-3">
-        {filteredReports.length === 0 ? (
-          <div className="bg-slate-900/40 border border-slate-800 rounded-xl p-10 text-center text-slate-400 text-xs">
-            <ClipboardList className="w-8 h-8 mx-auto mb-2 text-slate-600" />
-            <p>No site reports found matching your criteria.</p>
-          </div>
         ) : (
           filteredReports.map((report) => {
             const isExpanded = expandedId === report.id;
@@ -198,68 +147,25 @@ export function SiteReportsReviewClient({
             const isSubmitted = report.status === "submitted";
 
             return (
-              <div
-                key={report.id}
-                className={`bg-slate-900/70 border rounded-xl overflow-hidden transition ${
-                  isSubmitted
-                    ? "border-amber-500/40 shadow-sm shadow-amber-950/10"
-                    : isCorrection
-                    ? "border-rose-800/80"
-                    : isReviewed
-                    ? "border-emerald-800/40"
-                    : "border-slate-800"
-                }`}
-              >
+              <div key={report.id} className="border-t border-[var(--line)] first:border-0">
                 {/* Header Row */}
-                <div className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div
-                    onClick={() => setExpandedId(isExpanded ? null : report.id)}
-                    className="space-y-1 flex-1 cursor-pointer"
-                  >
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-xs px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 font-bold border border-amber-500/20">
-                        {report.project?.code}
-                      </span>
-                      <span className="text-xs font-semibold text-slate-200">
-                        {new Date(report.report_date).toLocaleDateString(undefined, {
-                          weekday: "short",
-                          year: "numeric",
-                          month: "short",
-                          day: "numeric",
-                        })}
-                      </span>
-                      <span className="text-[11px] text-slate-400">
-                        by {report.submitter?.full_name || "Site Engineer"}
-                      </span>
+                <div className="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div onClick={() => setExpandedId(isExpanded ? null : report.id)} className="flex-1 min-w-0 cursor-pointer">
+                    <div className="font-medium text-slate-900">
+                      {report.project?.code} {report.project?.name}
                     </div>
-
-                    <p className="text-xs text-slate-300 line-clamp-1">
-                      {report.work_completed}
-                    </p>
+                    <p className="text-sm text-slate-600 line-clamp-1 mt-0.5">{report.work_completed}</p>
+                    <div className="text-xs text-slate-500 mt-1">
+                      {new Date(report.report_date).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" })}
+                      {" · "}
+                      {report.submitter?.full_name || "Site engineer"}
+                    </div>
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0">
-                    {/* Status Badge */}
-                    {isReviewed && (
-                      <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-emerald-950/60 border border-emerald-800/80 text-emerald-300 text-[11px] font-semibold">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                        <span>Reviewed</span>
-                      </div>
-                    )}
-
-                    {isCorrection && (
-                      <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-rose-950/60 border border-rose-800/80 text-rose-300 text-[11px] font-semibold">
-                        <AlertTriangle className="w-3.5 h-3.5 text-rose-400" />
-                        <span>Correction Needed</span>
-                      </div>
-                    )}
-
-                    {isSubmitted && (
-                      <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-amber-950/60 border border-amber-800/80 text-amber-300 text-[11px] font-semibold">
-                        <Clock className="w-3.5 h-3.5 text-amber-400" />
-                        <span>Pending Review</span>
-                      </div>
-                    )}
+                    {isReviewed && <StatusDot tone="good">Reviewed</StatusDot>}
+                    {isCorrection && <StatusDot tone="bad">Correction needed</StatusDot>}
+                    {isSubmitted && <StatusDot tone="warn">Waiting for review</StatusDot>}
 
                     {/* Review Action Button */}
                     <button
@@ -269,15 +175,16 @@ export function SiteReportsReviewClient({
                         setReviewNote(report.review_note || "");
                         setActionError(null);
                       }}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition cursor-pointer shadow-md shadow-blue-600/25"
+                      className={`ml-2 h-8 px-3 text-xs font-medium cursor-pointer ${isSubmitted ? "rounded-full bg-blue-600 text-white" : "btn-spatial-glass"}`}
                     >
-                      <Check className="w-3.5 h-3.5" />
-                      <span>{isReviewed ? "Re-Review" : "Review"}</span>
+                      {isSubmitted ? "Review" : "Re-review"}
                     </button>
 
                     <button
                       onClick={() => setExpandedId(isExpanded ? null : report.id)}
-                      className="text-slate-400 hover:text-slate-200 p-1"
+                      aria-label={isExpanded ? "Hide details" : "Show details"}
+                      aria-expanded={isExpanded}
+                      className="text-slate-400 hover:text-slate-700 p-1 cursor-pointer"
                     >
                       {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                     </button>
@@ -286,7 +193,7 @@ export function SiteReportsReviewClient({
 
                 {/* Expanded Details */}
                 {isExpanded && (
-                  <div className="px-4 pb-4 pt-2 border-t border-slate-800 space-y-4 text-xs">
+                  <div className="px-5 pb-5 pt-3 border-t border-[var(--line)] space-y-4 text-xs">
                     {report.review_note && (
                       <div className="p-3 rounded-lg bg-rose-950/40 border border-rose-800 text-rose-200">
                         <span className="font-semibold text-rose-300">Review Note: </span>

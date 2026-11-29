@@ -26,30 +26,8 @@ import { downloadCsvInBrowser } from "@/lib/billing/csv";
 import { evaluateQuotationValidity, isFollowupDue, mapEnquiryRecordToTrackerInput } from "@/lib/rules/sales";
 import { getIstDateString } from "@/lib/rules/alerts";
 import { SalesTrackerView } from "@/components/sales/sales-tracker-view";
-import {
-  TrendingUp,
-  Users,
-  FileText,
-  PhoneCall,
-  Calendar,
-  AlertTriangle,
-  CheckCircle2,
-  Download,
-  Plus,
-  Search,
-  Filter,
-  X,
-  Loader2,
-  Building2,
-  ChevronDown,
-  ChevronRight,
-  ExternalLink,
-  Clock,
-  Briefcase,
-  Check,
-  AlertCircle,
-  HelpCircle,
-} from "lucide-react";
+import { Users, FileText, PhoneCall, Calendar, AlertTriangle, CheckCircle2, Download, Plus, Search, X, Loader2, Building2, ChevronDown, ChevronRight, ExternalLink, Clock, Check, AlertCircle } from "lucide-react";
+import { PageHeader, StatTile, StatusDot, StatusTabs, shortDate } from "@/components/page-kit";
 
 interface SalesWorkspaceClientProps {
   initialEnquiries: EnquiryItem[];
@@ -269,55 +247,36 @@ export function SalesWorkspaceClient({
 
   return (
     <div className="space-y-6">
-      {/* 1. Header & Actions */}
-      <div className="glass-panel p-6 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-700">
-              <TrendingUp className="w-5 h-5" />
-            </div>
-            <div>
-              <h1 className="text-xl font-bold text-slate-900 tracking-tight">
-                Sales Pipeline
-              </h1>
-            </div>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            onClick={handleExportCsv}
-            className="px-3 py-2 text-xs font-semibold rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 flex items-center gap-1.5 shadow-sm transition"
-          >
-            <Download className="w-3.5 h-3.5 text-slate-500" />
-            Export CSV
-          </button>
-          <button
-            onClick={() => {
-              setSelectedEnquiryForQuickLog(null);
-              setIsQuickLogOpen(true);
-            }}
-            className="px-3.5 py-2 text-xs font-semibold rounded-xl border border-orange-200 bg-orange-50 hover:bg-orange-100 text-orange-700 flex items-center gap-1.5 shadow-sm transition"
-          >
-            <PhoneCall className="w-3.5 h-3.5 text-orange-600" />
-            Quick-Log Follow-up
-          </button>
-          <button
-            onClick={() => setIsNewCustomerOpen(true)}
-            className="px-3 py-2 text-xs font-semibold rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 flex items-center gap-1.5 shadow-sm transition"
-          >
-            <Users className="w-3.5 h-3.5 text-slate-500" />
-            + Customer
-          </button>
-          <button
-            onClick={() => setIsNewEnquiryOpen(true)}
-            className="fab px-4 py-2 text-xs font-semibold rounded-full bg-blue-600 hover:bg-blue-700 text-white flex items-center gap-1.5 shadow-md shadow-blue-600/25 transition"
-          >
-            <Plus className="w-4 h-4" />
-            New Enquiry
-          </button>
-        </div>
-      </div>
+      <PageHeader
+        title="Sales"
+        summary={`${formatRupees(openPipelineValue)} in open enquiries${dueFollowupsCount ? ` · ${dueFollowupsCount} follow-ups due` : ""}`}
+        action={
+          <>
+            <button onClick={handleExportCsv} className="h-10 px-4 btn-spatial-glass text-sm cursor-pointer inline-flex items-center gap-2" title="Download enquiries as CSV">
+              <Download className="w-4 h-4" />
+              <span>Export</span>
+            </button>
+            <button onClick={() => setIsNewCustomerOpen(true)} className="h-10 px-4 btn-spatial-glass text-sm cursor-pointer inline-flex items-center gap-2">
+              <Users className="w-4 h-4" />
+              <span>Customer</span>
+            </button>
+            <button
+              onClick={() => {
+                setSelectedEnquiryForQuickLog(null);
+                setIsQuickLogOpen(true);
+              }}
+              className="h-10 px-4 btn-spatial-glass text-sm cursor-pointer inline-flex items-center gap-2"
+            >
+              <PhoneCall className="w-4 h-4" />
+              <span>Log follow-up</span>
+            </button>
+            <button onClick={() => setIsNewEnquiryOpen(true)} className="fab inline-flex items-center gap-2 px-4 h-10 rounded-full bg-blue-600 text-white text-sm font-medium cursor-pointer">
+              <Plus className="w-4 h-4" />
+              <span>New enquiry</span>
+            </button>
+          </>
+        }
+      />
 
       {/* Global Alerts / Feedback banner */}
       {errorMsg && (
@@ -343,214 +302,53 @@ export function SalesWorkspaceClient({
         </div>
       )}
 
-      {/* Sales Alerts Banner (Rule S10 & S11) */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <StatTile label="Open pipeline" value={formatRupees(openPipelineValue)} note={`${openOrQuotedEnquiries.length} open or quoted enquiries`} />
+        <StatTile label="Follow-ups due" value={dueFollowupsCount} tone={dueFollowupsCount > 0 ? "warn" : undefined} note="Due today or earlier" />
+        <StatTile label="Quotes out" value={formatRupees(activeQuotationsValue)} note={`${activeQuotations.length} sent or negotiating`} />
+        <StatTile label="Quotes expired" value={expiredQuotationsCount} tone={expiredQuotationsCount > 0 ? "bad" : undefined} note="Past their validity date" />
+      </div>
+
+      {/* Sales alerts (Rules S10 & S11) */}
       {salesAlerts.length > 0 && (
-        <div className="glass-panel p-4 rounded-2xl border-orange-200 bg-orange-50/40">
-          <div className="flex items-center justify-between mb-2">
-            <div className="flex items-center gap-2 text-xs font-bold text-orange-900">
-              <AlertTriangle className="w-4 h-4 text-orange-600" />
-              <span>Active Sales Alerts ({salesAlerts.length})</span>
-            </div>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
+        <div className="glass-panel rounded-2xl overflow-hidden">
+          <div className="px-5 pt-4 pb-2 text-sm font-medium text-slate-900">Needs attention</div>
+          <ul>
             {salesAlerts.map((a) => (
-              <div
-                key={a.id}
-                className={`p-3 rounded-xl border text-xs flex flex-col justify-between ${
-                  a.severity === "critical"
-                    ? "bg-red-50 border-red-200 text-red-900"
-                    : a.severity === "high"
-                    ? "bg-orange-50 border-orange-200 text-orange-900"
-                    : "bg-amber-50 border-amber-200 text-amber-900"
-                }`}
-              >
-                <div>
-                  <div className="font-semibold">{a.title}</div>
-                  <div className="text-[11px] opacity-85 mt-0.5">{a.description}</div>
+              <li key={a.id} className="px-5 py-3 border-t border-[var(--line)] flex items-start gap-4">
+                <div className="flex-1 min-w-0">
+                  <div className="text-sm text-slate-900">{a.title}</div>
+                  <div className="text-xs text-slate-500 mt-0.5">{a.description}</div>
                 </div>
-                <div className="mt-2 text-[10px] opacity-75 font-mono flex items-center justify-between">
-                  <span>Due: {a.date}</span>
-                  <span className="uppercase font-bold">{a.kind.replace("_", " ")}</span>
+                <div className="shrink-0 text-right">
+                  <StatusDot tone={a.severity === "critical" ? "bad" : a.severity === "high" ? "warn" : "neutral"}>
+                    <span className="capitalize">{a.kind.replace("_", " ")}</span>
+                  </StatusDot>
+                  <div className="text-xs text-slate-500 mt-0.5 tabular-nums">{shortDate(a.date)}</div>
                 </div>
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       )}
 
-      {/* 2. Top Summary KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Card 1: Open Pipeline (Rule S10) */}
-        <div className="glass-panel p-5 rounded-2xl flex flex-col justify-between">
-          <div className="flex items-center justify-between text-xs text-slate-500 font-medium">
-            <span>Open Pipeline</span>
-            <span className="font-mono text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200">
-              {openOrQuotedEnquiries.length} enquiries
-            </span>
-          </div>
-          <div className="text-2xl font-bold font-mono text-slate-900 mt-2">
-            {formatRupees(openPipelineValue)}
-          </div>
-          <div className="text-[11px] text-slate-500 mt-1">
-            Status in Open or Quoted
-          </div>
-        </div>
-
-        {/* Card 2: Follow-ups Due (Rule S10) */}
-        <div
-          className={`glass-panel p-5 rounded-2xl flex flex-col justify-between ${
-            dueFollowupsCount > 0 ? "border-orange-300 bg-orange-50/20" : ""
-          }`}
-        >
-          <div className="flex items-center justify-between text-xs text-slate-500 font-medium">
-            <span>Follow-ups Due Today</span>
-            {dueFollowupsCount > 0 ? (
-              <span className="font-mono text-orange-700 bg-orange-100 px-2 py-0.5 rounded-full border border-orange-200 font-bold">
-                {dueFollowupsCount} due
-              </span>
-            ) : (
-              <span className="font-mono text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                All clear
-              </span>
-            )}
-          </div>
-          <div
-            className={`text-2xl font-bold font-mono mt-2 ${
-              dueFollowupsCount > 0 ? "text-orange-600" : "text-slate-900"
-            }`}
-          >
-            {dueFollowupsCount}
-          </div>
-          <div className="text-[11px] text-slate-500 mt-1">
-            next_followup_date &le; today
-          </div>
-        </div>
-
-        {/* Card 3: Active Quotations */}
-        <div className="glass-panel p-5 rounded-2xl flex flex-col justify-between">
-          <div className="flex items-center justify-between text-xs text-slate-500 font-medium">
-            <span>Active Quotations</span>
-            <span className="font-mono text-slate-700 bg-slate-100 px-2 py-0.5 rounded-full">
-              {activeQuotations.length} sent
-            </span>
-          </div>
-          <div className="text-2xl font-bold font-mono text-slate-900 mt-2">
-            {formatRupees(activeQuotationsValue)}
-          </div>
-          <div className="text-[11px] text-slate-500 mt-1">
-            Sent / Negotiating status
-          </div>
-        </div>
-
-        {/* Card 4: Quotation Validity Passed (Rule S11) */}
-        <div
-          className={`glass-panel p-5 rounded-2xl flex flex-col justify-between ${
-            expiredQuotationsCount > 0 ? "border-red-300 bg-red-50/20" : ""
-          }`}
-        >
-          <div className="flex items-center justify-between text-xs text-slate-500 font-medium">
-            <span>Validity Expired</span>
-            {expiredQuotationsCount > 0 ? (
-              <span className="font-mono text-red-700 bg-red-100 px-2 py-0.5 rounded-full border border-red-200 font-bold">
-                {expiredQuotationsCount} expired
-              </span>
-            ) : (
-              <span className="font-mono text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                0 expired
-              </span>
-            )}
-          </div>
-          <div
-            className={`text-2xl font-bold font-mono mt-2 ${
-              expiredQuotationsCount > 0 ? "text-red-600" : "text-slate-900"
-            }`}
-          >
-            {expiredQuotationsCount}
-          </div>
-          <div className="text-[11px] text-slate-500 mt-1">
-            Alert only, status retained
-          </div>
-        </div>
-      </div>
-
-      {/* 3. Tabbed Navigation */}
-      <div className="flex items-center gap-2 border-b border-slate-200 pb-2">
-        <button
-          onClick={() => setActiveTab("tracker")}
-          className={`px-4 py-2 text-xs font-semibold rounded-xl flex items-center gap-2 transition ${
-            activeTab === "tracker"
-              ? "bg-orange-600 text-white shadow-sm"
-              : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-          }`}
-        >
-          <TrendingUp className="w-3.5 h-3.5" />
-          <span>Sales Tracker</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab("enquiries")}
-          className={`px-4 py-2 text-xs font-semibold rounded-xl flex items-center gap-2 transition ${
-            activeTab === "enquiries"
-              ? "bg-blue-600 text-white shadow-sm"
-              : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-          }`}
-        >
-          <FileText className="w-3.5 h-3.5" />
-          <span>Enquiries &amp; Pipeline</span>
-          <span
-            className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono ${
-              activeTab === "enquiries" ? "bg-blue-500 text-white" : "bg-slate-200 text-slate-700"
-            }`}
-          >
-            {initialEnquiries.length}
-          </span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab("quotations")}
-          className={`px-4 py-2 text-xs font-semibold rounded-xl flex items-center gap-2 transition ${
-            activeTab === "quotations"
-              ? "bg-blue-600 text-white shadow-sm"
-              : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-          }`}
-        >
-          <Briefcase className="w-3.5 h-3.5" />
-          <span>Quotation Register</span>
-          <span
-            className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono ${
-              activeTab === "quotations" ? "bg-blue-500 text-white" : "bg-slate-200 text-slate-700"
-            }`}
-          >
-            {initialQuotations.length}
-          </span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab("customers")}
-          className={`px-4 py-2 text-xs font-semibold rounded-xl flex items-center gap-2 transition ${
-            activeTab === "customers"
-              ? "bg-blue-600 text-white shadow-sm"
-              : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-          }`}
-        >
-          <Users className="w-3.5 h-3.5" />
-          <span>Customers Directory</span>
-          <span
-            className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono ${
-              activeTab === "customers" ? "bg-blue-500 text-white" : "bg-slate-200 text-slate-700"
-            }`}
-          >
-            {initialCustomers.length}
-          </span>
-        </button>
-      </div>
+      <StatusTabs
+        label="Sales section"
+        value={activeTab}
+        onChange={setActiveTab}
+        tabs={[
+          { key: "tracker", label: "Tracker" },
+          { key: "enquiries", label: "Enquiries", count: initialEnquiries.length },
+          { key: "quotations", label: "Quotations", count: initialQuotations.length },
+          { key: "customers", label: "Customers", count: initialCustomers.length },
+        ]}
+      />
 
       {/* 4. TAB 0: SALES TRACKER DASHBOARD (S6 to S10) */}
       {activeTab === "tracker" && (
         <SalesTrackerView
           enquiries={trackerEnquiries}
           isDirector={true}
-          title="Director Sales Tracker"
         />
       )}
 

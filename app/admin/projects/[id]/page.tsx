@@ -6,7 +6,7 @@ import { getDocumentsList } from "@/lib/documents/queries";
 import { getProjectBillingData } from "@/lib/billing/queries";
 import { getProjectCostData } from "@/lib/costs/queries";
 import { ProjectDetailClient } from "./project-detail-client";
-import { Loader2 } from "lucide-react";
+import { PageSkeleton } from "@/components/skeleton";
 
 interface ProjectDetailPageProps {
   params: Promise<{
@@ -50,12 +50,7 @@ async function ProjectDetailContent({
 export default function AdminProjectDetailPage({ params }: ProjectDetailPageProps) {
   return (
     <Suspense
-      fallback={
-        <div className="p-16 text-center text-slate-400 flex flex-col items-center justify-center gap-3 text-xs">
-          <Loader2 className="w-5 h-5 animate-spin text-amber-400" />
-          <span>Loading project details & milestones...</span>
-        </div>
-      }
+      fallback={<PageSkeleton />}
     >
       <ProjectDetailContent params={params} />
     </Suspense>

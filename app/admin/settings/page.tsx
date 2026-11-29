@@ -5,7 +5,7 @@ import { getLeadSources, getLostReasons } from "@/lib/sales/queries";
 import { SettingsClient } from "./settings-client";
 import { getSiteFlags } from "@/lib/settings/flags";
 import { createAdminPortalClient } from "@/lib/supabase/server-admin";
-import { Loader2 } from "lucide-react";
+import { PageSkeleton } from "@/components/skeleton";
 
 
 async function SettingsContent() {
@@ -38,12 +38,7 @@ async function SettingsContent() {
 export default function AdminSettingsPage() {
   return (
     <Suspense
-      fallback={
-        <div className="p-16 text-center text-slate-500 flex flex-col items-center justify-center gap-3 text-xs">
-          <Loader2 className="w-5 h-5 animate-spin text-blue-600" />
-          <span>Loading system settings, categories &amp; lead sources...</span>
-        </div>
-      }
+      fallback={<PageSkeleton />}
     >
       <SettingsContent />
     </Suspense>

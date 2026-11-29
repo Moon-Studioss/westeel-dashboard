@@ -1,6 +1,4 @@
 import { Suspense } from "react";
-import Image from "next/image";
-import Link from "next/link";
 import { connection } from "next/server";
 import { createEmployeePortalClient as createClient } from "@/lib/supabase/server-employee";
 import { employeeLogoutAction as logoutAction } from "@/lib/auth/employee-actions";
@@ -19,11 +17,10 @@ import {
   Truck,
   UserCheck,
   LogOut,
-  ChevronRight,
   TrendingUp,
   Mail,
-  Loader2,
-} from "lucide-react";
+  } from "lucide-react";
+import { ShellSkeleton } from "@/components/skeleton";
 
 const MODULE_GROUPS = [
   {
@@ -134,76 +131,17 @@ async function EmployeeLayoutContent({
 
   return (
     <AppShell
-      sidebar={
-      <aside className="w-full glass-sidebar rounded-2xl flex flex-col overflow-hidden h-full">
-        {/* Brand Header */}
-        <div className="h-18 border-b border-slate-100 px-5 py-4 flex items-center justify-between">
-          <Link href="/employee" className="flex items-center gap-3 group">
-            <Image
-              src="/westeel-logo-cropped.png"
-              alt="Westeel Logo"
-              width={100}
-              height={35}
-              className="h-7 w-auto object-contain group-hover:opacity-80 transition-opacity"
-              priority
-            />
-          </Link>
-        </div>
-
-        {/* Navigation */}
-        <div className="flex-1 overflow-y-auto px-3 py-4 space-y-5 text-sm">
-          {visibleGroups.map((group) => (
-            <div key={group.category} className="space-y-1">
-              <div className="px-2 mb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-900 block">
-                {group.category}
-              </div>
-              {group.items.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className="group flex items-center justify-between px-3 py-3 md:py-2.5 rounded-xl text-slate-800 hover:text-black hover:bg-slate-100 border border-transparent hover:border-slate-200 transition-all text-xs font-semibold"
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <Icon className="w-4 h-4 text-slate-600 group-hover:text-blue-600 transition-colors shrink-0" />
-                      <span>{item.label}</span>
-                    </div>
-                    <ChevronRight className="w-3.5 h-3.5 text-slate-400 opacity-0 group-hover:opacity-100 group-hover:text-orange-500 group-hover:translate-x-0.5 transition-all" />
-                  </Link>
-                );
-              })}
-            </div>
-          ))}
-        </div>
-
-        {/* Footer */}
-        <div className="p-3.5 border-t border-slate-100 text-xs flex items-center justify-between">
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
-            <div className="truncate">
-              <p className="text-slate-900 font-bold text-xs truncate">
-                {profile.full_name || "Employee"}
-              </p>
-              <p className="text-[10px] text-slate-500 truncate">
-                {roleDisplayLabel}
-              </p>
-            </div>
-          </div>
-        </div>
-      </aside>
-      }
-      header={
-        <div className="flex items-center gap-2 text-sm text-slate-800 font-medium min-w-0">
-          <span className="text-slate-800 font-semibold hidden sm:inline">Field Operations</span>
-          <span className="text-slate-400 hidden sm:inline">/</span>
-          <span className="text-black font-bold truncate">{roleDisplayLabel}</span>
-        </div>
-      }
+      home="/employee"
+      nav={visibleGroups.map((g) => ({
+        category: g.category,
+        items: g.items.map(({ label, href, icon: Icon }) => ({ label, href, icon: <Icon className="w-5 h-5" strokeWidth={1.75} /> })),
+      }))}
       actions={
         <>
-          <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full chip-blue text-xs font-bold text-blue-950">
-            <span className="w-1.5 h-1.5 rounded-full bg-blue-600 animate-pulse" />
+          <div className="hidden sm:flex items-center gap-2 h-10 pl-1.5 pr-4 rounded-full bg-[var(--surface)] border border-[var(--line)] text-xs text-[var(--c-text)]">
+            <span className="w-7 h-7 rounded-full bg-[var(--ink)] text-[var(--ink-inv)] flex items-center justify-center">
+              {(profile.full_name || roleDisplayLabel).charAt(0).toUpperCase()}
+            </span>
             <span>{profile.full_name || roleDisplayLabel}</span>
           </div>
 
@@ -212,7 +150,7 @@ async function EmployeeLayoutContent({
               type="submit"
               title="Sign Out of Portal"
               aria-label="Sign Out"
-              className="flex items-center gap-1.5 px-3.5 py-2 md:py-1.5 rounded-lg btn-spatial-glass text-xs transition cursor-pointer font-bold text-black"
+              className="press h-10 flex items-center gap-1.5 px-4 btn-spatial-glass text-xs cursor-pointer text-slate-900"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Sign Out</span>
@@ -233,12 +171,7 @@ export default function EmployeeLayout({
 }) {
   return (
     <Suspense
-      fallback={
-        <div className="min-h-dvh glass-canvas flex items-center justify-center text-slate-400 gap-3 text-xs">
-          <Loader2 className="w-5 h-5 animate-spin text-orange-600" />
-          <span>Loading Workspace...</span>
-        </div>
-      }
+      fallback={<ShellSkeleton />}
     >
       <EmployeeLayoutContent>{children}</EmployeeLayoutContent>
     </Suspense>

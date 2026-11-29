@@ -4,20 +4,25 @@ import Link from "next/link";
 import { OverviewBlock1Data } from "@/lib/overview/queries";
 import { formatPaise } from "@/lib/money";
 import {
+  CashPositionChart,
+  LeadSourcesChart,
+  MoneyByAgeChart,
+  ProjectProgressChart,
+  ProjectsByStageChart,
+  SalesFunnelChart,
+  SalesTeamChart,
+} from "./overview-charts";
+import {
   Building2,
   AlertCircle,
   CheckCircle2,
-  Clock,
-  AlertTriangle,
   ArrowRight,
   MapPin,
   Flag,
   ArrowUpRight,
-  IndianRupee,
   Truck,
   TrendingDown,
   FileQuestion,
-  TrendingUp,
 } from "lucide-react";
 
 interface OverviewClientProps {
@@ -46,6 +51,11 @@ export function OverviewClient({ data }: OverviewClientProps) {
     }).format(amount);
   };
 
+  const istHour = Number(
+    new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", hour: "numeric", hour12: false }).format(new Date())
+  );
+  const greeting = istHour < 12 ? "Good morning" : istHour < 17 ? "Good afternoon" : "Good evening";
+
   const todayIstFormatted = new Intl.DateTimeFormat("en-IN", {
     timeZone: "Asia/Kolkata",
     weekday: "long",
@@ -55,29 +65,17 @@ export function OverviewClient({ data }: OverviewClientProps) {
   }).format(new Date());
 
   return (
-    <div className="space-y-8 max-w-7xl">
-      {/* Page Title & IST Date Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-300 pb-6">
-        <div>
-          <div className="flex items-center gap-3">
-            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-black">
-              Director Overview
-            </h1>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2 text-sm text-black font-mono glass-panel px-4 py-2.5 rounded-xl border border-slate-300 shadow-sm font-bold">
-          <Clock className="w-4 h-4 text-orange-600" />
-          <span>{todayIstFormatted} (IST)</span>
-        </div>
+    <div className="space-y-8">
+      <div>
+        <h1 className="text-3xl sm:text-[34px] font-medium tracking-tight text-slate-900">{greeting}</h1>
+        <p className="text-sm text-slate-500 mt-1">{todayIstFormatted}</p>
       </div>
 
       {/* BLOCK 1: PROJECT STATUS & DELAYS */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-sm font-bold uppercase tracking-wider text-orange-700 flex items-center gap-2 font-mono">
-              <Building2 className="w-4 h-4 text-orange-700" />
+            <h2 className="text-lg font-semibold text-slate-900 flex items-center gap-2">
               <span>Project Status &amp; Delays</span>
             </h2>
           </div>
@@ -88,13 +86,13 @@ export function OverviewClient({ data }: OverviewClientProps) {
           {/* Active Projects */}
           <Link
             href="/x9admin/projects"
-            className="glass-card-blue p-4 rounded-2xl flex flex-col justify-between group cursor-pointer shadow-sm"
+            className="press p-4 rounded-2xl flex flex-col justify-between group cursor-pointer bg-[#ea580c] hover:bg-[#d24e0a] text-[#fff] transition-colors"
           >
-            <div className="text-xs font-bold text-blue-900 flex items-center justify-between font-mono">
+            <div className="text-xs text-[#fff]/85 flex items-center justify-between">
               <span>Active Projects</span>
-              <ArrowUpRight className="w-4 h-4 text-blue-600 group-hover:text-blue-900 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition" />
+              <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition" />
             </div>
-            <div className="text-3xl font-black text-black font-mono mt-2">
+            <div className="text-3xl font-black font-mono mt-2">
               {metrics.active_projects_count}
             </div>
           </Link>
@@ -108,9 +106,9 @@ export function OverviewClient({ data }: OverviewClientProps) {
                 : "glass-card"
             }`}
           >
-            <div className="text-xs font-bold text-orange-900 flex items-center justify-between font-mono">
+            <div className="text-xs text-slate-500 flex items-center justify-between">
               <span>Delayed</span>
-              <ArrowUpRight className="w-4 h-4 text-orange-600 group-hover:text-orange-900 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition" />
+              <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-slate-900 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition" />
             </div>
             <div
               className={`text-3xl font-black font-mono mt-2 ${
@@ -132,9 +130,9 @@ export function OverviewClient({ data }: OverviewClientProps) {
                 : "glass-card"
             }`}
           >
-            <div className="text-xs font-bold text-orange-900 flex items-center justify-between font-mono">
+            <div className="text-xs text-slate-500 flex items-center justify-between">
               <span>Overdue Tasks</span>
-              <ArrowUpRight className="w-4 h-4 text-orange-600 group-hover:text-orange-900 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition" />
+              <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-slate-900 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition" />
             </div>
             <div
               className={`text-3xl font-black font-mono mt-2 ${
@@ -154,9 +152,9 @@ export function OverviewClient({ data }: OverviewClientProps) {
                 : "glass-card"
             }`}
           >
-            <div className="text-xs font-bold text-rose-900 flex items-center justify-between font-mono">
+            <div className="text-xs text-slate-500 flex items-center justify-between">
               <span>Blocked Tasks</span>
-              <ArrowUpRight className="w-4 h-4 text-rose-600 group-hover:text-rose-900 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition" />
+              <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-slate-900 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition" />
             </div>
             <div
               className={`text-3xl font-black font-mono mt-2 ${
@@ -176,9 +174,9 @@ export function OverviewClient({ data }: OverviewClientProps) {
                 : "glass-card"
             }`}
           >
-            <div className="text-xs font-bold text-blue-900 flex items-center justify-between font-mono">
+            <div className="text-xs text-slate-500 flex items-center justify-between">
               <span>Pending Drawings</span>
-              <ArrowUpRight className="w-4 h-4 text-blue-600 group-hover:text-blue-900 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition" />
+              <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-slate-900 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition" />
             </div>
             <div
               className={`text-3xl font-black font-mono mt-2 ${
@@ -198,7 +196,7 @@ export function OverviewClient({ data }: OverviewClientProps) {
                 : "glass-card"
             }`}
           >
-            <div className="text-xs font-bold text-slate-900 flex items-center justify-between font-mono">
+            <div className="text-xs text-slate-500 flex items-center justify-between">
               <span>Late Orders</span>
               <Truck className="w-4 h-4 text-slate-700 group-hover:text-black group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition" />
             </div>
@@ -210,6 +208,25 @@ export function OverviewClient({ data }: OverviewClientProps) {
               {metrics.late_orders_count || 0}
             </div>
           </Link>
+        </div>
+
+        {/* At a glance: everything the director needs without opening each section */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mt-6">
+          {receivables && payables && (
+            <>
+              <div className="lg:col-span-2">
+                <MoneyByAgeChart receivables={receivables} payables={payables} />
+              </div>
+              {cash && <CashPositionChart cash={cash} receivables={receivables} payables={payables} />}
+            </>
+          )}
+          <ProjectsByStageChart projects={active_projects ?? []} />
+          <ProjectProgressChart projects={active_projects ?? []} />
+          {sales_this_month?.funnel && <SalesFunnelChart funnel={sales_this_month.funnel} />}
+          <LeadSourcesChart sources={sales_this_month?.breakdown_by_source ?? []} />
+          <div className="lg:col-span-2">
+            <SalesTeamChart people={sales_this_month?.breakdown_by_salesperson ?? []} />
+          </div>
         </div>
 
         {/* Table of Active Projects in Spatial Glass */}
@@ -334,8 +351,7 @@ export function OverviewClient({ data }: OverviewClientProps) {
       {/* BLOCK 2: MONEY (RECEIVABLES, PAYABLES, COSTS, FORECAST) */}
       <div className="space-y-6 pt-6 border-t border-slate-200">
         <div>
-          <h2 className="text-xs font-bold uppercase tracking-wider text-orange-600 flex items-center gap-2 font-mono">
-            <IndianRupee className="w-4 h-4 text-emerald-600" />
+          <h2 className="text-lg font-semibold text-slate-900 flex items-center gap-2">
             <span>Money &amp; Commercials</span>
           </h2>
         </div>
@@ -399,7 +415,7 @@ export function OverviewClient({ data }: OverviewClientProps) {
             </div>
 
             <div className="glass-card p-4 rounded-2xl flex flex-col justify-between shadow-sm">
-              <div className="text-[11px] font-semibold text-orange-700 flex items-center justify-between font-mono">
+              <div className="text-xs text-slate-500 flex items-center justify-between">
                 <span>Customer Advances</span>
                 <span className="text-[9px] font-mono px-2 py-0.5 rounded-full chip-orange">
                   Unallocated
@@ -599,7 +615,7 @@ export function OverviewClient({ data }: OverviewClientProps) {
 
             {/* Projection Notice & Details */}
             <div className="p-5 rounded-2xl glass-panel flex flex-col justify-between shadow-sm border border-slate-200">
-              <div className="text-[11px] font-semibold text-slate-700 flex items-center justify-between font-mono">
+              <div className="text-xs text-slate-500 flex items-center justify-between">
                 <span>Projection note</span>
               </div>
               <p className="text-[11px] text-slate-700 italic mt-2">
@@ -708,8 +724,7 @@ export function OverviewClient({ data }: OverviewClientProps) {
       <div className="space-y-4 pt-4 border-t border-slate-200">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <h2 className="text-xs font-bold uppercase tracking-wider text-orange-600 flex items-center gap-2 font-mono">
-              <TrendingUp className="w-4 h-4 text-orange-600" />
+            <h2 className="text-lg font-semibold text-slate-900 flex items-center gap-2">
               <span>Sales (This Month)</span>
             </h2>
             <p className="text-[11px] text-slate-500 mt-0.5">
@@ -733,9 +748,9 @@ export function OverviewClient({ data }: OverviewClientProps) {
             href="/x9admin/sales?tab=enquiries"
             className="glass-card p-4 rounded-2xl flex flex-col justify-between group cursor-pointer shadow-sm hover:border-slate-300 transition"
           >
-            <div className="text-[11px] font-semibold text-slate-700 flex items-center justify-between font-mono">
+            <div className="text-xs text-slate-500 flex items-center justify-between">
               <span>Leads Received</span>
-              <ArrowUpRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-700 transition" />
+              <ArrowUpRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-900 transition" />
             </div>
             <div className="text-3xl font-extrabold text-slate-900 font-mono mt-2">
               {sales_this_month?.activity?.leads_received ?? 0}
@@ -748,9 +763,9 @@ export function OverviewClient({ data }: OverviewClientProps) {
             href="/x9admin/sales?tab=enquiries"
             className="glass-card-blue p-4 rounded-2xl flex flex-col justify-between group cursor-pointer shadow-sm hover:border-blue-300 transition"
           >
-            <div className="text-[11px] font-semibold text-blue-700 flex items-center justify-between font-mono">
+            <div className="text-xs text-slate-500 flex items-center justify-between">
               <span>Meetings Held</span>
-              <ArrowUpRight className="w-3.5 h-3.5 text-blue-500 group-hover:text-blue-700 transition" />
+              <ArrowUpRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-900 transition" />
             </div>
             <div className="text-3xl font-extrabold text-blue-700 font-mono mt-2">
               {sales_this_month?.activity?.meetings_held ?? 0}
@@ -763,9 +778,9 @@ export function OverviewClient({ data }: OverviewClientProps) {
             href="/x9admin/sales?tab=quotations"
             className="glass-card p-4 rounded-2xl flex flex-col justify-between group cursor-pointer shadow-sm hover:border-indigo-300 transition"
           >
-            <div className="text-[11px] font-semibold text-indigo-700 flex items-center justify-between font-mono">
+            <div className="text-xs text-slate-500 flex items-center justify-between">
               <span>Quotations Sent</span>
-              <ArrowUpRight className="w-3.5 h-3.5 text-indigo-500 group-hover:text-indigo-700 transition" />
+              <ArrowUpRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-900 transition" />
             </div>
             <div className="text-3xl font-extrabold text-indigo-700 font-mono mt-2">
               {sales_this_month?.activity?.enquiries_quoted ?? 0}
@@ -778,11 +793,11 @@ export function OverviewClient({ data }: OverviewClientProps) {
           {/* Projects Finalised */}
           <Link
             href="/x9admin/sales?tab=tracker"
-            className="glass-card-emerald p-4 rounded-2xl flex flex-col justify-between group cursor-pointer shadow-sm hover:border-emerald-300 transition"
+            className="glass-card p-4 rounded-2xl flex flex-col justify-between group cursor-pointer shadow-sm hover:border-emerald-300 transition"
           >
-            <div className="text-[11px] font-semibold text-emerald-800 flex items-center justify-between font-mono">
+            <div className="text-xs text-slate-500 flex items-center justify-between">
               <span>Projects Finalised</span>
-              <ArrowUpRight className="w-3.5 h-3.5 text-emerald-600 group-hover:text-emerald-800 transition" />
+              <ArrowUpRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-900 transition" />
             </div>
             <div className="text-3xl font-extrabold text-emerald-700 font-mono mt-2">
               {sales_this_month?.activity?.projects_finalised ?? 0}
@@ -797,9 +812,9 @@ export function OverviewClient({ data }: OverviewClientProps) {
             href="/x9admin/sales?tab=enquiries"
             className="glass-card-orange p-4 rounded-2xl flex flex-col justify-between group cursor-pointer shadow-sm hover:border-orange-300 transition"
           >
-            <div className="text-[11px] font-semibold text-orange-700 flex items-center justify-between font-mono">
+            <div className="text-xs text-slate-500 flex items-center justify-between">
               <span>Open Pipeline</span>
-              <ArrowUpRight className="w-3.5 h-3.5 text-orange-500 group-hover:text-orange-700 transition" />
+              <ArrowUpRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-900 transition" />
             </div>
             <div className="text-2xl font-extrabold text-orange-600 font-mono mt-2 truncate">
               {formatRupees(sales_this_month?.open_pipeline_value ?? 0)}
@@ -815,8 +830,7 @@ export function OverviewClient({ data }: OverviewClientProps) {
       <div className="space-y-4 pt-4 border-t border-slate-200">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-800 flex items-center gap-2 font-mono">
-              <AlertTriangle className="w-4 h-4 text-orange-600" />
+            <h2 className="text-lg font-semibold text-slate-900 flex items-center gap-2">
               <span>Operational &amp; Financial Alerts</span>
               <span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-mono">
                 {alerts.length}

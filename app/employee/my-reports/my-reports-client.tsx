@@ -4,18 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { SiteReportItem } from "@/lib/site-reports/types";
 import { DELAY_REASON_LABELS } from "@/lib/projects/types";
-import {
-  FileText,
-  Plus,
-  CheckCircle2,
-  Clock,
-  AlertTriangle,
-  Camera,
-  Edit2,
-  Lock,
-  ChevronDown,
-  ChevronUp,
-} from "lucide-react";
+import { FileText, Plus, AlertTriangle, Camera, Edit2, Lock, ChevronDown, ChevronUp } from "lucide-react";
+import { EmptyState, PageHeader, StatusDot } from "@/components/page-kit";
 
 interface MyReportsClientProps {
   initialReports: SiteReportItem[];
@@ -29,44 +19,36 @@ export function MyReportsClient({ initialReports }: MyReportsClientProps) {
   };
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-800 pb-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <FileText className="w-5 h-5 text-amber-400" />
-            <h1 className="text-lg font-bold text-slate-100 tracking-tight">
-              My Submitted Reports
-            </h1>
-            <span className="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-mono">
-              {initialReports.length}
-            </span>
-          </div>
-        </div>
+    <div className="space-y-6">
+      <PageHeader
+        title="My reports"
+        summary={(() => {
+          if (initialReports.length === 0) return "No reports submitted yet";
+          const corrections = initialReports.filter((r) => r.status === "correction_required").length;
+          const waiting = initialReports.filter((r) => r.status === "submitted").length;
+          return [`${initialReports.length} submitted`, corrections && `${corrections} need correction`, waiting && `${waiting} waiting for review`].filter(Boolean).join(" · ");
+        })()}
+        action={
+          <Link href="/employee/site-report" className="fab inline-flex items-center gap-2 px-4 h-10 rounded-full bg-blue-600 text-white text-sm font-medium">
+            <Plus className="w-4 h-4" />
+            <span>New report</span>
+          </Link>
+        }
+      />
 
-        <Link
-          href="/employee/site-report"
-          className="fab inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs transition shrink-0 cursor-pointer shadow-md shadow-blue-600/25"
-        >
-          <Plus className="w-4 h-4" />
-          <span>New Daily Report</span>
-        </Link>
-      </div>
-
-      {/* Reports List */}
-      <div className="space-y-4">
+      <div className="glass-panel rounded-2xl overflow-hidden">
         {initialReports.length === 0 ? (
-          <div className="bg-slate-900/40 border border-slate-800 rounded-xl p-10 text-center text-slate-400 text-xs space-y-3">
-            <FileText className="w-8 h-8 mx-auto text-slate-600" />
-            <p>You haven&apos;t submitted any site reports yet.</p>
-            <Link
-              href="/employee/site-report"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 text-xs font-semibold border border-amber-500/30 transition"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Submit Today&apos;s Site Report</span>
-            </Link>
-          </div>
+          <EmptyState
+            icon={<FileText />}
+            title="No reports submitted yet"
+            text="Send today's site report so your project manager can follow progress."
+            action={
+              <Link href="/employee/site-report" className="inline-flex items-center gap-2 px-4 h-10 rounded-full bg-blue-600 text-white text-sm font-medium">
+                <Plus className="w-4 h-4" />
+                <span>Submit today&apos;s report</span>
+              </Link>
+            }
+          />
         ) : (
           initialReports.map((report) => {
             const isExpanded = expandedId === report.id;
@@ -75,64 +57,28 @@ export function MyReportsClient({ initialReports }: MyReportsClientProps) {
             const isSubmitted = report.status === "submitted";
 
             return (
-              <div
-                key={report.id}
-                className={`bg-slate-900/70 border rounded-xl overflow-hidden transition ${
-                  isCorrection
-                    ? "border-rose-800/80 shadow-sm shadow-rose-950/20"
-                    : isReviewed
-                    ? "border-emerald-800/40"
-                    : "border-slate-800"
-                }`}
-              >
+              <div key={report.id} className="border-t border-[var(--line)] first:border-0">
                 {/* Header Card Row */}
                 <div
                   onClick={() => toggleExpand(report.id)}
-                  className="p-4 cursor-pointer hover:bg-slate-800/30 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  className="px-5 py-4 cursor-pointer hover:bg-[var(--hover)] transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                 >
-                  <div className="space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-xs px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 font-bold border border-amber-500/20">
-                        {report.project?.code}
-                      </span>
-                      <span className="text-xs font-semibold text-slate-200">
-                        {new Date(report.report_date).toLocaleDateString(undefined, {
-                          weekday: "short",
-                          year: "numeric",
-                          month: "short",
-                          day: "numeric",
-                        })}
-                      </span>
+                  <div className="min-w-0">
+                    <div className="font-medium text-slate-900">
+                      {new Date(report.report_date).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" })}
                     </div>
-                    <p className="text-xs text-slate-300 line-clamp-1">
-                      {report.work_completed}
-                    </p>
+                    <p className="text-sm text-slate-600 line-clamp-1 mt-0.5">{report.work_completed}</p>
+                    <div className="text-xs text-slate-500 mt-0.5">
+                      {report.project?.code} {report.project?.name}
+                    </div>
                   </div>
 
                   <div className="flex items-center gap-2.5 shrink-0">
-                    {/* Status Badge */}
-                    {isReviewed && (
-                      <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-emerald-950/60 border border-emerald-800/80 text-emerald-300 text-[11px] font-semibold">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                        <span>Reviewed &amp; Locked</span>
-                      </div>
-                    )}
+                    {isReviewed && <StatusDot tone="good">Reviewed</StatusDot>}
+                    {isCorrection && <StatusDot tone="bad">Needs correction</StatusDot>}
+                    {isSubmitted && <StatusDot tone="warn">Waiting for review</StatusDot>}
 
-                    {isCorrection && (
-                      <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-rose-950/60 border border-rose-800/80 text-rose-300 text-[11px] font-semibold animate-pulse">
-                        <AlertTriangle className="w-3.5 h-3.5 text-rose-400" />
-                        <span>Correction Required</span>
-                      </div>
-                    )}
-
-                    {isSubmitted && (
-                      <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-amber-950/60 border border-amber-800/80 text-amber-300 text-[11px] font-semibold">
-                        <Clock className="w-3.5 h-3.5 text-amber-400" />
-                        <span>Awaiting PM Review</span>
-                      </div>
-                    )}
-
-                    <button className="text-slate-400 hover:text-slate-200">
+                    <button type="button" aria-label={isExpanded ? "Hide details" : "Show details"} aria-expanded={isExpanded} className="text-slate-400 hover:text-slate-700 p-1 cursor-pointer">
                       {isExpanded ? (
                         <ChevronUp className="w-4 h-4" />
                       ) : (
@@ -144,7 +90,7 @@ export function MyReportsClient({ initialReports }: MyReportsClientProps) {
 
                 {/* Expanded Details */}
                 {isExpanded && (
-                  <div className="px-4 pb-4 pt-2 border-t border-slate-800/80 space-y-4 text-xs">
+                  <div className="px-5 pb-5 pt-3 border-t border-[var(--line)] space-y-4 text-xs">
                     {/* Reviewer Note Banner if correction required */}
                     {isCorrection && report.review_note && (
                       <div className="p-3 bg-rose-950/40 border border-rose-800/80 rounded-lg text-rose-200 space-y-1">

@@ -2,23 +2,8 @@
 
 import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import {
-  CheckSquare,
-  AlertTriangle,
-  Camera,
-  FileText,
-  AlertCircle,
-  Building2,
-  Calendar,
-  Clock,
-  ArrowRight,
-  ShieldAlert,
-  HardHat,
-  Layers,
-  PhoneCall,
-  Receipt,
-  CheckCircle2,
-} from "lucide-react";
+import { CheckSquare, AlertTriangle, Camera, FileText, AlertCircle, Building2, Calendar, Clock, ArrowRight, Layers, PhoneCall, Receipt } from "lucide-react";
+import { PageHeader, StatTile } from "@/components/page-kit";
 import { TaskItem } from "@/lib/tasks/types";
 import { ProjectListItem } from "@/lib/projects/queries";
 import { SiteReportItem } from "@/lib/site-reports/types";
@@ -28,33 +13,6 @@ import { EnquiryItem } from "@/lib/sales/types";
 import { formatMeeting, istDateOf } from "@/lib/sales/meeting";
 
 type RoleKey = "site_engineer" | "sales" | "accounts" | "purchase_pm";
-
-const ROLES: { key: RoleKey; label: string; icon: typeof HardHat; description: string }[] = [
-  {
-    key: "site_engineer",
-    label: "Site Engineer",
-    icon: HardHat,
-    description: "Daily site progress reports, drawing reviews, and field issue escalation",
-  },
-  {
-    key: "purchase_pm",
-    label: "Project Manager",
-    icon: Layers,
-    description: "Milestone tracking, site report reviews, drawing approvals, and team blockers",
-  },
-  {
-    key: "sales",
-    label: "Sales",
-    icon: PhoneCall,
-    description: "Client calls, quick visit logging, enquiry follow-ups, and quotation pipeline",
-  },
-  {
-    key: "accounts",
-    label: "Accounts",
-    icon: Receipt,
-    description: "Billing schedules, customer collections, invoice verification, and payment tracking",
-  },
-];
 
 const subscribeStorage = (callback: () => void) => {
   window.addEventListener("storage", callback);
@@ -117,170 +75,45 @@ export function EmployeeMyWorkClient({
   const delayedProjects = projects.filter((p) => p.is_delayed);
   const activeProjects = projects.filter((p) => p.status === "active");
 
-  const roleMeta = ROLES.find((r) => r.key === currentRole) || ROLES[0];
-  const RoleIcon = roleMeta.icon;
 
   return (
-    <div className="space-y-8 max-w-5xl">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-200">
-        <div>
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-orange-100 border border-orange-200 flex items-center justify-center text-orange-600 shadow-sm">
-              <RoleIcon className="w-5 h-5" />
-            </div>
-            <div>
-              <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 flex items-center gap-2">
-                <span>My Work:</span>
-                <span className="text-orange-600">{roleMeta.label}</span>
-              </h1>
-            </div>
-          </div>
-        </div>
+    <div className="space-y-6">
+      <PageHeader
+        title="My work"
+        summary={[
+          `${openTasks.length} open ${openTasks.length === 1 ? "task" : "tasks"}`,
+          overdueTasks.length && `${overdueTasks.length} overdue`,
+          blockedTasks.length && `${blockedTasks.length} blocked`,
+          correctionReports.length && `${correctionReports.length} ${correctionReports.length === 1 ? "report needs" : "reports need"} correction`,
+        ]
+          .filter(Boolean)
+          .join(" · ")}
+      />
 
-        {/* Role Badge */}
-        <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl chip-orange font-bold text-xs self-start md:self-auto shadow-sm">
-          <span className="w-2 h-2 rounded-full bg-orange-600 animate-pulse" />
-          <span>{roleMeta.label}</span>
-        </div>
-      </div>
-
-      {/* KPI / Metric Pills Bar (All Clickable) */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-        <Link
-          href="/employee/tasks"
-          className="glass-card-blue p-4 rounded-2xl flex items-center justify-between group shadow-sm"
-        >
-          <div>
-            <div className="text-[10px] font-bold tracking-wider text-blue-700 uppercase font-mono">
-              Open Tasks
-            </div>
-            <div className="text-2xl font-extrabold text-slate-900 group-hover:text-blue-700 transition mt-0.5 font-mono">
-              {openTasks.length}
-            </div>
-          </div>
-          <div className="w-10 h-10 rounded-xl bg-blue-100 border border-blue-200 flex items-center justify-center text-blue-600">
-            <CheckSquare className="w-5 h-5" />
-          </div>
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+        <Link href="/employee/tasks" className="block hover:opacity-90 transition-opacity">
+          <StatTile label="Open tasks" value={openTasks.length} />
         </Link>
-
-        <Link
-          href="/employee/tasks"
-          className="glass-card-orange p-4 rounded-2xl flex items-center justify-between group shadow-sm"
-        >
-          <div>
-            <div className="text-[10px] font-bold tracking-wider text-orange-700 uppercase font-mono">
-              Overdue Tasks
-            </div>
-            <div
-              className={`text-2xl font-extrabold mt-0.5 font-mono ${
-                overdueTasks.length > 0 ? "text-orange-600" : "text-slate-900"
-              }`}
-            >
-              {overdueTasks.length}
-            </div>
-          </div>
-          <div className="w-10 h-10 rounded-xl bg-orange-100 border border-orange-200 flex items-center justify-center text-orange-600">
-            <Clock className="w-5 h-5" />
-          </div>
+        <Link href="/employee/tasks" className="block hover:opacity-90 transition-opacity">
+          <StatTile label="Overdue" value={overdueTasks.length} tone={overdueTasks.length > 0 ? "warn" : undefined} />
         </Link>
-
-        <Link
-          href="/employee/tasks"
-          className="glass-card p-4 rounded-2xl flex items-center justify-between group shadow-sm"
-        >
-          <div>
-            <div className="text-[10px] font-bold tracking-wider text-rose-700 uppercase font-mono">
-              Blocked Tasks
-            </div>
-            <div
-              className={`text-2xl font-extrabold mt-0.5 font-mono ${
-                blockedTasks.length > 0 ? "text-rose-600" : "text-slate-900"
-              }`}
-            >
-              {blockedTasks.length}
-            </div>
-          </div>
-          <div className="w-10 h-10 rounded-xl bg-rose-100 border border-rose-200 flex items-center justify-center text-rose-600">
-            <ShieldAlert className="w-5 h-5" />
-          </div>
+        <Link href="/employee/tasks" className="block hover:opacity-90 transition-opacity">
+          <StatTile label="Blocked" value={blockedTasks.length} tone={blockedTasks.length > 0 ? "bad" : undefined} />
         </Link>
-
-        <Link
-          href="/employee/tasks"
-          className="glass-card p-4 rounded-2xl flex items-center justify-between group shadow-sm"
-        >
-          <div>
-            <div className="text-[10px] font-bold tracking-wider text-rose-700 uppercase font-mono">
-              Site Issues
-            </div>
-            <div
-              className={`text-2xl font-extrabold mt-0.5 font-mono ${
-                issues.length > 0 ? "text-rose-600" : "text-slate-900"
-              }`}
-            >
-              {issues.length}
-            </div>
-          </div>
-          <div className="w-10 h-10 rounded-xl bg-rose-100 border border-rose-200 flex items-center justify-center text-rose-600">
-            <AlertCircle className="w-5 h-5" />
-          </div>
+        <Link href="/employee/tasks" className="block hover:opacity-90 transition-opacity">
+          <StatTile label="Site issues" value={issues.length} tone={issues.length > 0 ? "bad" : undefined} />
         </Link>
-
         {currentRole === "purchase_pm" ? (
-          <Link
-            href="/employee/review-reports"
-            className="glass-card p-4 rounded-2xl flex items-center justify-between group shadow-sm"
-          >
-            <div>
-              <div className="text-[10px] font-bold tracking-wider text-emerald-700 uppercase font-mono">
-                Reports to Review
-              </div>
-              <div
-                className={`text-2xl font-extrabold mt-0.5 font-mono ${
-                  pendingReviewReports.length > 0 ? "text-emerald-600" : "text-slate-900"
-                }`}
-              >
-                {pendingReviewReports.length}
-              </div>
-            </div>
-            <div className="w-10 h-10 rounded-xl bg-emerald-100 border border-emerald-200 flex items-center justify-center text-emerald-600">
-              <FileText className="w-5 h-5" />
-            </div>
+          <Link href="/employee/review-reports" className="block hover:opacity-90 transition-opacity">
+            <StatTile label="Reports to review" value={pendingReviewReports.length} tone={pendingReviewReports.length > 0 ? "warn" : undefined} />
           </Link>
         ) : (
-          <Link
-            href="/employee/site-report"
-            className="glass-card p-4 rounded-2xl flex items-center justify-between group shadow-sm"
-          >
-            <div>
-              <div className="text-[10px] font-bold tracking-wider text-slate-700 uppercase font-mono">
-                Today&apos;s Report
-              </div>
-              <div
-                className={`text-xs font-bold mt-1.5 flex items-center gap-1 font-mono ${
-                  todayReport
-                    ? "text-emerald-600"
-                    : isSunday
-                    ? "text-slate-500"
-                    : "text-orange-600"
-                }`}
-              >
-                {todayReport ? (
-                  <>
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                    <span>Submitted</span>
-                  </>
-                ) : isSunday ? (
-                  <span>Sunday Skip</span>
-                ) : (
-                  <span>Pending</span>
-                )}
-              </div>
-            </div>
-            <div className="w-10 h-10 rounded-xl bg-white/[0.06] border border-white/15 flex items-center justify-center text-slate-300 shadow-inner">
-              <Camera className="w-5 h-5 text-orange-400" />
-            </div>
+          <Link href="/employee/site-report" className="block hover:opacity-90 transition-opacity">
+            <StatTile
+              label="Today's report"
+              value={todayReport ? "Sent" : isSunday ? "Sunday" : "Not sent"}
+              tone={todayReport ? "good" : isSunday ? undefined : "warn"}
+            />
           </Link>
         )}
       </div>
@@ -350,7 +183,7 @@ export function EmployeeMyWorkClient({
 
             <Link
               href="/employee/drawings"
-              className="p-5 rounded-xl border border-slate-800 bg-slate-900/60 hover:border-blue-500/40 hover:bg-slate-900 transition flex flex-col justify-between group"
+              className="p-5 rounded-xl border border-slate-800 bg-white hover:border-blue-500/40 hover:bg-[#fafafa] transition flex flex-col justify-between group"
             >
               <div className="space-y-2">
                 <div className="w-10 h-10 rounded-lg bg-blue-500/10 border border-blue-500/30 flex items-center justify-center text-blue-400">
@@ -371,7 +204,7 @@ export function EmployeeMyWorkClient({
 
             <Link
               href="/employee/raise-issue"
-              className="p-5 rounded-xl border border-slate-800 bg-slate-900/60 hover:border-rose-500/40 hover:bg-slate-900 transition flex flex-col justify-between group"
+              className="p-5 rounded-xl border border-slate-800 bg-white hover:border-rose-500/40 hover:bg-[#fafafa] transition flex flex-col justify-between group"
             >
               <div className="space-y-2">
                 <div className="w-10 h-10 rounded-lg bg-rose-500/10 border border-rose-500/30 flex items-center justify-center text-rose-400">
@@ -421,7 +254,7 @@ export function EmployeeMyWorkClient({
 
             <Link
               href="/employee/drawings"
-              className="p-5 rounded-xl border border-slate-800 bg-slate-900/60 hover:border-blue-500/40 hover:bg-slate-900 transition flex flex-col justify-between group"
+              className="p-5 rounded-xl border border-slate-800 bg-white hover:border-blue-500/40 hover:bg-[#fafafa] transition flex flex-col justify-between group"
             >
               <div className="space-y-2">
                 <div className="w-10 h-10 rounded-lg bg-blue-500/10 border border-blue-500/30 flex items-center justify-center text-blue-400">
@@ -444,7 +277,7 @@ export function EmployeeMyWorkClient({
 
             <Link
               href="/employee/tasks"
-              className="p-5 rounded-xl border border-slate-800 bg-slate-900/60 hover:border-amber-500/40 hover:bg-slate-900 transition flex flex-col justify-between group"
+              className="p-5 rounded-xl border border-slate-800 bg-white hover:border-amber-500/40 hover:bg-[#fafafa] transition flex flex-col justify-between group"
             >
               <div className="space-y-2">
                 <div className="w-10 h-10 rounded-lg bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
@@ -578,7 +411,7 @@ export function EmployeeMyWorkClient({
             {activeProjects.map((p) => (
               <div
                 key={p.id}
-                className="p-4 rounded-xl border border-slate-800 bg-slate-900/60 hover:border-slate-700 transition space-y-3"
+                className="p-4 rounded-xl border border-slate-800 bg-white hover:border-slate-700 transition space-y-3"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
@@ -713,7 +546,7 @@ export function EmployeeMyWorkClient({
               <Link
                 key={task.id}
                 href={`/employee/tasks?id=${task.id}`}
-                className="block p-4 rounded-xl border border-slate-800 bg-slate-900/60 hover:border-slate-700 hover:bg-slate-900 transition group"
+                className="block p-4 rounded-xl border border-slate-800 bg-white hover:border-slate-700 hover:bg-[#fafafa] transition group"
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div className="space-y-1">

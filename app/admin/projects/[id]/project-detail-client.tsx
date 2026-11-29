@@ -31,34 +31,8 @@ import { BillingTab } from "./billing-tab";
 import { ProjectCostsData } from "@/lib/costs/types";
 import { OrdersTab } from "./orders-tab";
 import { ProfitabilityTab } from "./profitability-tab";
-import {
-  ArrowLeft,
-  Calendar,
-  CheckCircle2,
-  Clock,
-  AlertCircle,
-  MapPin,
-  User,
-  Phone,
-  Layers,
-  Users,
-  Flag,
-  Plus,
-  Edit2,
-  Trash2,
-  Loader2,
-  Check,
-  AlertTriangle,
-  FileText,
-  Upload,
-  Download,
-  FileCheck,
-  Ban,
-  Lock,
-  IndianRupee,
-  ShoppingBag,
-  TrendingUp,
-} from "lucide-react";
+import { ArrowLeft, CheckCircle2, Clock, MapPin, User, Phone, Layers, Users, Flag, Plus, Edit2, Trash2, Loader2, Check, AlertTriangle, FileText, Upload, Download, FileCheck, Ban, Lock } from "lucide-react";
+import { PageHeader, StatusDot, StatusTabs, shortDate } from "@/components/page-kit";
 
 interface ProjectDetailClientProps {
   project: ProjectDetail;
@@ -297,193 +271,48 @@ export function ProjectDetailClient({
 
   return (
     <div className="space-y-6">
-      {/* Back button & Title Bar */}
-      <div>
-        <Link
-          href="/x9admin/projects"
-          className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-slate-200 transition mb-3"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Back to Projects Directory</span>
+      <div className="space-y-3">
+        <Link href="/x9admin/projects" className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-900">
+          <ArrowLeft className="w-4 h-4" />
+          <span>Projects</span>
         </Link>
-
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-800 pb-5">
-          <div>
-            <div className="flex items-center gap-2.5">
-              <span className="font-mono text-sm px-2.5 py-1 rounded bg-amber-500/10 border border-amber-500/30 text-amber-400 font-bold">
-                {project.code}
-              </span>
-              <h1 className="text-xl font-bold text-slate-100 tracking-tight">
-                {project.name}
-              </h1>
+        <PageHeader
+          title={project.name}
+          summary={`${project.code} · ${project.site_location} · ${shortDate(project.start_date)} – ${shortDate(project.planned_completion_date)}`}
+          action={
+            <div className="text-right">
+              <StatusDot tone={delayResult.isDelayed ? "bad" : "good"}>
+                {delayResult.isDelayed ? (delayResult.reason === "project_overdue" ? "Delayed · past due date" : "Delayed · milestone overdue") : "On schedule"}
+              </StatusDot>
+              <div className="text-xs text-slate-500 mt-1">{progressText}</div>
             </div>
-            <div className="flex flex-wrap items-center gap-4 text-xs text-slate-400 mt-2">
-              <div className="flex items-center gap-1">
-                <MapPin className="w-3.5 h-3.5 text-slate-500" />
-                <span>{project.site_location}</span>
-              </div>
-              <div className="flex items-center gap-1">
-                <Calendar className="w-3.5 h-3.5 text-slate-500" />
-                <span>
-                  {project.start_date} to {project.planned_completion_date}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3">
-            {/* Rule R1 Badge */}
-            {delayResult.isDelayed ? (
-              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-950/60 border border-rose-800/80 text-rose-300 text-xs font-semibold">
-                <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
-                <span>
-                  {delayResult.reason === "project_overdue"
-                    ? "Delayed: Project Overdue"
-                    : "Delayed: Milestone Overdue"}
-                </span>
-              </div>
-            ) : (
-              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-950/50 border border-emerald-800/60 text-emerald-300 text-xs font-semibold">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>On Schedule</span>
-              </div>
-            )}
-
-            {/* Rule R2 Progress Badge */}
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-200 text-xs font-mono">
-              <Flag className="w-3.5 h-3.5 text-amber-400" />
-              <span>{progressText}</span>
-            </div>
-          </div>
-        </div>
+          }
+        />
       </div>
 
-      {/* Global Action Error Alert */}
       {actionError && (
-        <div className="p-3 bg-rose-950/40 border border-rose-800 text-rose-300 rounded-lg text-xs flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
-            <span>{actionError}</span>
-          </div>
-          <button
-            onClick={() => setActionError(null)}
-            className="text-slate-400 hover:text-slate-200"
-          >
+        <div role="alert" className="p-3 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 text-sm flex items-center justify-between gap-3">
+          <span>{actionError}</span>
+          <button onClick={() => setActionError(null)} aria-label="Dismiss" className="text-rose-700 cursor-pointer">
             ×
           </button>
         </div>
       )}
 
-      {/* Navigation Tabs */}
-      <div className="flex border-b border-slate-800">
-        <button
-          onClick={() => setActiveTab("overview")}
-          className={`flex items-center gap-2 px-5 py-3 text-xs font-semibold transition border-b-2 cursor-pointer ${
-            activeTab === "overview"
-              ? "border-amber-400 text-amber-400 bg-amber-500/5"
-              : "border-transparent text-slate-400 hover:text-slate-200"
-          }`}
-        >
-          <Layers className="w-4 h-4" />
-          <span>Stage Overview</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab("milestones")}
-          className={`flex items-center gap-2 px-5 py-3 text-xs font-semibold transition border-b-2 cursor-pointer ${
-            activeTab === "milestones"
-              ? "border-amber-400 text-amber-400 bg-amber-500/5"
-              : "border-transparent text-slate-400 hover:text-slate-200"
-          }`}
-        >
-          <Flag className="w-4 h-4" />
-          <span>Milestones</span>
-          <span className="ml-1 px-1.5 py-0.2 rounded-full bg-slate-800 text-slate-300 font-mono text-[10px]">
-            {project.milestones?.length || 0}
-          </span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab("team")}
-          className={`flex items-center gap-2 px-5 py-3 text-xs font-semibold transition border-b-2 cursor-pointer ${
-            activeTab === "team"
-              ? "border-amber-400 text-amber-400 bg-amber-500/5"
-              : "border-transparent text-slate-400 hover:text-slate-200"
-          }`}
-        >
-          <Users className="w-4 h-4" />
-          <span>Assigned Team</span>
-          <span className="ml-1 px-1.5 py-0.2 rounded-full bg-slate-800 text-slate-300 font-mono text-[10px]">
-            {project.members?.length || 0}
-          </span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab("documents")}
-          className={`flex items-center gap-2 px-5 py-3 text-xs font-semibold transition border-b-2 cursor-pointer ${
-            activeTab === "documents"
-              ? "border-amber-400 text-amber-400 bg-amber-500/5"
-              : "border-transparent text-slate-400 hover:text-slate-200"
-          }`}
-        >
-          <FileText className="w-4 h-4" />
-          <span>Documents &amp; Drawings</span>
-          <span className="ml-1 px-1.5 py-0.2 rounded-full bg-slate-800 text-slate-300 font-mono text-[10px]">
-            {initialDocuments.length}
-          </span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab("billing")}
-          className={`flex items-center gap-2 px-5 py-3 text-xs font-semibold transition border-b-2 cursor-pointer ${
-            activeTab === "billing"
-              ? "border-amber-400 text-amber-400 bg-amber-500/5"
-              : "border-transparent text-slate-400 hover:text-slate-200"
-          }`}
-        >
-          <IndianRupee className="w-4 h-4 text-emerald-400" />
-          <span>Billing &amp; Collections</span>
-          {initialBillingData && (
-            <span className="ml-1 px-1.5 py-0.2 rounded-full bg-slate-800 text-slate-300 font-mono text-[10px]">
-              {initialBillingData.invoices.length}
-            </span>
-          )}
-        </button>
-
-        <button
-          onClick={() => setActiveTab("orders")}
-          className={`flex items-center gap-2 px-5 py-3 text-xs font-semibold transition border-b-2 cursor-pointer ${
-            activeTab === "orders"
-              ? "border-amber-400 text-amber-400 bg-amber-500/5"
-              : "border-transparent text-slate-400 hover:text-slate-200"
-          }`}
-        >
-          <ShoppingBag className="w-4 h-4 text-amber-400" />
-          <span>Orders &amp; Costs</span>
-          {initialCostData && (
-            <span className="ml-1 px-1.5 py-0.2 rounded-full bg-slate-800 text-slate-300 font-mono text-[10px]">
-              {initialCostData.orders.length}
-            </span>
-          )}
-        </button>
-
-        <button
-          onClick={() => setActiveTab("profitability")}
-          className={`flex items-center gap-2 px-5 py-3 text-xs font-semibold transition border-b-2 cursor-pointer ${
-            activeTab === "profitability"
-              ? "border-amber-400 text-amber-400 bg-amber-500/5"
-              : "border-transparent text-slate-400 hover:text-slate-200"
-          }`}
-        >
-          <TrendingUp className="w-4 h-4 text-emerald-400" />
-          <span>Profitability</span>
-          {initialCostData?.summary.isOverBudget && (
-            <span className="ml-1 px-1.5 py-0.2 rounded-full bg-red-500/20 text-red-400 font-mono text-[9px] uppercase font-bold">
-              Overrun
-            </span>
-          )}
-        </button>
-      </div>
+      <StatusTabs
+        label="Project section"
+        value={activeTab}
+        onChange={setActiveTab}
+        tabs={[
+          { key: "overview", label: "Overview" },
+          { key: "milestones", label: "Milestones", count: project.milestones?.length || 0 },
+          { key: "team", label: "Team", count: project.members?.length || 0 },
+          { key: "documents", label: "Documents", count: initialDocuments.length },
+          { key: "billing", label: "Billing", count: initialBillingData?.invoices.length },
+          { key: "orders", label: "Orders & costs", count: initialCostData?.orders.length },
+          { key: "profitability", label: initialCostData?.summary.isOverBudget ? "Profit · over budget" : "Profit" },
+        ]}
+      />
 
       {/* TAB 1: OVERVIEW & STAGES */}
       {activeTab === "overview" && (

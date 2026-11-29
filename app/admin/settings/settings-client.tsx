@@ -16,24 +16,8 @@ import {
   createLostReasonAction,
   toggleLostReasonAction,
 } from "@/lib/sales/actions";
-import {
-  Settings,
-  UserRound,
-  Wrench,
-  Info,
-  Layers,
-  Plus,
-  Edit2,
-  Check,
-  X,
-  Loader2,
-  AlertTriangle,
-  CheckCircle2,
-  Ban,
-  ShieldCheck,
-  TrendingUp,
-  AlertCircle,
-} from "lucide-react";
+import { Plus, Edit2, X, Loader2, CheckCircle2, ShieldCheck, AlertCircle } from "lucide-react";
+import { PageHeader, StatusDot, StatusTabs } from "@/components/page-kit";
 
 interface SettingsClientProps {
   categories: CostCategory[];
@@ -230,54 +214,27 @@ export function SettingsClient({
 
   return (
     <div className="space-y-6">
-      {/* HEADER */}
-      <div className="glass-panel p-3 md:p-6 rounded-2xl flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-700">
-            <Settings className="w-5 h-5 text-slate-700" />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold text-slate-900 tracking-tight">
-              Settings
-            </h1>
-          </div>
-        </div>
-
-        {isDirector && (
-          <div className="flex items-center gap-2">
-            {activeTab === "costs" && (
-              <button
-                onClick={() => setIsCreateCategoryModalOpen(true)}
-                aria-label="Add Cost Category"
-                className="w-9 h-9 md:w-auto md:h-auto justify-center md:px-4 md:py-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-md shadow-blue-600/25 transition"
-              >
-                <Plus className="w-4 h-4" />
-                <span className="hidden md:inline">Add Cost Category</span>
-              </button>
-            )}
-            {activeTab === "lead_sources" && (
-              <button
-                onClick={() => setIsCreateSourceModalOpen(true)}
-                aria-label="Add Lead Source"
-                className="w-9 h-9 md:w-auto md:h-auto justify-center md:px-4 md:py-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-md shadow-blue-600/25 transition"
-              >
-                <Plus className="w-4 h-4" />
-                <span className="hidden md:inline">Add Lead Source</span>
-              </button>
-            )}
-            {activeTab === "lost_reasons" && (
-              <button
-                onClick={() => setIsCreateReasonModalOpen(true)}
-                aria-label="Add Lost Reason"
-                className="w-9 h-9 md:w-auto md:h-auto justify-center md:px-4 md:py-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-md shadow-blue-600/25 transition"
-              >
-                <Plus className="w-4 h-4" />
-                <span className="hidden md:inline">Add Lost Reason</span>
-              </button>
-            )}
-          </div>
-        )}
-      </div>
+      <PageHeader
+        title="Settings"
+        action={
+          isDirector &&
+          (activeTab === "costs" || activeTab === "lead_sources" || activeTab === "lost_reasons") && (
+            <button
+              onClick={() =>
+                activeTab === "costs"
+                  ? setIsCreateCategoryModalOpen(true)
+                  : activeTab === "lead_sources"
+                  ? setIsCreateSourceModalOpen(true)
+                  : setIsCreateReasonModalOpen(true)
+              }
+              className="inline-flex items-center gap-2 px-4 h-10 rounded-full bg-blue-600 text-white text-sm font-medium cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              <span>{activeTab === "costs" ? "Add category" : activeTab === "lead_sources" ? "Add source" : "Add reason"}</span>
+            </button>
+          )
+        }
+      />
 
       {actionError && (
         <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs flex items-center justify-between">
@@ -309,79 +266,19 @@ export function SettingsClient({
         </div>
       )}
 
-      {/* TABS */}
-      <div className="flex items-center gap-2 border-b border-slate-200 pb-2 overflow-x-auto">
-        <button
-          onClick={() => setActiveTab("account")}
-          className={`shrink-0 whitespace-nowrap px-4 py-2 text-xs font-semibold rounded-xl flex items-center gap-2 transition ${
-            activeTab === "account"
-              ? "bg-blue-600 text-white shadow-sm"
-              : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-          }`}
-        >
-          <UserRound className="w-3.5 h-3.5" />
-          <span>Account</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab("costs")}
-          className={`shrink-0 whitespace-nowrap px-4 py-2 text-xs font-semibold rounded-xl flex items-center gap-2 transition ${
-            activeTab === "costs"
-              ? "bg-blue-600 text-white shadow-sm"
-              : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-          }`}
-        >
-          <Layers className="w-3.5 h-3.5" />
-          <span>Cost Categories</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab("lead_sources")}
-          className={`shrink-0 whitespace-nowrap px-4 py-2 text-xs font-semibold rounded-xl flex items-center gap-2 transition ${
-            activeTab === "lead_sources"
-              ? "bg-blue-600 text-white shadow-sm"
-              : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-          }`}
-        >
-          <TrendingUp className="w-3.5 h-3.5" />
-          <span>Lead Sources</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab("lost_reasons")}
-          className={`shrink-0 whitespace-nowrap px-4 py-2 text-xs font-semibold rounded-xl flex items-center gap-2 transition ${
-            activeTab === "lost_reasons"
-              ? "bg-blue-600 text-white shadow-sm"
-              : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-          }`}
-        >
-          <AlertCircle className="w-3.5 h-3.5" />
-          <span>Lost Reasons</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab("developer")}
-          className={`shrink-0 whitespace-nowrap px-4 py-2 text-xs font-semibold rounded-xl flex items-center gap-2 transition ${
-            activeTab === "developer"
-              ? "bg-blue-600 text-white shadow-sm"
-              : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-          }`}
-        >
-          <Wrench className="w-3.5 h-3.5" />
-          <span>Developer</span>
-        </button>
-        <button
-          onClick={() => setActiveTab("about")}
-          className={`shrink-0 whitespace-nowrap px-4 py-2 text-xs font-semibold rounded-xl flex items-center gap-2 transition ${
-            activeTab === "about"
-              ? "bg-blue-600 text-white shadow-sm"
-              : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-          }`}
-        >
-          <Info className="w-3.5 h-3.5" />
-          <span>About</span>
-        </button>
-      </div>
+      <StatusTabs
+        label="Settings section"
+        value={activeTab}
+        onChange={setActiveTab}
+        tabs={[
+          { key: "account", label: "Account" },
+          { key: "costs", label: "Cost categories" },
+          { key: "lead_sources", label: "Lead sources" },
+          { key: "lost_reasons", label: "Lost reasons" },
+          { key: "developer", label: "Developer" },
+          { key: "about", label: "About" },
+        ]}
+      />
 
       {activeTab === "developer" && (
         <DeveloperMode underConstruction={flags.underConstruction} mfaOffUntil={flags.mfaOffUntil} />
@@ -441,15 +338,7 @@ export function SettingsClient({
                   <tr key={c.id} className="hover:bg-slate-50/50 transition">
                     <td className="py-3 px-4 font-semibold text-slate-900">{c.name}</td>
                     <td className="py-3 px-4">
-                      {c.is_active ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                          <CheckCircle2 className="w-3 h-3" /> Active
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-600 border border-slate-300">
-                          <Ban className="w-3 h-3" /> Inactive
-                        </span>
-                      )}
+                      <StatusDot tone={c.is_active ? "good" : "neutral"}>{c.is_active ? "Active" : "Inactive"}</StatusDot>
                     </td>
                     <td className="py-3 px-4 font-mono text-[11px] text-slate-500">
                       {c.created_at ? c.created_at.slice(0, 10) : "Default"}
@@ -512,15 +401,7 @@ export function SettingsClient({
                   <tr key={s.id} className="hover:bg-slate-50/50 transition">
                     <td className="py-3 px-4 font-semibold text-slate-900 capitalize">{s.name}</td>
                     <td className="py-3 px-4">
-                      {s.is_active ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                          <CheckCircle2 className="w-3 h-3" /> Active
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-600 border border-slate-300">
-                          <Ban className="w-3 h-3" /> Inactive
-                        </span>
-                      )}
+                      <StatusDot tone={s.is_active ? "good" : "neutral"}>{s.is_active ? "Active" : "Inactive"}</StatusDot>
                     </td>
                     <td className="py-3 px-4 font-mono text-[11px] text-slate-500">
                       {s.created_at ? s.created_at.slice(0, 10) : "Default"}
@@ -576,15 +457,7 @@ export function SettingsClient({
                   <tr key={r.id} className="hover:bg-slate-50/50 transition">
                     <td className="py-3 px-4 font-semibold text-slate-900 capitalize">{r.name}</td>
                     <td className="py-3 px-4">
-                      {r.is_active ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                          <CheckCircle2 className="w-3 h-3" /> Active
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-600 border border-slate-300">
-                          <Ban className="w-3 h-3" /> Inactive
-                        </span>
-                      )}
+                      <StatusDot tone={r.is_active ? "good" : "neutral"}>{r.is_active ? "Active" : "Inactive"}</StatusDot>
                     </td>
                     <td className="py-3 px-4 font-mono text-[11px] text-slate-500">
                       {r.created_at ? r.created_at.slice(0, 10) : "Default"}

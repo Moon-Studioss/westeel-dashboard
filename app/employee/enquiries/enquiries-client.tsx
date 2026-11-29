@@ -23,25 +23,8 @@ import { evaluateQuotationValidity, isFollowupDue, mapEnquiryRecordToTrackerInpu
 import { getIstDateString } from "@/lib/rules/alerts";
 import { formatMeeting } from "@/lib/sales/meeting";
 import { SalesTrackerView } from "@/components/sales/sales-tracker-view";
-import {
-  TrendingUp,
-  FileText,
-  PhoneCall,
-  Calendar,
-  AlertTriangle,
-  CheckCircle2,
-  Plus,
-  Search,
-  X,
-  Loader2,
-  Building2,
-  ChevronDown,
-  ChevronRight,
-  Clock,
-  Briefcase,
-  AlertCircle,
-  Users,
-} from "lucide-react";
+import { FileText, PhoneCall, Calendar, CheckCircle2, Plus, Search, X, Loader2, Building2, AlertCircle, Users } from "lucide-react";
+import { PageHeader, StatTile, StatusTabs } from "@/components/page-kit";
 
 interface EmployeeEnquiriesClientProps {
   enquiries: EnquiryItem[];
@@ -142,36 +125,24 @@ export function EmployeeEnquiriesClient({
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="glass-panel p-5 rounded-2xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-700">
-            <TrendingUp className="w-5 h-5" />
-          </div>
-          <div>
-            <h1 className="text-lg font-bold text-slate-900 tracking-tight">
-              My Sales Enquiries &amp; Quotations
-            </h1>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <Link
-            href="/employee/quick-log"
-            className="px-3.5 py-2 text-xs font-semibold rounded-xl border border-orange-200 bg-orange-50 hover:bg-orange-100 text-orange-700 flex items-center gap-1.5 shadow-sm transition"
-          >
-            <PhoneCall className="w-3.5 h-3.5 text-orange-600" />
-            <span>Quick-Log (&lt;10s)</span>
-          </Link>
-          {canAddLeads && <button
-            onClick={() => setIsNewEnquiryOpen(true)}
-            className="fab px-4 py-2 text-xs font-semibold rounded-full bg-blue-600 hover:bg-blue-700 text-white flex items-center gap-1.5 shadow-md shadow-blue-600/25 transition"
-          >
-            <Plus className="w-4 h-4" />
-            <span>New Enquiry</span>
-          </button>}
-        </div>
-      </div>
+      <PageHeader
+        title="My enquiries"
+        summary={`${formatRupees(pipelineValue)} in ${openEnquiries.length} open ${openEnquiries.length === 1 ? "deal" : "deals"}${dueFollowupsCount ? ` · ${dueFollowupsCount} follow-ups due` : ""}`}
+        action={
+          <>
+            <Link href="/employee/quick-log" className="h-10 px-4 btn-spatial-glass text-sm inline-flex items-center gap-2">
+              <PhoneCall className="w-4 h-4" />
+              <span>Log follow-up</span>
+            </Link>
+            {canAddLeads && (
+              <button onClick={() => setIsNewEnquiryOpen(true)} className="fab inline-flex items-center gap-2 px-4 h-10 rounded-full bg-blue-600 text-white text-sm font-medium cursor-pointer">
+                <Plus className="w-4 h-4" />
+                <span>New enquiry</span>
+              </button>
+            )}
+          </>
+        }
+      />
 
       {/* Messages */}
       {errorMsg && (
@@ -198,111 +169,31 @@ export function EmployeeEnquiriesClient({
         </div>
       )}
 
-      {/* Summary KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="glass-panel p-4 rounded-xl flex items-center justify-between">
-          <div>
-            <div className="text-[11px] text-slate-500 font-medium">My Active Pipeline</div>
-            <div className="text-xl font-bold font-mono text-slate-900 mt-1">
-              {formatRupees(pipelineValue)}
-            </div>
-            <div className="text-[10px] text-slate-400">{openEnquiries.length} deals</div>
-          </div>
-          <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-700 font-bold">
-            ₹
-          </div>
-        </div>
-
-        <div
-          className={`glass-panel p-4 rounded-xl flex items-center justify-between ${
-            dueFollowupsCount > 0 ? "border-orange-300 bg-orange-50/20" : ""
-          }`}
-        >
-          <div>
-            <div className="text-[11px] text-slate-500 font-medium">Follow-ups Due Today</div>
-            <div
-              className={`text-xl font-bold font-mono mt-1 ${
-                dueFollowupsCount > 0 ? "text-orange-600" : "text-slate-900"
-              }`}
-            >
-              {dueFollowupsCount}
-            </div>
-          </div>
-          <div className="w-9 h-9 rounded-xl bg-orange-50 border border-orange-200 flex items-center justify-center text-orange-600">
-            <Calendar className="w-5 h-5" />
-          </div>
-        </div>
-
-        <div className="glass-panel p-4 rounded-xl flex items-center justify-between">
-          <div>
-            <div className="text-[11px] text-slate-500 font-medium">My Quotations</div>
-            <div className="text-xl font-bold font-mono text-slate-900 mt-1">
-              {quotations.length}
-            </div>
-            <div className="text-[10px] text-slate-400">
-              {quotations.filter((q) => q.status === "sent").length} active
-            </div>
-          </div>
-          <div className="w-9 h-9 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-700">
-            <FileText className="w-5 h-5" />
-          </div>
-        </div>
+        <StatTile label="My open pipeline" value={formatRupees(pipelineValue)} note={`${openEnquiries.length} open or quoted`} />
+        <StatTile label="Follow-ups due" value={dueFollowupsCount} tone={dueFollowupsCount > 0 ? "warn" : undefined} note="Due today or earlier" />
+        <StatTile label="My quotations" value={quotations.length} note={`${quotations.filter((q) => q.status === "sent").length} sent and waiting`} />
       </div>
 
-      {/* Tabs */}
-      <div className="flex items-center gap-2 border-b border-slate-200 pb-2">
-        <button
-          onClick={() => {
-            setActiveTab("enquiries");
-            setStatusFilter("all");
-          }}
-          className={`px-4 py-2 text-xs font-semibold rounded-xl flex items-center gap-2 transition ${
-            activeTab === "enquiries"
-              ? "bg-blue-600 text-white shadow-sm"
-              : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-          }`}
-        >
-          <FileText className="w-3.5 h-3.5" />
-          <span>My Enquiries ({enquiries.length})</span>
-        </button>
-
-        <button
-          onClick={() => {
-            setActiveTab("quotations");
-            setStatusFilter("all");
-          }}
-          className={`px-4 py-2 text-xs font-semibold rounded-xl flex items-center gap-2 transition ${
-            activeTab === "quotations"
-              ? "bg-blue-600 text-white shadow-sm"
-              : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-          }`}
-        >
-          <Briefcase className="w-3.5 h-3.5" />
-          <span>My Quotations ({quotations.length})</span>
-        </button>
-
-        <button
-          onClick={() => {
-            setActiveTab("tracker");
-            setStatusFilter("all");
-          }}
-          className={`px-4 py-2 text-xs font-semibold rounded-xl flex items-center gap-2 transition ${
-            activeTab === "tracker"
-              ? "bg-orange-600 text-white shadow-sm"
-              : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-          }`}
-        >
-          <TrendingUp className="w-3.5 h-3.5" />
-          <span>My Tracker Numbers</span>
-        </button>
-      </div>
+      <StatusTabs
+        label="View"
+        value={activeTab}
+        onChange={(tab) => {
+          setActiveTab(tab);
+          setStatusFilter("all");
+        }}
+        tabs={[
+          { key: "enquiries", label: "Enquiries", count: enquiries.length },
+          { key: "quotations", label: "Quotations", count: quotations.length },
+          { key: "tracker", label: "My numbers" },
+        ]}
+      />
 
       {/* Sales Tracker Numbers View (Rule S13) */}
       {activeTab === "tracker" && (
         <SalesTrackerView
           enquiries={trackerEnquiries}
           isDirector={false}
-          title="My Sales Tracker Numbers"
         />
       )}
 

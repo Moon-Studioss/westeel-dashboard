@@ -5,19 +5,8 @@ import { useRouter } from "next/navigation";
 import { EnquiryItem, FollowupKind } from "@/lib/sales/types";
 import { quickLogFollowupAction } from "@/lib/sales/actions";
 import { getIstDateString } from "@/lib/rules/alerts";
-import {
-  PhoneCall,
-  Users,
-  Building2,
-  FileText,
-  Calendar,
-  CheckCircle2,
-  AlertCircle,
-  Loader2,
-  Search,
-  ArrowRight,
-  Clock,
-} from "lucide-react";
+import { PhoneCall, Users, Building2, FileText, CheckCircle2, AlertCircle, Loader2, Search, ArrowRight } from "lucide-react";
+import { PageHeader } from "@/components/page-kit";
 
 interface EmployeeQuickLogClientProps {
   enquiries: EnquiryItem[];
@@ -80,7 +69,7 @@ export function EmployeeQuickLogClient({ enquiries }: EmployeeQuickLogClientProp
         setErrorMsg(res.error);
       } else {
         setSuccessMsg(
-          `Logged ${kind.replace("_", " ")} for "${selectedEnquiry?.title || "enquiry"}" in <10s!`
+          `Saved ${kind.replace("_", " ")} for "${selectedEnquiry?.title || "enquiry"}".`
         );
         // Reset form for next fast log
         setSummary("");
@@ -93,23 +82,7 @@ export function EmployeeQuickLogClient({ enquiries }: EmployeeQuickLogClientProp
 
   return (
     <div className="max-w-xl mx-auto space-y-5">
-      {/* Header */}
-      <div className="glass-panel p-5 rounded-2xl flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-orange-50 border border-orange-200 flex items-center justify-center text-orange-600">
-            <PhoneCall className="w-5 h-5" />
-          </div>
-          <div>
-            <h1 className="text-lg font-bold text-slate-900 tracking-tight">
-              Quick-Log Follow-up
-            </h1>
-          </div>
-        </div>
-        <div className="flex items-center gap-1 text-[11px] font-mono text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">
-          <Clock className="w-3.5 h-3.5 text-orange-600" />
-          <span>&lt; 10s goal</span>
-        </div>
-      </div>
+      <PageHeader title="Log a follow-up" summary="Record a call or visit in a few taps." />
 
       {/* Alerts */}
       {errorMsg && (
@@ -274,7 +247,7 @@ export function EmployeeQuickLogClient({ enquiries }: EmployeeQuickLogClientProp
               <Loader2 className="w-5 h-5 animate-spin" />
             ) : (
               <>
-                <span>Save Log in &lt;10s</span>
+                <span>Save follow-up</span>
                 <ArrowRight className="w-4 h-4" />
               </>
             )}

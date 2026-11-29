@@ -4,7 +4,7 @@ import { AccountsInvoicesClient } from "./invoices-client";
 import { createEmployeePortalClient } from "@/lib/supabase/server-employee";
 import { connection } from "next/server";
 import { computeInvoiceCalculation, getTodayISTString } from "@/lib/rules/billing";
-import { Loader2 } from "lucide-react";
+import { PageSkeleton } from "@/components/skeleton";
 
 async function AccountsInvoicesPageContent() {
   await connection();
@@ -111,12 +111,7 @@ async function AccountsInvoicesPageContent() {
 export default function AccountsInvoicesPage() {
   return (
     <Suspense
-      fallback={
-        <div className="p-16 text-center text-slate-400 flex flex-col items-center justify-center gap-3 text-xs">
-          <Loader2 className="w-5 h-5 animate-spin text-emerald-400" />
-          <span>Loading customer billing, invoices, and collections...</span>
-        </div>
-      }
+      fallback={<PageSkeleton />}
     >
       <AccountsInvoicesPageContent />
     </Suspense>

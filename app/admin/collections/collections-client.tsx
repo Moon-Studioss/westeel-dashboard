@@ -7,26 +7,8 @@ import { CollectionsOverviewData, PaymentMode, BillingExportData } from "@/lib/b
 import { createReceiptAction, allocateReceiptAction } from "@/lib/billing/actions";
 import { formatPaise } from "@/lib/money";
 import { generateCsvText, downloadCsvInBrowser } from "@/lib/billing/csv";
-import {
-  IndianRupee,
-  ArrowDownRight,
-  Clock,
-  AlertTriangle,
-  Download,
-  Plus,
-  ArrowRight,
-  Building2,
-  FileText,
-  Search,
-  Filter,
-  CheckCircle2,
-  Calendar,
-  Layers,
-  Loader2,
-  X,
-  CreditCard,
-  UserCheck,
-} from "lucide-react";
+import { IndianRupee, Download, Plus, Search, CheckCircle2, Loader2, X, CreditCard, ChevronRight } from "lucide-react";
+import { EmptyState, PageHeader, StatTile, StatusTabs, shortDate } from "@/components/page-kit";
 
 interface CollectionsClientProps {
   data: CollectionsOverviewData;
@@ -208,426 +190,238 @@ export function CollectionsClient({
   }
 
   return (
-    <div className="space-y-6 max-w-7xl">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-800 pb-5">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-xl font-bold tracking-tight text-slate-100 flex items-center gap-2">
-              <ArrowDownRight className="w-5 h-5 text-emerald-400" />
-              <span>Collections &amp; Receivables</span>
-            </h1>
-          </div>
-        </div>
+    <div className="space-y-6">
+      <PageHeader
+        title="Collections"
+        summary={
+          metrics.totalReceivablePaise === 0
+            ? "Nothing to collect right now"
+            : `${formatPaise(metrics.totalReceivablePaise)} to collect${
+                metrics.totalOverduePaise > 0 ? ` · ${formatPaise(metrics.totalOverduePaise)} overdue across ${overdueInvoices.length} ${overdueInvoices.length === 1 ? "invoice" : "invoices"}` : ""
+              }`
+        }
+        action={
+          <>
+            <button onClick={handleExportInvoicesCsv} className="h-10 px-4 btn-spatial-glass text-sm cursor-pointer inline-flex items-center gap-2">
+              <Download className="w-4 h-4" />
+              <span>Invoices</span>
+            </button>
+            <button onClick={handleExportReceiptsCsv} className="h-10 px-4 btn-spatial-glass text-sm cursor-pointer inline-flex items-center gap-2">
+              <Download className="w-4 h-4" />
+              <span>Receipts</span>
+            </button>
+            <button
+              onClick={() => {
+                setFormError(null);
+                setIsRecordReceiptOpen(true);
+              }}
+              className="fab inline-flex items-center gap-2 px-4 h-10 rounded-full bg-blue-600 text-white text-sm font-medium cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Record receipt</span>
+            </button>
+          </>
+        }
+      />
 
-        {/* Action Buttons */}
-        <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            onClick={handleExportInvoicesCsv}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold border border-slate-300 shadow-sm transition"
-          >
-            <Download className="w-3.5 h-3.5 text-slate-500" />
-            <span>Export Invoices CSV</span>
-          </button>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <StatTile label="To collect" value={formatPaise(metrics.totalReceivablePaise)} note="Unpaid invoices" />
+        <StatTile
+          label="Overdue"
+          value={formatPaise(metrics.totalOverduePaise)}
+          tone={metrics.totalOverduePaise > 0 ? "bad" : undefined}
+          note={overdueInvoices.length ? `${overdueInvoices.length} ${overdueInvoices.length === 1 ? "invoice" : "invoices"} past due` : "None past due"}
+        />
+        <StatTile label="Not yet due" value={formatPaise(metrics.currentPaise)} note="Within payment terms" />
+        <StatTile label="Advances to allocate" value={formatPaise(metrics.totalAdvancesPaise)} note="Received, not linked to an invoice" />
+      </div>
 
-          <button
-            onClick={handleExportReceiptsCsv}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold border border-slate-300 shadow-sm transition"
-          >
-            <Download className="w-3.5 h-3.5 text-slate-500" />
-            <span>Export Receipts CSV</span>
-          </button>
-
-          <button
-            onClick={() => {
-              setFormError(null);
-              setIsRecordReceiptOpen(true);
-            }}
-            className="fab inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shadow-md shadow-blue-600/25"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Record Receipt</span>
-          </button>
+      <div className="glass-panel rounded-2xl p-5">
+        <div className="text-sm font-medium text-slate-900 mb-3">By age</div>
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
+          {[
+            ["Not yet due", metrics.currentPaise, false],
+            ["1–30 days overdue", metrics.bucket1_30Paise, true],
+            ["31–60 days", metrics.bucket31_60Paise, true],
+            ["61–90 days", metrics.bucket61_90Paise, true],
+            ["Over 90 days", metrics.bucketOver90Paise, true],
+          ].map(([label, paise, overdue]) => (
+            <div key={label as string}>
+              <div className="text-xs text-slate-500">{label as string}</div>
+              <div className={`text-base font-medium mt-1 tabular-nums ${overdue && (paise as number) > 0 ? "text-rose-600" : "text-slate-900"}`}>
+                {formatPaise(paise as number)}
+              </div>
+            </div>
+          ))}
         </div>
       </div>
 
-      {/* Top Metric Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        {/* Total Receivables */}
-        <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/60 flex flex-col justify-between">
-          <div className="text-[11px] font-medium text-slate-400">Total Receivables</div>
-          <div className="text-2xl font-bold font-mono text-slate-100 mt-2">
-            {formatPaise(metrics.totalReceivablePaise)}
-          </div>
-          <div className="text-[10px] text-slate-500 mt-1">Outstanding active invoices</div>
-        </div>
-
-        {/* Overdue Receivables */}
-        <div
-          className={`p-4 rounded-xl border flex flex-col justify-between ${
-            metrics.totalOverduePaise > 0
-              ? "bg-rose-950/20 border-rose-800/60"
-              : "bg-slate-900/60 border-slate-800"
-          }`}
-        >
-          <div className="flex items-center justify-between text-[11px] font-medium text-slate-400">
-            <span>Overdue Receivables</span>
-            {overdueInvoices.length > 0 && (
-              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30">
-                {overdueInvoices.length} invoices
-              </span>
-            )}
-          </div>
-          <div
-            className={`text-2xl font-bold font-mono mt-2 ${
-              metrics.totalOverduePaise > 0 ? "text-rose-400" : "text-slate-100"
-            }`}
-          >
-            {formatPaise(metrics.totalOverduePaise)}
-          </div>
-          <div className="text-[10px] text-slate-500 mt-1">Past due date (IST)</div>
-        </div>
-
-        {/* Current (Not Yet Due) */}
-        <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/60 flex flex-col justify-between">
-          <div className="text-[11px] font-medium text-slate-400">Current (Not Overdue)</div>
-          <div className="text-2xl font-bold font-mono text-emerald-400 mt-2">
-            {formatPaise(metrics.currentPaise)}
-          </div>
-          <div className="text-[10px] text-slate-500 mt-1">Within payment term</div>
-        </div>
-
-        {/* Unallocated Customer Advances */}
-        <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/60 flex flex-col justify-between">
-          <div className="flex items-center justify-between text-[11px] font-medium text-slate-400">
-            <span>Customer Advances</span>
-            <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/20">
-              Unallocated
-            </span>
-          </div>
-          <div className="text-2xl font-bold font-mono text-amber-400 mt-2">
-            {formatPaise(metrics.totalAdvancesPaise)}
-          </div>
-          <div className="text-[10px] text-slate-500 mt-1">Receipts with no invoice linked</div>
-        </div>
-      </div>
-
-      {/* Aging Buckets (Rule F4) */}
-      <div className="p-4 rounded-xl border border-slate-200 bg-white shadow-sm space-y-3">
-        <div className="flex items-center justify-between text-xs">
-          <span className="font-semibold text-slate-800">Receivables Aging Buckets</span>
-          <span className="text-[11px] text-slate-500 font-mono">IST Calendar Days</span>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-          <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
-            <div className="text-[10px] font-medium text-slate-600">Current (Not Due)</div>
-            <div className="text-base font-bold font-mono text-slate-900 mt-1">
-              {formatPaise(metrics.currentPaise)}
-            </div>
-          </div>
-
-          <div className="p-3 rounded-lg bg-amber-50 border border-amber-200">
-            <div className="text-[10px] font-medium text-amber-700">1–30 Days Overdue</div>
-            <div className="text-base font-bold font-mono text-amber-800 mt-1">
-              {formatPaise(metrics.bucket1_30Paise)}
-            </div>
-          </div>
-
-          <div className="p-3 rounded-lg bg-orange-50 border border-orange-200">
-            <div className="text-[10px] font-medium text-orange-700">31–60 Days Overdue</div>
-            <div className="text-base font-bold font-mono text-orange-800 mt-1">
-              {formatPaise(metrics.bucket31_60Paise)}
-            </div>
-          </div>
-
-          <div className="p-3 rounded-lg bg-rose-50 border border-rose-200">
-            <div className="text-[10px] font-medium text-rose-700">61–90 Days Overdue</div>
-            <div className="text-base font-bold font-mono text-rose-800 mt-1">
-              {formatPaise(metrics.bucket61_90Paise)}
-            </div>
-          </div>
-
-          <div className="p-3 rounded-lg bg-red-50 border border-red-200 col-span-2 sm:col-span-1">
-            <div className="text-[10px] font-medium text-red-700">&gt; 90 Days Overdue</div>
-            <div className="text-base font-bold font-mono text-red-800 mt-1">
-              {formatPaise(metrics.bucketOver90Paise)}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Main Tabs Navigation & Search Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-2">
-        {/* Tabs */}
-        <div className="flex items-center gap-1.5 p-1 bg-slate-100 border border-slate-200 rounded-xl w-fit">
-          <button
-            onClick={() => setActiveTab("overdue")}
-            className={`px-3 py-1.5 rounded-lg text-xs transition flex items-center gap-1.5 ${
-              activeTab === "overdue"
-                ? "bg-white text-slate-900 shadow-sm font-semibold border border-slate-200/80"
-                : "text-slate-600 hover:text-slate-900 hover:bg-white/60 font-medium"
-            }`}
-          >
-            <Clock className="w-3.5 h-3.5 text-rose-500" />
-            <span>Overdue Invoices</span>
-            <span className="text-[10px] font-mono px-1.5 py-0.2 rounded-full bg-slate-200 text-slate-700 font-semibold border border-slate-300">
-              {overdueInvoices.length}
-            </span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab("projects")}
-            className={`px-3 py-1.5 rounded-lg text-xs transition flex items-center gap-1.5 ${
-              activeTab === "projects"
-                ? "bg-white text-slate-900 shadow-sm font-semibold border border-slate-200/80"
-                : "text-slate-600 hover:text-slate-900 hover:bg-white/60 font-medium"
-            }`}
-          >
-            <Building2 className="w-3.5 h-3.5 text-amber-500" />
-            <span>Project Receivables</span>
-            <span className="text-[10px] font-mono px-1.5 py-0.2 rounded-full bg-slate-200 text-slate-700 font-semibold border border-slate-300">
-              {projects.length}
-            </span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab("advances")}
-            className={`px-3 py-1.5 rounded-lg text-xs transition flex items-center gap-1.5 ${
-              activeTab === "advances"
-                ? "bg-white text-slate-900 shadow-sm font-semibold border border-slate-200/80"
-                : "text-slate-600 hover:text-slate-900 hover:bg-white/60 font-medium"
-            }`}
-          >
-            <CreditCard className="w-3.5 h-3.5 text-emerald-500" />
-            <span>Unallocated Advances</span>
-            <span className="text-[10px] font-mono px-1.5 py-0.2 rounded-full bg-slate-200 text-slate-700 font-semibold border border-slate-300">
-              {unallocatedAdvances.length}
-            </span>
-          </button>
-        </div>
-
-        {/* Search Input */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <StatusTabs
+          label="View"
+          value={activeTab}
+          onChange={setActiveTab}
+          tabs={[
+            { key: "overdue", label: "Overdue invoices", count: overdueInvoices.length },
+            { key: "projects", label: "By project", count: projects.length },
+            { key: "advances", label: "Advances to allocate", count: unallocatedAdvances.length },
+          ]}
+        />
         <div className="relative w-full sm:w-64">
-          <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+          <label htmlFor="collections-search" className="sr-only">Search</label>
           <input
-            type="text"
-            placeholder="Search by invoice or project..."
+            id="collections-search"
+            type="search"
+            placeholder="Search invoice or project"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-3 py-1.5 bg-slate-900 border border-slate-800 rounded-lg text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-500/50"
+            className="w-full h-10 pl-9 pr-3 rounded-xl text-sm"
           />
         </div>
       </div>
 
-      {/* TAB CONTENT 1: OVERDUE INVOICES */}
       {activeTab === "overdue" && (
-        <div className="border border-slate-800 rounded-xl overflow-hidden bg-slate-900/50">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-950/80 border-b border-slate-800 text-slate-400 font-mono text-[11px]">
-                <tr>
-                  <th className="py-3 px-4">Invoice #</th>
-                  <th className="py-3 px-4">Project</th>
-                  <th className="py-3 px-4">Due Date</th>
-                  <th className="py-3 px-4 text-center">Overdue</th>
-                  <th className="py-3 px-4 text-right">Total (Incl GST)</th>
-                  <th className="py-3 px-4 text-right">Settled</th>
-                  <th className="py-3 px-4 text-right">Outstanding</th>
-                  <th className="py-3 px-4 text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-800/60">
-                {filteredOverdue.length === 0 ? (
+        <div className="glass-panel rounded-2xl overflow-hidden">
+          {filteredOverdue.length === 0 ? (
+            <EmptyState icon={<CheckCircle2 />} title={searchQuery ? "No overdue invoices match" : "Nothing overdue"} text={searchQuery ? undefined : "Every invoice is paid or still within its payment terms."} />
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[860px] text-left text-sm">
+                <thead>
                   <tr>
-                    <td colSpan={8} className="py-12 text-center text-slate-500">
-                      <CheckCircle2 className="w-6 h-6 mx-auto mb-2 text-emerald-400" />
-                      <span>No overdue receivables found! All invoices are settled or current.</span>
-                    </td>
+                    <th className="py-3 px-5">Invoice</th>
+                    <th className="py-3 px-4">Project</th>
+                    <th className="py-3 px-4">Due</th>
+                    <th className="py-3 px-4 text-right">Total</th>
+                    <th className="py-3 px-4 text-right">Received</th>
+                    <th className="py-3 px-4 text-right">Outstanding</th>
+                    <th className="py-3 px-5 text-right">
+                      <span className="sr-only">Actions</span>
+                    </th>
                   </tr>
-                ) : (
-                  filteredOverdue.map((inv) => (
-                    <tr key={inv.invoiceId} className="hover:bg-slate-800/30 transition">
-                      <td className="py-3 px-4 font-mono font-medium text-slate-200">
-                        {inv.invoiceNumber}
+                </thead>
+                <tbody>
+                  {filteredOverdue.map((inv) => (
+                    <tr key={inv.invoiceId} className="border-t border-[var(--line)]">
+                      <td className="py-4 px-5 font-medium text-slate-900 tabular-nums">{inv.invoiceNumber}</td>
+                      <td className="py-4 px-4">
+                        <div className="text-slate-700">{inv.projectName}</div>
+                        <div className="text-xs text-slate-500 mt-0.5">{inv.projectCode}</div>
                       </td>
-                      <td className="py-3 px-4">
-                        <div className="font-semibold text-slate-200">{inv.projectCode}</div>
-                        <div className="text-[11px] text-slate-400 truncate max-w-[180px]">
-                          {inv.projectName}
-                        </div>
+                      <td className="py-4 px-4 whitespace-nowrap tabular-nums">
+                        <div className="text-slate-600">{shortDate(inv.dueDate)}</div>
+                        <div className="text-xs text-rose-600 mt-0.5">{inv.daysOverdue} days overdue</div>
                       </td>
-                      <td className="py-3 px-4 font-mono text-slate-300">
-                        {inv.dueDate}
-                      </td>
-                      <td className="py-3 px-4 text-center">
-                        <span
-                          className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded ${
-                            inv.daysOverdue > 60
-                              ? "bg-rose-500/20 text-rose-300 border border-rose-500/30"
-                              : inv.daysOverdue > 30
-                              ? "bg-orange-500/20 text-orange-300 border border-orange-500/30"
-                              : "bg-amber-500/20 text-amber-300 border border-amber-500/30"
-                          }`}
-                        >
-                          {inv.daysOverdue} days
-                        </span>
-                      </td>
-                      <td className="py-3 px-4 text-right font-mono text-slate-300">
-                        {formatPaise(inv.totalPaise)}
-                      </td>
-                      <td className="py-3 px-4 text-right font-mono text-slate-400">
-                        {formatPaise(inv.settledPaise)}
-                      </td>
-                      <td className="py-3 px-4 text-right font-mono font-bold text-rose-400">
-                        {formatPaise(inv.outstandingPaise)}
-                      </td>
-                      <td className="py-3 px-4 text-right">
-                        <div className="inline-flex items-center gap-1.5">
+                      <td className="py-4 px-4 text-right text-slate-600 tabular-nums">{formatPaise(inv.totalPaise)}</td>
+                      <td className="py-4 px-4 text-right text-slate-600 tabular-nums">{formatPaise(inv.settledPaise)}</td>
+                      <td className="py-4 px-4 text-right font-medium text-rose-600 tabular-nums">{formatPaise(inv.outstandingPaise)}</td>
+                      <td className="py-4 px-5">
+                        <div className="flex items-center justify-end gap-1">
                           <button
                             onClick={() => {
                               setSelectedProjectId(inv.projectId);
                               setFormError(null);
                               setIsRecordReceiptOpen(true);
                             }}
-                            className="px-2.5 py-1 rounded bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[11px] font-medium transition"
+                            className="h-8 px-3 btn-spatial-glass text-xs cursor-pointer whitespace-nowrap"
                           >
-                            Collect
+                            Record payment
                           </button>
-                          <Link
-                            href={`/x9admin/projects/${inv.projectId}?tab=billing`}
-                            className="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-[11px] transition"
-                          >
-                            Project
+                          <Link href={`/x9admin/projects/${inv.projectId}?tab=billing`} aria-label={`Open ${inv.projectName} billing`} title="Project billing" className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-900 hover:bg-[var(--hover)]">
+                            <ChevronRight className="w-4 h-4" />
                           </Link>
                         </div>
                       </td>
                     </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       )}
 
-      {/* TAB CONTENT 2: PROJECT RECEIVABLES */}
       {activeTab === "projects" && (
-        <div className="border border-slate-800 rounded-xl overflow-hidden bg-slate-900/50">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-950/80 border-b border-slate-800 text-slate-400 font-mono text-[11px]">
-                <tr>
-                  <th className="py-3 px-4">Project</th>
-                  <th className="py-3 px-4 text-center">Invoices</th>
-                  <th className="py-3 px-4 text-right">Invoiced Total</th>
-                  <th className="py-3 px-4 text-right">Settled</th>
-                  <th className="py-3 px-4 text-right">Outstanding</th>
-                  <th className="py-3 px-4 text-right">Overdue</th>
-                  <th className="py-3 px-4 text-right">Advances</th>
-                  <th className="py-3 px-4 text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-800/60">
-                {filteredProjects.length === 0 ? (
+        <div className="glass-panel rounded-2xl overflow-hidden">
+          {filteredProjects.length === 0 ? (
+            <EmptyState title={searchQuery ? "No projects match" : "No invoices raised yet"} />
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[860px] text-left text-sm">
+                <thead>
                   <tr>
-                    <td colSpan={8} className="py-12 text-center text-slate-500">
-                      No project billing records found.
-                    </td>
+                    <th className="py-3 px-5">Project</th>
+                    <th className="py-3 px-4">Invoices</th>
+                    <th className="py-3 px-4 text-right">Invoiced</th>
+                    <th className="py-3 px-4 text-right">Received</th>
+                    <th className="py-3 px-4 text-right">Outstanding</th>
+                    <th className="py-3 px-4 text-right">Overdue</th>
+                    <th className="py-3 px-4 text-right">Advances</th>
+                    <th className="w-10" aria-label="Open" />
                   </tr>
-                ) : (
-                  filteredProjects.map((p) => (
-                    <tr key={p.projectId} className="hover:bg-slate-800/30 transition">
-                      <td className="py-3 px-4">
-                        <div className="font-semibold text-slate-200">{p.projectCode}</div>
-                        <div className="text-[11px] text-slate-400">{p.projectName}</div>
-                      </td>
-                      <td className="py-3 px-4 text-center font-mono">
-                        <span className="text-slate-300">{p.invoicesCount}</span>
-                        {p.overdueInvoicesCount > 0 && (
-                          <span className="ml-1.5 text-[10px] text-rose-400 font-bold">
-                            ({p.overdueInvoicesCount} overdue)
-                          </span>
-                        )}
-                      </td>
-                      <td className="py-3 px-4 text-right font-mono text-slate-300">
-                        {formatPaise(p.totalInvoicedPaise)}
-                      </td>
-                      <td className="py-3 px-4 text-right font-mono text-slate-400">
-                        {formatPaise(p.totalSettledPaise)}
-                      </td>
-                      <td className="py-3 px-4 text-right font-mono font-bold text-slate-100">
-                        {formatPaise(p.totalOutstandingPaise)}
-                      </td>
-                      <td className="py-3 px-4 text-right font-mono font-semibold text-rose-400">
-                        {p.totalOverduePaise > 0 ? formatPaise(p.totalOverduePaise) : "-"}
-                      </td>
-                      <td className="py-3 px-4 text-right font-mono text-amber-400">
-                        {p.unallocatedAdvancesPaise > 0
-                          ? formatPaise(p.unallocatedAdvancesPaise)
-                          : "-"}
-                      </td>
-                      <td className="py-3 px-4 text-right">
-                        <Link
-                          href={`/x9admin/projects/${p.projectId}?tab=billing`}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-medium border border-slate-700 transition"
-                        >
-                          <span>Billing Tab</span>
-                          <ArrowRight className="w-3 h-3 text-amber-400" />
+                </thead>
+                <tbody>
+                  {filteredProjects.map((p) => (
+                    <tr key={p.projectId} className="border-t border-[var(--line)]">
+                      <td className="py-4 px-5">
+                        <Link href={`/x9admin/projects/${p.projectId}?tab=billing`} className="font-medium text-slate-900 hover:underline">
+                          {p.projectName}
                         </Link>
+                        <div className="text-xs text-slate-500 mt-0.5">{p.projectCode}</div>
+                      </td>
+                      <td className="py-4 px-4 text-slate-600 tabular-nums whitespace-nowrap">
+                        {p.invoicesCount}
+                        {p.overdueInvoicesCount > 0 && <span className="text-rose-600"> · {p.overdueInvoicesCount} overdue</span>}
+                      </td>
+                      <td className="py-4 px-4 text-right text-slate-600 tabular-nums">{formatPaise(p.totalInvoicedPaise)}</td>
+                      <td className="py-4 px-4 text-right text-slate-600 tabular-nums">{formatPaise(p.totalSettledPaise)}</td>
+                      <td className="py-4 px-4 text-right font-medium text-slate-900 tabular-nums">{formatPaise(p.totalOutstandingPaise)}</td>
+                      <td className="py-4 px-4 text-right tabular-nums text-rose-600">{p.totalOverduePaise > 0 ? formatPaise(p.totalOverduePaise) : <span className="text-slate-400">—</span>}</td>
+                      <td className="py-4 px-4 text-right tabular-nums text-slate-600">{p.unallocatedAdvancesPaise > 0 ? formatPaise(p.unallocatedAdvancesPaise) : <span className="text-slate-400">—</span>}</td>
+                      <td className="py-4 pr-4">
+                        <ChevronRight className="w-4 h-4 text-slate-400" />
                       </td>
                     </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       )}
 
-      {/* TAB CONTENT 3: UNALLOCATED ADVANCES (RULE F3) */}
       {activeTab === "advances" && (
-        <div className="border border-slate-800 rounded-xl overflow-hidden bg-slate-900/50">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-950/80 border-b border-slate-800 text-slate-400 font-mono text-[11px]">
-                <tr>
-                  <th className="py-3 px-4">Receipt Date</th>
-                  <th className="py-3 px-4">Project</th>
-                  <th className="py-3 px-4">Mode</th>
-                  <th className="py-3 px-4">Reference</th>
-                  <th className="py-3 px-4 text-right">Advance Amount</th>
-                  <th className="py-3 px-4 text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-800/60">
-                {filteredAdvances.length === 0 ? (
+        <div className="glass-panel rounded-2xl overflow-hidden">
+          {filteredAdvances.length === 0 ? (
+            <EmptyState icon={<CheckCircle2 />} title={searchQuery ? "No advances match" : "No advances to allocate"} text={searchQuery ? undefined : "Every payment received is linked to an invoice."} />
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[720px] text-left text-sm">
+                <thead>
                   <tr>
-                    <td colSpan={6} className="py-12 text-center text-slate-500">
-                      <CheckCircle2 className="w-6 h-6 mx-auto mb-2 text-emerald-400" />
-                      <span>All customer receipts have been allocated to specific invoices!</span>
-                    </td>
+                    <th className="py-3 px-5">Received</th>
+                    <th className="py-3 px-4">Project</th>
+                    <th className="py-3 px-4">Mode</th>
+                    <th className="py-3 px-4">Reference</th>
+                    <th className="py-3 px-4 text-right">Amount</th>
+                    <th className="py-3 px-5 text-right">
+                      <span className="sr-only">Actions</span>
+                    </th>
                   </tr>
-                ) : (
-                  filteredAdvances.map((adv) => (
-                    <tr key={adv.receiptId} className="hover:bg-slate-800/30 transition">
-                      <td className="py-3 px-4 font-mono text-slate-300">
-                        {adv.receiptDate}
+                </thead>
+                <tbody>
+                  {filteredAdvances.map((adv) => (
+                    <tr key={adv.receiptId} className="border-t border-[var(--line)]">
+                      <td className="py-4 px-5 text-slate-600 whitespace-nowrap tabular-nums">{shortDate(adv.receiptDate)}</td>
+                      <td className="py-4 px-4">
+                        <div className="text-slate-700">{adv.projectName}</div>
+                        <div className="text-xs text-slate-500 mt-0.5">{adv.projectCode}</div>
                       </td>
-                      <td className="py-3 px-4">
-                        <div className="font-semibold text-slate-200">{adv.projectCode}</div>
-                        <div className="text-[11px] text-slate-400">{adv.projectName}</div>
-                      </td>
-                      <td className="py-3 px-4 font-mono uppercase text-slate-400">
-                        {adv.mode.replace("_", " ")}
-                      </td>
-                      <td className="py-3 px-4 font-mono text-slate-400">
-                        {adv.reference || "-"}
-                      </td>
-                      <td className="py-3 px-4 text-right font-mono font-bold text-amber-400">
-                        {formatPaise(adv.amountReceivedPaise)}
-                      </td>
-                      <td className="py-3 px-4 text-right">
+                      <td className="py-4 px-4 text-slate-600 capitalize">{adv.mode.replace("_", " ")}</td>
+                      <td className="py-4 px-4 text-slate-600">{adv.reference || <span className="text-slate-400">—</span>}</td>
+                      <td className="py-4 px-4 text-right font-medium text-slate-900 tabular-nums">{formatPaise(adv.amountReceivedPaise)}</td>
+                      <td className="py-4 px-5 text-right">
                         <button
                           onClick={() => {
                             setSelectedAdvanceId(adv.receiptId);
@@ -635,17 +429,17 @@ export function CollectionsClient({
                             setFormError(null);
                             setIsAllocateAdvanceOpen(true);
                           }}
-                          className="px-2.5 py-1 rounded bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[11px] font-medium transition"
+                          className="h-8 px-3 btn-spatial-glass text-xs cursor-pointer whitespace-nowrap"
                         >
-                          Allocate to Invoice
+                          Allocate to invoice
                         </button>
                       </td>
                     </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       )}
 

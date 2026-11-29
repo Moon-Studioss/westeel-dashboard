@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { getOverviewBlock1Data } from "@/lib/overview/queries";
 import { getProjectsList } from "@/lib/projects/queries";
 import { AlertsClient } from "./alerts-client";
-import { Loader2 } from "lucide-react";
+import { PageSkeleton } from "@/components/skeleton";
 
 async function AlertsPageContent() {
   await connection();
@@ -29,12 +29,7 @@ async function AlertsPageContent() {
 export default function AdminAlertsPage() {
   return (
     <Suspense
-      fallback={
-        <div className="p-16 text-center text-slate-400 flex flex-col items-center justify-center gap-3 text-xs">
-          <Loader2 className="w-5 h-5 animate-spin text-amber-400" />
-          <span>Computing live operational alerts and blockers...</span>
-        </div>
-      }
+      fallback={<PageSkeleton />}
     >
       <AlertsPageContent />
     </Suspense>

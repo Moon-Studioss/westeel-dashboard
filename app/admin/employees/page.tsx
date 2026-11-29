@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { EmployeeTable } from "./employee-table";
 import { EmployeeProfile, AppRole } from "@/lib/auth/types";
-import { Loader2 } from "lucide-react";
+import { PageSkeleton } from "@/components/skeleton";
 
 async function EmployeeContent() {
   await connection();
@@ -62,12 +62,7 @@ async function EmployeeContent() {
 export default function AdminEmployeesPage() {
   return (
     <Suspense
-      fallback={
-        <div className="p-12 text-center text-slate-400 flex items-center justify-center gap-2 text-xs">
-          <Loader2 className="w-4 h-4 animate-spin text-amber-400" />
-          <span>Loading employee directory...</span>
-        </div>
-      }
+      fallback={<PageSkeleton />}
     >
       <EmployeeContent />
     </Suspense>

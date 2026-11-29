@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CollectionsOverviewData } from "@/lib/billing/types";
 import {
@@ -12,18 +11,8 @@ import {
 } from "@/lib/billing/actions";
 import { formatPaise } from "@/lib/money";
 import { generateCsvText, downloadCsvInBrowser } from "@/lib/billing/csv";
-import {
-  IndianRupee,
-  Receipt,
-  Plus,
-  CheckCircle2,
-  ArrowLeft,
-  CreditCard,
-  Download,
-  Loader2,
-  X,
-  Ban,
-} from "lucide-react";
+import { IndianRupee, Receipt, Plus, CheckCircle2, CreditCard, Download, Loader2, X, Ban } from "lucide-react";
+import { EmptyState, PageHeader, StatTile, StatusDot, StatusTabs, shortDate } from "@/components/page-kit";
 import { BillingExportData } from "@/lib/billing/types";
 
 function getDefaultDates() {
@@ -251,303 +240,204 @@ export function AccountsInvoicesClient({
   }
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto pb-12">
-      {/* Back button & Title */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-800 pb-5">
-        <div>
-          <Link
-            href="/employee"
-            className="text-xs text-slate-400 hover:text-slate-200 inline-flex items-center gap-1.5 mb-2 transition"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Back to My Work</span>
-          </Link>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-xl font-bold tracking-tight text-slate-100 flex items-center gap-2">
-              <Receipt className="w-5 h-5 text-emerald-400" />
-              <span>Accounts: Customer Billing &amp; Collections</span>
-            </h1>
-          </div>
-        </div>
-
-        {/* Action Buttons */}
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            onClick={handleExportInvoicesCsv}
-            className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 transition inline-flex items-center gap-1"
-          >
-            <Download className="w-3.5 h-3.5 text-slate-400" />
-            <span>Invoices CSV</span>
-          </button>
-
-          <button
-            onClick={handleExportReceiptsCsv}
-            className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 transition inline-flex items-center gap-1"
-          >
-            <Download className="w-3.5 h-3.5 text-slate-400" />
-            <span>Receipts CSV</span>
-          </button>
-
-          <button
-            onClick={() => {
-              setFormError(null);
-              setIsRaiseInvoiceOpen(true);
-            }}
-            className="fab px-4 py-1.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-md shadow-blue-600/25"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Raise Invoice</span>
-          </button>
-
-          <button
-            onClick={() => {
-              setFormError(null);
-              setIsRecordReceiptOpen(true);
-            }}
-            className="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-emerald-500/40 text-xs font-bold transition flex items-center gap-1.5"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Record Receipt</span>
-          </button>
-        </div>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        title="Invoices"
+        summary={
+          metrics.totalReceivablePaise === 0
+            ? "Nothing to collect right now"
+            : `${formatPaise(metrics.totalReceivablePaise)} to collect${metrics.totalOverduePaise > 0 ? ` · ${formatPaise(metrics.totalOverduePaise)} overdue` : ""}`
+        }
+        action={
+          <>
+            <button onClick={handleExportInvoicesCsv} className="h-10 px-4 btn-spatial-glass text-sm cursor-pointer inline-flex items-center gap-2">
+              <Download className="w-4 h-4" />
+              <span>Invoices</span>
+            </button>
+            <button onClick={handleExportReceiptsCsv} className="h-10 px-4 btn-spatial-glass text-sm cursor-pointer inline-flex items-center gap-2">
+              <Download className="w-4 h-4" />
+              <span>Receipts</span>
+            </button>
+            <button
+              onClick={() => {
+                setFormError(null);
+                setIsRecordReceiptOpen(true);
+              }}
+              className="h-10 px-4 btn-spatial-glass text-sm cursor-pointer inline-flex items-center gap-2"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Record receipt</span>
+            </button>
+            <button
+              onClick={() => {
+                setFormError(null);
+                setIsRaiseInvoiceOpen(true);
+              }}
+              className="fab inline-flex items-center gap-2 px-4 h-10 rounded-full bg-blue-600 text-white text-sm font-medium cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Raise invoice</span>
+            </button>
+          </>
+        }
+      />
 
       {formError && (
-        <div className="p-3.5 rounded-xl bg-rose-950/40 border border-rose-800/80 text-rose-300 text-xs">
+        <div role="alert" className="p-3 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 text-sm">
           {formError}
         </div>
       )}
 
-      {/* Financial Metric Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/60">
-          <div className="text-[11px] font-medium text-slate-400">Total Outstanding Receivables</div>
-          <div className="text-2xl font-bold font-mono text-slate-100 mt-2">
-            {formatPaise(metrics.totalReceivablePaise)}
-          </div>
-          <div className="text-[10px] text-slate-500 mt-1">Across all active projects</div>
-        </div>
-
-        <div
-          className={`p-4 rounded-xl border ${
-            metrics.totalOverduePaise > 0
-              ? "bg-rose-950/20 border-rose-800/60"
-              : "bg-slate-900/60 border-slate-800"
-          }`}
-        >
-          <div className="text-[11px] font-medium text-slate-400">Overdue Receivables</div>
-          <div
-            className={`text-2xl font-bold font-mono mt-2 ${
-              metrics.totalOverduePaise > 0 ? "text-rose-400" : "text-slate-100"
-            }`}
-          >
-            {formatPaise(metrics.totalOverduePaise)}
-          </div>
-          <div className="text-[10px] text-slate-500 mt-1">
-            {overdueInvoices.length} invoices past due date
-          </div>
-        </div>
-
-        <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/60">
-          <div className="text-[11px] font-medium text-slate-400">Unallocated Customer Advances</div>
-          <div className="text-2xl font-bold font-mono text-amber-400 mt-2">
-            {formatPaise(metrics.totalAdvancesPaise)}
-          </div>
-          <div className="text-[10px] text-slate-500 mt-1">
-            {unallocatedAdvances.length} advance receipts pending allocation
-          </div>
-        </div>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <StatTile label="To collect" value={formatPaise(metrics.totalReceivablePaise)} note="Unpaid invoices on all projects" />
+        <StatTile
+          label="Overdue"
+          value={formatPaise(metrics.totalOverduePaise)}
+          tone={metrics.totalOverduePaise > 0 ? "bad" : undefined}
+          note={overdueInvoices.length ? `${overdueInvoices.length} ${overdueInvoices.length === 1 ? "invoice" : "invoices"} past due` : "None past due"}
+        />
+        <StatTile
+          label="Advances to allocate"
+          value={formatPaise(metrics.totalAdvancesPaise)}
+          note={unallocatedAdvances.length ? `${unallocatedAdvances.length} ${unallocatedAdvances.length === 1 ? "payment" : "payments"} not linked to an invoice` : "Every payment is linked"}
+        />
       </div>
 
-      {/* Tabs */}
-      <div className="flex items-center gap-1.5 p-1 bg-slate-900 border border-slate-800 rounded-xl w-fit text-xs">
-        <button
-          onClick={() => setActiveTab("invoices")}
-          className={`px-3 py-1.5 rounded-lg transition font-medium ${
-            activeTab === "invoices"
-              ? "bg-slate-800 text-slate-100 font-semibold shadow-sm"
-              : "text-slate-400 hover:text-slate-200"
-          }`}
-        >
-          All Invoices ({invoices.length})
-        </button>
+      <StatusTabs
+        label="View"
+        value={activeTab}
+        onChange={setActiveTab}
+        tabs={[
+          { key: "invoices", label: "All invoices", count: invoices.length },
+          { key: "overdue", label: "Overdue", count: overdueInvoices.length },
+          { key: "advances", label: "Advances to allocate", count: unallocatedAdvances.length },
+        ]}
+      />
 
-        <button
-          onClick={() => setActiveTab("advances")}
-          className={`px-3 py-1.5 rounded-lg transition font-medium flex items-center gap-1.5 ${
-            activeTab === "advances"
-              ? "bg-slate-800 text-slate-100 font-semibold shadow-sm"
-              : "text-slate-400 hover:text-slate-200"
-          }`}
-        >
-          <span>Advances</span>
-          {unallocatedAdvances.length > 0 && (
-            <span className="text-[10px] font-mono px-1.5 py-0.2 rounded-full bg-amber-500/20 text-amber-300 font-bold">
-              {unallocatedAdvances.length}
-            </span>
-          )}
-        </button>
-
-        <button
-          onClick={() => setActiveTab("overdue")}
-          className={`px-3 py-1.5 rounded-lg transition font-medium flex items-center gap-1.5 ${
-            activeTab === "overdue"
-              ? "bg-slate-800 text-slate-100 font-semibold shadow-sm"
-              : "text-slate-400 hover:text-slate-200"
-          }`}
-        >
-          <span>Overdue List</span>
-          {overdueInvoices.length > 0 && (
-            <span className="text-[10px] font-mono px-1.5 py-0.2 rounded-full bg-rose-500/20 text-rose-300 font-bold">
-              {overdueInvoices.length}
-            </span>
-          )}
-        </button>
-      </div>
-
-      {/* TAB 1: ALL INVOICES */}
       {activeTab === "invoices" && (
-        <div className="border border-slate-800 rounded-xl overflow-hidden bg-slate-900/50">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-950/80 border-b border-slate-800 text-slate-400 font-mono text-[11px]">
-                <tr>
-                  <th className="py-3 px-4">Invoice #</th>
-                  <th className="py-3 px-4">Project</th>
-                  <th className="py-3 px-4">Due Date</th>
-                  <th className="py-3 px-4 text-right">Total (Incl GST)</th>
-                  <th className="py-3 px-4 text-right">Settled</th>
-                  <th className="py-3 px-4 text-right">Outstanding</th>
-                  <th className="py-3 px-4 text-center">Status</th>
-                  <th className="py-3 px-4 text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-800/60">
-                {invoices.length === 0 ? (
+        <div className="glass-panel rounded-2xl overflow-hidden">
+          {invoices.length === 0 ? (
+            <EmptyState
+              icon={<Receipt />}
+              title="No invoices yet"
+              text="Raise an invoice against a project milestone to start tracking what customers owe."
+              action={
+                <button
+                  onClick={() => {
+                    setFormError(null);
+                    setIsRaiseInvoiceOpen(true);
+                  }}
+                  className="inline-flex items-center gap-2 px-4 h-10 rounded-full bg-blue-600 text-white text-sm font-medium cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Raise invoice</span>
+                </button>
+              }
+            />
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[900px] text-left text-sm">
+                <thead>
                   <tr>
-                    <td colSpan={8} className="py-12 text-center text-slate-500">
-                      No customer invoices found. Click &quot;Raise Invoice&quot; to create one.
-                    </td>
+                    <th className="py-3 px-5">Invoice</th>
+                    <th className="py-3 px-4">Project</th>
+                    <th className="py-3 px-4">Due</th>
+                    <th className="py-3 px-4 text-right">Total</th>
+                    <th className="py-3 px-4 text-right">Received</th>
+                    <th className="py-3 px-4 text-right">Outstanding</th>
+                    <th className="py-3 px-4">Status</th>
+                    <th className="py-3 px-5 text-right">
+                      <span className="sr-only">Actions</span>
+                    </th>
                   </tr>
-                ) : (
-                  invoices.map((inv) => (
-                    <tr
-                      key={inv.id}
-                      className={`hover:bg-slate-800/30 ${
-                        inv.is_cancelled ? "opacity-50 line-through" : ""
-                      }`}
-                    >
-                      <td className="py-3 px-4 font-mono font-medium text-slate-200">
-                        {inv.invoice_number}
+                </thead>
+                <tbody>
+                  {invoices.map((inv) => (
+                    <tr key={inv.id} className={`border-t border-[var(--line)] ${inv.is_cancelled ? "opacity-60" : ""}`}>
+                      <td className={`py-4 px-5 font-medium text-slate-900 tabular-nums ${inv.is_cancelled ? "line-through" : ""}`}>{inv.invoice_number}</td>
+                      <td className="py-4 px-4">
+                        <div className="text-slate-700 truncate max-w-[220px]">{inv.project_name}</div>
+                        <div className="text-xs text-slate-500 mt-0.5">{inv.project_code}</div>
                       </td>
-                      <td className="py-3 px-4">
-                        <div className="font-semibold text-slate-200">{inv.project_code}</div>
-                        <div className="text-[11px] text-slate-400 truncate max-w-[200px]">
-                          {inv.project_name}
-                        </div>
-                      </td>
-                      <td className="py-3 px-4 font-mono text-slate-300">
-                        {inv.due_date}
-                      </td>
-                      <td className="py-3 px-4 text-right font-mono text-slate-300">
-                        {formatPaise(inv.total_paise)}
-                      </td>
-                      <td className="py-3 px-4 text-right font-mono text-slate-400">
-                        {formatPaise(inv.settled_paise)}
-                      </td>
-                      <td className="py-3 px-4 text-right font-mono font-bold text-slate-100">
-                        {formatPaise(inv.outstanding_paise)}
-                      </td>
-                      <td className="py-3 px-4 text-center">
+                      <td className="py-4 px-4 text-slate-600 whitespace-nowrap tabular-nums">{shortDate(inv.due_date)}</td>
+                      <td className="py-4 px-4 text-right text-slate-600 tabular-nums">{formatPaise(inv.total_paise)}</td>
+                      <td className="py-4 px-4 text-right text-slate-600 tabular-nums">{formatPaise(inv.settled_paise)}</td>
+                      <td className="py-4 px-4 text-right font-medium text-slate-900 tabular-nums">{formatPaise(inv.outstanding_paise)}</td>
+                      <td className="py-4 px-4">
                         {inv.is_cancelled ? (
-                          <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400">
-                            CANCELLED
-                          </span>
+                          <StatusDot tone="neutral">Cancelled</StatusDot>
                         ) : inv.outstanding_paise === 0 ? (
-                          <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                            SETTLED
-                          </span>
+                          <StatusDot tone="good">Paid</StatusDot>
                         ) : inv.is_overdue ? (
-                          <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30 font-bold">
-                            {inv.days_overdue}d OVERDUE
-                          </span>
+                          <StatusDot tone="bad">{inv.days_overdue} days overdue</StatusDot>
                         ) : (
-                          <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                            OPEN
-                          </span>
+                          <StatusDot tone="warn">Open</StatusDot>
                         )}
                       </td>
-                      <td className="py-3 px-4 text-right">
-                        <div className="inline-flex items-center gap-1.5">
+                      <td className="py-4 px-5">
+                        <div className="flex items-center justify-end gap-1">
                           <button
                             onClick={() => {
                               setSelectedProjectId(inv.project_id);
                               setFormError(null);
                               setIsRecordReceiptOpen(true);
                             }}
-                            className="px-2 py-1 rounded bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[11px]"
+                            className="h-8 px-3 btn-spatial-glass text-xs cursor-pointer whitespace-nowrap"
                           >
-                            Collect
+                            Record payment
                           </button>
                           {!inv.is_cancelled && (
                             <button
                               onClick={() => handleCancelInvoice(inv.id, inv.project_id, inv.invoice_number)}
-                              className="p-1 text-slate-500 hover:text-rose-400 transition"
-                              title="Cancel Invoice"
+                              aria-label={`Cancel invoice ${inv.invoice_number}`}
+                              title="Cancel invoice"
+                              className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-[var(--hover)] cursor-pointer"
                             >
-                              <Ban className="w-3.5 h-3.5" />
+                              <Ban className="w-4 h-4" />
                             </button>
                           )}
                         </div>
                       </td>
                     </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       )}
 
-      {/* TAB 2: UNALLOCATED ADVANCES */}
       {activeTab === "advances" && (
-        <div className="border border-slate-800 rounded-xl overflow-hidden bg-slate-900/50">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-950/80 border-b border-slate-800 text-slate-400 font-mono text-[11px]">
-                <tr>
-                  <th className="py-3 px-4">Receipt Date</th>
-                  <th className="py-3 px-4">Project</th>
-                  <th className="py-3 px-4">Mode</th>
-                  <th className="py-3 px-4">Reference</th>
-                  <th className="py-3 px-4 text-right">Amount Received</th>
-                  <th className="py-3 px-4 text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-800/60">
-                {unallocatedAdvances.length === 0 ? (
+        <div className="glass-panel rounded-2xl overflow-hidden">
+          {unallocatedAdvances.length === 0 ? (
+            <EmptyState icon={<CheckCircle2 />} title="No advances to allocate" text="Every payment received is linked to an invoice." />
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[720px] text-left text-sm">
+                <thead>
                   <tr>
-                    <td colSpan={6} className="py-12 text-center text-slate-500">
-                      <CheckCircle2 className="w-6 h-6 mx-auto mb-2 text-emerald-400" />
-                      <span>All customer receipts have been allocated to invoices.</span>
-                    </td>
+                    <th className="py-3 px-5">Received</th>
+                    <th className="py-3 px-4">Project</th>
+                    <th className="py-3 px-4">Mode</th>
+                    <th className="py-3 px-4">Reference</th>
+                    <th className="py-3 px-4 text-right">Amount</th>
+                    <th className="py-3 px-5 text-right">
+                      <span className="sr-only">Actions</span>
+                    </th>
                   </tr>
-                ) : (
-                  unallocatedAdvances.map((adv) => (
-                    <tr key={adv.receiptId} className="hover:bg-slate-800/30">
-                      <td className="py-3 px-4 font-mono text-slate-300">{adv.receiptDate}</td>
-                      <td className="py-3 px-4">
-                        <div className="font-semibold text-slate-200">{adv.projectCode}</div>
-                        <div className="text-[11px] text-slate-400">{adv.projectName}</div>
+                </thead>
+                <tbody>
+                  {unallocatedAdvances.map((adv) => (
+                    <tr key={adv.receiptId} className="border-t border-[var(--line)]">
+                      <td className="py-4 px-5 text-slate-600 whitespace-nowrap tabular-nums">{shortDate(adv.receiptDate)}</td>
+                      <td className="py-4 px-4">
+                        <div className="text-slate-700">{adv.projectName}</div>
+                        <div className="text-xs text-slate-500 mt-0.5">{adv.projectCode}</div>
                       </td>
-                      <td className="py-3 px-4 font-mono uppercase text-slate-400">
-                        {adv.mode.replace("_", " ")}
-                      </td>
-                      <td className="py-3 px-4 font-mono text-slate-400">{adv.reference || "-"}</td>
-                      <td className="py-3 px-4 text-right font-mono font-bold text-amber-400">
-                        {formatPaise(adv.amountReceivedPaise)}
-                      </td>
-                      <td className="py-3 px-4 text-right">
+                      <td className="py-4 px-4 text-slate-600 capitalize">{adv.mode.replace("_", " ")}</td>
+                      <td className="py-4 px-4 text-slate-600">{adv.reference || <span className="text-slate-400">—</span>}</td>
+                      <td className="py-4 px-4 text-right font-medium text-slate-900 tabular-nums">{formatPaise(adv.amountReceivedPaise)}</td>
+                      <td className="py-4 px-5 text-right">
                         <button
                           onClick={() => {
                             setSelectedAdvanceId(adv.receiptId);
@@ -555,84 +445,71 @@ export function AccountsInvoicesClient({
                             setFormError(null);
                             setIsAllocateAdvanceOpen(true);
                           }}
-                          className="px-2.5 py-1 rounded bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[11px]"
+                          className="h-8 px-3 btn-spatial-glass text-xs cursor-pointer whitespace-nowrap"
                         >
-                          Allocate to Invoice
+                          Allocate to invoice
                         </button>
                       </td>
                     </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       )}
 
-      {/* TAB 3: OVERDUE RECEIVABLES */}
       {activeTab === "overdue" && (
-        <div className="border border-slate-800 rounded-xl overflow-hidden bg-slate-900/50">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-950/80 border-b border-slate-800 text-slate-400 font-mono text-[11px]">
-                <tr>
-                  <th className="py-3 px-4">Invoice #</th>
-                  <th className="py-3 px-4">Project</th>
-                  <th className="py-3 px-4">Due Date</th>
-                  <th className="py-3 px-4 text-center">Days Overdue</th>
-                  <th className="py-3 px-4 text-right">Total</th>
-                  <th className="py-3 px-4 text-right">Outstanding</th>
-                  <th className="py-3 px-4 text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-800/60">
-                {overdueInvoices.length === 0 ? (
+        <div className="glass-panel rounded-2xl overflow-hidden">
+          {overdueInvoices.length === 0 ? (
+            <EmptyState icon={<CheckCircle2 />} title="Nothing overdue" text="Every invoice is paid or still within its payment terms." />
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[760px] text-left text-sm">
+                <thead>
                   <tr>
-                    <td colSpan={7} className="py-12 text-center text-slate-500">
-                      <CheckCircle2 className="w-6 h-6 mx-auto mb-2 text-emerald-400" />
-                      <span>No overdue invoices found. All collections are up to date!</span>
-                    </td>
+                    <th className="py-3 px-5">Invoice</th>
+                    <th className="py-3 px-4">Project</th>
+                    <th className="py-3 px-4">Due</th>
+                    <th className="py-3 px-4 text-right">Total</th>
+                    <th className="py-3 px-4 text-right">Outstanding</th>
+                    <th className="py-3 px-5 text-right">
+                      <span className="sr-only">Actions</span>
+                    </th>
                   </tr>
-                ) : (
-                  overdueInvoices.map((inv) => (
-                    <tr key={inv.invoiceId} className="hover:bg-slate-800/30">
-                      <td className="py-3 px-4 font-mono font-medium text-slate-200">
-                        {inv.invoiceNumber}
+                </thead>
+                <tbody>
+                  {overdueInvoices.map((inv) => (
+                    <tr key={inv.invoiceId} className="border-t border-[var(--line)]">
+                      <td className="py-4 px-5 font-medium text-slate-900 tabular-nums">{inv.invoiceNumber}</td>
+                      <td className="py-4 px-4">
+                        <div className="text-slate-700">{inv.projectName}</div>
+                        <div className="text-xs text-slate-500 mt-0.5">{inv.projectCode}</div>
                       </td>
-                      <td className="py-3 px-4">
-                        <div className="font-semibold text-slate-200">{inv.projectCode}</div>
-                        <div className="text-[11px] text-slate-400">{inv.projectName}</div>
+                      <td className="py-4 px-4 whitespace-nowrap tabular-nums">
+                        <div className="text-slate-600">{shortDate(inv.dueDate)}</div>
+                        <div className="text-xs text-rose-600 mt-0.5">{inv.daysOverdue} days overdue</div>
                       </td>
-                      <td className="py-3 px-4 font-mono text-slate-300">{inv.dueDate}</td>
-                      <td className="py-3 px-4 text-center">
-                        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30 font-bold">
-                          {inv.daysOverdue} days
-                        </span>
-                      </td>
-                      <td className="py-3 px-4 text-right font-mono text-slate-300">
-                        {formatPaise(inv.totalPaise)}
-                      </td>
-                      <td className="py-3 px-4 text-right font-mono font-bold text-rose-400">
-                        {formatPaise(inv.outstandingPaise)}
-                      </td>
-                      <td className="py-3 px-4 text-right">
+                      <td className="py-4 px-4 text-right text-slate-600 tabular-nums">{formatPaise(inv.totalPaise)}</td>
+                      <td className="py-4 px-4 text-right font-medium text-rose-600 tabular-nums">{formatPaise(inv.outstandingPaise)}</td>
+                      <td className="py-4 px-5 text-right">
                         <button
                           onClick={() => {
                             setSelectedProjectId(inv.projectId);
                             setFormError(null);
                             setIsRecordReceiptOpen(true);
                           }}
-                          className="px-2.5 py-1 rounded bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[11px]"
+                          className="h-8 px-3 btn-spatial-glass text-xs cursor-pointer whitespace-nowrap"
                         >
-                          Collect
+                          Record payment
                         </button>
                       </td>
                     </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       )}
 

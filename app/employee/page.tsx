@@ -5,10 +5,10 @@ import { getSiteReportsList } from "@/lib/site-reports/queries";
 import { getDocumentsList } from "@/lib/documents/queries";
 import { getEnquiries } from "@/lib/sales/queries";
 import { EmployeeMyWorkClient } from "./my-work-client";
-import { Loader2 } from "lucide-react";
 
 import { createEmployeePortalClient } from "@/lib/supabase/server-employee";
 import { connection } from "next/server";
+import { PageSkeleton } from "@/components/skeleton";
 
 async function EmployeeWorkContent() {
   await connection();
@@ -59,12 +59,7 @@ async function EmployeeWorkContent() {
 export default function EmployeeWorkPage() {
   return (
     <Suspense
-      fallback={
-        <div className="p-16 text-center text-slate-400 flex flex-col items-center justify-center gap-3 text-xs">
-          <Loader2 className="w-5 h-5 animate-spin text-amber-400" />
-          <span>Loading workspace...</span>
-        </div>
-      }
+      fallback={<PageSkeleton />}
     >
       <EmployeeWorkContent />
     </Suspense>

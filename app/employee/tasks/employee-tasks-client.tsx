@@ -5,19 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { TaskItem, TaskStatus } from "@/lib/tasks/types";
 import { updateTaskStatusAction, addTaskCommentAction } from "@/lib/tasks/actions";
-import {
-  CheckSquare,
-  AlertTriangle,
-  CheckCircle2,
-  AlertCircle,
-  Building2,
-  Calendar,
-  MessageSquare,
-  Send,
-  Loader2,
-  ArrowRight,
-  X,
-} from "lucide-react";
+import { CheckSquare, AlertTriangle, MessageSquare, Send, Loader2, X, ChevronRight } from "lucide-react";
+import { EmptyState, PageHeader, StatusDot, shortDate } from "@/components/page-kit";
 
 interface EmployeeTasksClientProps {
   tasks: TaskItem[];
@@ -85,123 +74,70 @@ export function EmployeeTasksClient({ tasks }: EmployeeTasksClientProps) {
     setIsSubmittingComment(false);
   }
 
+  const openCount = tasks.filter((t) => t.status === "open" || t.status === "in_progress").length;
+  const overdueCount = tasks.filter((t) => t.is_overdue).length;
+  const blockedCount = tasks.filter((t) => t.status === "blocked").length;
+
   return (
-    <div className="space-y-6 max-w-4xl">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-800 pb-4">
-        <div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-100">
-            My Tasks &amp; Action Items
-          </h1>
-        </div>
+    <div className="space-y-6">
+      <PageHeader
+        title="My tasks"
+        summary={
+          tasks.length === 0
+            ? "Nothing assigned to you"
+            : [`${openCount} open`, overdueCount && `${overdueCount} overdue`, blockedCount && `${blockedCount} blocked`].filter(Boolean).join(" · ")
+        }
+        action={
+          <Link href="/employee/raise-issue" className="inline-flex items-center gap-2 px-4 h-10 rounded-full bg-rose-600 text-white text-sm font-medium">
+            <AlertTriangle className="w-4 h-4" />
+            <span>Raise an issue</span>
+          </Link>
+        }
+      />
 
-        <Link
-          href="/employee/raise-issue"
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs transition shadow-sm"
-        >
-          <AlertTriangle className="w-4 h-4 text-white" />
-          <span className="text-white">Raise an Issue</span>
-        </Link>
-      </div>
-
-      {tasks.length === 0 ? (
-        <div className="rounded-xl border border-slate-800 bg-slate-900/40 p-12 text-center space-y-3">
-          <CheckSquare className="w-8 h-8 text-slate-600 mx-auto" />
-          <div className="text-sm font-medium text-slate-300">No active tasks assigned</div>
-          <p className="text-xs text-slate-500 max-w-sm mx-auto">
-            You do not currently have any pending tasks or open action items assigned to your profile.
-          </p>
-        </div>
-      ) : (
-        <div className="space-y-3">
-          {tasks.map((t) => (
-            <div
-              key={t.id}
-              className="p-4 rounded-xl border border-slate-800 bg-slate-900/60 hover:border-slate-700 transition space-y-3"
-            >
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  {t.kind === "issue" ? (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-950/50 border border-rose-800/60 text-rose-300 text-[10px] font-semibold uppercase">
-                      <AlertTriangle className="w-3 h-3 text-rose-400" />
-                      <span>Issue</span>
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-blue-950/40 border border-blue-800/50 text-blue-300 text-[10px] font-semibold uppercase">
-                      <CheckSquare className="w-3 h-3 text-blue-400" />
-                      <span>Task</span>
-                    </span>
-                  )}
-                  <span className="font-semibold text-sm text-slate-100">{t.title}</span>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  {t.status === "blocked" ? (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-950/60 border border-rose-800/80 text-rose-300 text-[11px] font-semibold">
-                      <AlertCircle className="w-3 h-3 text-rose-400" />
-                      <span>Blocked</span>
-                    </span>
-                  ) : t.status === "done" ? (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-950/40 border border-emerald-800/40 text-emerald-300 text-[11px] font-medium">
-                      <CheckCircle2 className="w-3 h-3 text-emerald-400" />
-                      <span>Done</span>
-                    </span>
-                  ) : (
-                    <span className="inline-block px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[11px] font-medium capitalize">
-                      {t.status.replace("_", " ")}
-                    </span>
-                  )}
-                </div>
-              </div>
-
-              {t.project && (
-                <div className="flex items-center gap-1.5 text-xs text-amber-400 font-mono">
-                  <Building2 className="w-3.5 h-3.5" />
-                  <span>
-                    {t.project.code}: {t.project.name}
-                  </span>
-                </div>
-              )}
-
-              {t.description && (
-                <p className="text-xs text-slate-300 leading-relaxed">{t.description}</p>
-              )}
-
-              {t.blocked_reason && (
-                <div className="p-2.5 rounded bg-rose-950/40 border border-rose-900/60 text-xs text-rose-300 space-y-0.5">
-                  <div className="font-semibold text-[10px] uppercase tracking-wider text-rose-400">
-                    Blocker Note
-                  </div>
-                  <div>{t.blocked_reason}</div>
-                </div>
-              )}
-
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/60 text-xs text-slate-400">
-                <div className="flex items-center gap-3">
-                  {t.due_date && (
-                    <div className="flex items-center gap-1 font-mono">
-                      <Calendar className="w-3.5 h-3.5 text-slate-500" />
-                      <span className={t.is_overdue ? "text-rose-400 font-semibold" : ""}>
-                        Due: {t.due_date} {t.is_overdue && "(Overdue)"}
-                      </span>
+      <div className="glass-panel rounded-2xl overflow-hidden">
+        {tasks.length === 0 ? (
+          <EmptyState icon={<CheckSquare />} title="Nothing assigned to you" text="New tasks from your manager will show up here." />
+        ) : (
+          <ul>
+            {tasks.map((t) => (
+              <li key={t.id} className="border-t border-[var(--line)] first:border-0">
+                <button type="button" onClick={() => openTask(t)} className="w-full text-left flex items-start gap-4 px-5 py-4 hover:bg-[var(--hover)] transition-colors cursor-pointer">
+                  <div className="flex-1 min-w-0">
+                    <div className="font-medium text-slate-900">{t.title}</div>
+                    <div className="text-xs text-slate-500 mt-0.5">
+                      {[t.kind === "issue" ? "Issue" : null, t.project ? `${t.project.code} ${t.project.name}` : "No project"].filter(Boolean).join(" · ")}
                     </div>
-                  )}
-                  <span className="uppercase text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">
-                    {t.priority}
-                  </span>
-                </div>
-
-                <button
-                  onClick={() => openTask(t)}
-                  className="inline-flex items-center gap-1 px-3 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs transition cursor-pointer"
-                >
-                  <span>Update &amp; Discuss</span>
-                  <ArrowRight className="w-3 h-3 text-slate-400" />
+                    {t.description && <p className="text-sm text-slate-600 mt-1.5 line-clamp-2">{t.description}</p>}
+                    {t.blocked_reason && <p className="text-sm text-rose-600 mt-1.5">Blocked: {t.blocked_reason}</p>}
+                    <div className="text-xs mt-1.5 flex flex-wrap gap-x-3">
+                      {t.due_date && (
+                        <span className={t.is_overdue ? "text-rose-600" : "text-slate-500"}>
+                          Due {shortDate(t.due_date)}
+                          {t.is_overdue && " · overdue"}
+                        </span>
+                      )}
+                      <span className={`capitalize ${t.priority === "critical" ? "text-rose-600" : t.priority === "high" ? "text-amber-600" : "text-slate-500"}`}>{t.priority} priority</span>
+                    </div>
+                  </div>
+                  <div className="shrink-0 flex items-center gap-3 pt-0.5">
+                    {t.status === "blocked" ? (
+                      <StatusDot tone="bad">Blocked</StatusDot>
+                    ) : t.status === "done" ? (
+                      <StatusDot tone="good">Done</StatusDot>
+                    ) : t.status === "in_progress" ? (
+                      <StatusDot tone="info">In progress</StatusDot>
+                    ) : (
+                      <StatusDot tone="neutral">Open</StatusDot>
+                    )}
+                    <ChevronRight className="w-4 h-4 text-slate-400" />
+                  </div>
                 </button>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
 
       {/* MODAL: UPDATE STATUS & COMMENTS */}
       {activeTask && (

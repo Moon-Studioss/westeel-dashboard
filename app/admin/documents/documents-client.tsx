@@ -12,23 +12,8 @@ import {
   reviewDrawingAction,
   getSignedDocumentUrlAction,
 } from "@/lib/documents/actions";
-import {
-  FileText,
-  Upload,
-  Download,
-  Search,
-  CheckCircle2,
-  AlertTriangle,
-  Clock,
-  Layers,
-  Building2,
-  X,
-  Loader2,
-  FileCheck,
-  Check,
-  Ban,
-  Lock,
-} from "lucide-react";
+import { FileText, Upload, Download, Search, X, Loader2, FileCheck, Check, Ban, Lock } from "lucide-react";
+import { EmptyState, PageHeader, StatusDot, StatusTabs, shortDate } from "@/components/page-kit";
 
 interface DocumentsClientProps {
   initialDocuments: DocumentItem[];
@@ -86,12 +71,22 @@ export function DocumentsClient({ initialDocuments, projects }: DocumentsClientP
   const pendingDrawingsCount = initialDocuments.filter(
     (d) => d.category === "drawing" && d.review_status === "pending"
   ).length;
-  const approvedDrawingsCount = initialDocuments.filter(
-    (d) => d.category === "drawing" && d.review_status === "approved"
-  ).length;
-  const restrictedCount = initialDocuments.filter(
-    (d) => d.category === "contract" || d.category === "invoice" || d.category === "bill"
-  ).length;
+
+  const countReview = (status: string) => initialDocuments.filter((d) => d.review_status === status).length;
+  const tabs = [
+    { key: "all", label: "All", count: totalCount },
+    { key: "pending", label: "Waiting for review", count: countReview("pending") },
+    { key: "approved", label: "Approved", count: countReview("approved") },
+    { key: "rejected", label: "Rejected", count: countReview("rejected") },
+    { key: "superseded", label: "Superseded", count: countReview("superseded") },
+  ].filter((t) => t.count > 0 || t.key === "all" || t.key === "pending");
+  const filtersOn = searchTerm !== "" || categoryFilter !== "all" || statusFilter !== "all" || projectFilter !== "all";
+  const fileSize = (bytes: number) => (bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`);
+  const openUpload = () => {
+    setActionError(null);
+    setRevisionDoc(null);
+    setIsUploadModalOpen(true);
+  };
 
   // Handle Download with Signed URL
   async function handleDownload(docId: string) {
@@ -148,304 +143,203 @@ export function DocumentsClient({ initialDocuments, projects }: DocumentsClientP
 
   return (
     <div className="space-y-6">
-      {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-800 pb-5">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-xl font-bold text-slate-100 tracking-tight">
-              Documents &amp; Drawings
-            </h1>
-            <span className="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-mono border border-slate-700">
-              {totalCount} files
-            </span>
-          </div>
-        </div>
+      <PageHeader
+        title="Documents"
+        summary={
+          totalCount === 0
+            ? "No files yet"
+            : `${totalCount} files${pendingDrawingsCount ? ` · ${pendingDrawingsCount} drawings waiting for your review` : ""}`
+        }
+        action={
+          <button onClick={openUpload} className="inline-flex items-center gap-2 px-4 h-10 rounded-full bg-blue-600 text-white text-sm font-medium cursor-pointer">
+            <Upload className="w-4 h-4" />
+            <span>Upload</span>
+          </button>
+        }
+      />
 
-        <button
-          onClick={() => {
-            setActionError(null);
-            setRevisionDoc(null);
-            setIsUploadModalOpen(true);
-          }}
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs tracking-wide transition shadow-md shadow-blue-600/25 cursor-pointer"
-        >
-          <Upload className="w-4 h-4" />
-          <span>Upload Document</span>
-        </button>
-      </div>
-
-      {/* Global Error Banner */}
       {actionError && (
-        <div className="p-3 bg-rose-950/40 border border-rose-800 text-rose-300 rounded-lg text-xs flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
-            <span>{actionError}</span>
-          </div>
-          <button
-            onClick={() => setActionError(null)}
-            className="text-slate-400 hover:text-slate-200"
-          >
-            ×
+        <div role="alert" className="p-3 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 text-sm flex items-center justify-between gap-3">
+          <span>{actionError}</span>
+          <button onClick={() => setActionError(null)} aria-label="Dismiss" className="text-rose-700 cursor-pointer">
+            <X className="w-4 h-4" />
           </button>
         </div>
       )}
 
-      {/* Metric Cards Row */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="bg-slate-900/60 border border-slate-800 rounded-lg p-3">
-          <div className="text-[11px] font-medium text-slate-400 uppercase tracking-wider">
-            Total Documents
-          </div>
-          <div className="text-xl font-bold text-slate-100 font-mono mt-1">{totalCount}</div>
-        </div>
-
-        <div className="bg-slate-900/60 border border-slate-800 rounded-lg p-3">
-          <div className="text-[11px] font-medium text-slate-400 uppercase tracking-wider">
-            Drawings Pending
-          </div>
-          <div
-            className={`text-xl font-bold font-mono mt-1 ${
-              pendingDrawingsCount > 0 ? "text-amber-400" : "text-slate-400"
-            }`}
-          >
-            {pendingDrawingsCount}
-          </div>
-        </div>
-
-        <div className="bg-slate-900/60 border border-slate-800 rounded-lg p-3">
-          <div className="text-[11px] font-medium text-slate-400 uppercase tracking-wider">
-            Approved Drawings
-          </div>
-          <div className="text-xl font-bold text-emerald-400 font-mono mt-1">
-            {approvedDrawingsCount}
-          </div>
-        </div>
-
-        <div className="bg-slate-900/60 border border-slate-800 rounded-lg p-3">
-          <div className="text-[11px] font-medium text-slate-400 uppercase tracking-wider">
-            Restricted Files
-          </div>
-          <div className="text-xl font-bold text-purple-400 font-mono mt-1">
-            {restrictedCount}
+      {totalCount > 0 && (
+        <div className="flex flex-col lg:flex-row lg:items-center gap-3">
+          <StatusTabs label="Filter by review" tabs={tabs} value={statusFilter} onChange={setStatusFilter} />
+          <div className="flex flex-wrap gap-2 lg:ml-auto">
+            <div className="relative flex-1 min-w-48 sm:w-64 sm:flex-none">
+              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+              <label htmlFor="doc-search" className="sr-only">Search documents</label>
+              <input
+                id="doc-search"
+                type="search"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Search documents"
+                className="w-full h-10 pl-9 pr-3 rounded-xl text-sm"
+              />
+            </div>
+            <label htmlFor="doc-category" className="sr-only">Category</label>
+            <select id="doc-category" value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)} className="h-10 px-3 rounded-xl text-sm cursor-pointer capitalize">
+              <option value="all">All categories</option>
+              {DOC_CATEGORIES.map((c) => (
+                <option key={c} value={c}>
+                  {c.replace("_", " ")}
+                </option>
+              ))}
+            </select>
+            <label htmlFor="doc-project" className="sr-only">Project</label>
+            <select id="doc-project" value={projectFilter} onChange={(e) => setProjectFilter(e.target.value)} className="h-10 px-3 rounded-xl text-sm cursor-pointer max-w-56">
+              <option value="all">All projects</option>
+              {projects.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.code} {p.name}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
-      </div>
+      )}
 
-      {/* Filter and Search Bar */}
-      <div className="flex flex-col md:flex-row gap-3">
-        <div className="relative flex-1">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input
-            type="text"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search by title, project code (e.g. WB-2026-001), or filename..."
-            className="w-full pl-9 pr-4 py-2 bg-slate-900/80 border border-slate-800 rounded-lg text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-amber-500/50"
+      <div className="glass-panel rounded-2xl overflow-hidden">
+        {totalCount === 0 ? (
+          <EmptyState
+            icon={<FileText />}
+            title="No files yet"
+            text="Upload drawings, contracts and other project files to keep them in one place."
+            action={
+              <button onClick={openUpload} className="inline-flex items-center gap-2 px-4 h-10 rounded-full bg-blue-600 text-white text-sm font-medium cursor-pointer">
+                <Upload className="w-4 h-4" />
+                <span>Upload</span>
+              </button>
+            }
           />
-        </div>
-
-        <div className="flex flex-wrap gap-2 shrink-0">
-          <select
-            value={categoryFilter}
-            onChange={(e) => setCategoryFilter(e.target.value)}
-            className="px-3 py-2 bg-slate-900/80 border border-slate-800 rounded-lg text-xs text-slate-300 focus:outline-none focus:border-amber-500/50 cursor-pointer"
-          >
-            <option value="all">All Categories</option>
-            {DOC_CATEGORIES.map((c) => (
-              <option key={c} value={c}>
-                {c.replace("_", " ").toUpperCase()}
-              </option>
-            ))}
-          </select>
-
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-2 bg-slate-900/80 border border-slate-800 rounded-lg text-xs text-slate-300 focus:outline-none focus:border-amber-500/50 cursor-pointer"
-          >
-            <option value="all">All Review States</option>
-            <option value="pending">Pending Review</option>
-            <option value="approved">Approved</option>
-            <option value="rejected">Rejected</option>
-            <option value="superseded">Superseded</option>
-          </select>
-
-          <select
-            value={projectFilter}
-            onChange={(e) => setProjectFilter(e.target.value)}
-            className="px-3 py-2 bg-slate-900/80 border border-slate-800 rounded-lg text-xs text-slate-300 focus:outline-none focus:border-amber-500/50 cursor-pointer"
-          >
-            <option value="all">All Projects</option>
-            {projects.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.code}: {p.name}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
-
-      {/* Documents Table */}
-      <div className="bg-slate-900/50 border border-slate-800 rounded-xl overflow-hidden shadow-sm">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-slate-950/60 border-b border-slate-800 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
-              <tr>
-                <th className="py-3 px-4">Category</th>
-                <th className="py-3 px-4">Title &amp; Version</th>
-                <th className="py-3 px-4">Project</th>
-                <th className="py-3 px-4">Review Status</th>
-                <th className="py-3 px-4">File Size</th>
-                <th className="py-3 px-4">Uploaded By</th>
-                <th className="py-3 px-4 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-800/60">
-              {filteredDocs.length === 0 ? (
+        ) : filteredDocs.length === 0 ? (
+          <EmptyState
+            title="No files match these filters"
+            action={
+              filtersOn && (
+                <button
+                  onClick={() => {
+                    setSearchTerm("");
+                    setCategoryFilter("all");
+                    setStatusFilter("all");
+                    setProjectFilter("all");
+                  }}
+                  className="h-9 px-4 btn-spatial-glass text-xs cursor-pointer"
+                >
+                  Clear filters
+                </button>
+              )
+            }
+          />
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[820px] text-left text-sm">
+              <thead>
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-slate-500">
-                    <FileText className="w-8 h-8 mx-auto mb-2 text-slate-600" />
-                    <div>No documents found matching your filter criteria.</div>
-                  </td>
+                  <th className="py-3 px-5">Document</th>
+                  <th className="py-3 px-4">Project</th>
+                  <th className="py-3 px-4">Review</th>
+                  <th className="py-3 px-4">Uploaded</th>
+                  <th className="py-3 px-4">Size</th>
+                  <th className="py-3 px-5 text-right">
+                    <span className="sr-only">Actions</span>
+                  </th>
                 </tr>
-              ) : (
-                filteredDocs.map((d) => {
-                  const isRestricted =
-                    d.category === "contract" || d.category === "invoice" || d.category === "bill";
-
+              </thead>
+              <tbody>
+                {filteredDocs.map((d) => {
+                  const isRestricted = d.category === "contract" || d.category === "invoice" || d.category === "bill";
                   return (
-                    <tr key={d.id} className="hover:bg-slate-800/30 transition">
-                      <td className="py-3 px-4">
-                        <span
-                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold uppercase ${
-                            isRestricted
-                              ? "bg-purple-950/60 border border-purple-800/60 text-purple-300"
-                              : d.category === "drawing"
-                              ? "bg-blue-950/50 border border-blue-800/60 text-blue-300"
-                              : d.category === "purchase_order"
-                              ? "bg-amber-950/50 border border-amber-800/60 text-amber-300"
-                              : "bg-slate-800 border border-slate-700 text-slate-300"
-                          }`}
-                        >
-                          {isRestricted && <Lock className="w-3 h-3 text-purple-400" />}
-                          <span>{d.category.replace("_", " ")}</span>
-                        </span>
-                      </td>
-
-                      <td className="py-3 px-4">
-                        <div className="font-medium text-slate-100 flex items-center gap-1.5">
-                          <span>{d.title}</span>
-                          <span className="font-mono text-[10px] px-1.5 py-0.2 rounded bg-slate-800 text-slate-400 border border-slate-700">
-                            Rev {d.version_no}
-                          </span>
+                    <tr key={d.id} className="border-t border-[var(--line)]">
+                      <td className="py-4 px-5">
+                        <div className="font-medium text-slate-900">{d.title}</div>
+                        <div className="text-xs text-slate-500 mt-0.5 capitalize">
+                          {d.category.replace("_", " ")} · Rev {d.version_no}
+                          {isRestricted && (
+                            <span className="inline-flex items-center gap-1 ml-1.5 normal-case">
+                              · <Lock className="w-3 h-3" /> Restricted
+                            </span>
+                          )}
                         </div>
                       </td>
-
-                      <td className="py-3 px-4">
+                      <td className="py-4 px-4 text-slate-600 whitespace-nowrap">
                         {d.project ? (
-                          <Link
-                            href={`/x9admin/projects/${d.project.id}`}
-                            className="inline-flex items-center gap-1 font-mono text-[11px] text-amber-400 hover:text-amber-300"
-                          >
-                            <Building2 className="w-3 h-3" />
-                            <span>{d.project.code}</span>
+                          <Link href={`/x9admin/projects/${d.project.id}`} className="hover:underline">
+                            {d.project.code}
                           </Link>
                         ) : (
-                          <span className="text-slate-500 italic">General</span>
+                          <span className="text-slate-400">General</span>
                         )}
                       </td>
-
-                      <td className="py-3 px-4">
-                        {d.category === "drawing" ? (
-                          d.review_status === "pending" ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-950/50 border border-amber-800/60 text-amber-300 text-[11px] font-medium">
-                              <Clock className="w-3 h-3 text-amber-400" />
-                              <span>
-                                Pending ({d.drawing_age_days}d old)
-                              </span>
-                            </span>
-                          ) : d.review_status === "approved" ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-950/40 border border-emerald-800/40 text-emerald-300 text-[11px] font-medium">
-                              <CheckCircle2 className="w-3 h-3 text-emerald-400" />
-                              <span>Approved</span>
-                            </span>
-                          ) : d.review_status === "rejected" ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-950/50 border border-rose-800/60 text-rose-300 text-[11px] font-medium">
-                              <Ban className="w-3 h-3 text-rose-400" />
-                              <span>Rejected</span>
-                            </span>
-                          ) : (
-                            <span className="inline-block px-2 py-0.5 rounded bg-slate-800 text-slate-400 text-[11px]">
-                              Superseded
-                            </span>
-                          )
+                      <td className="py-4 px-4">
+                        {d.category !== "drawing" ? (
+                          <span className="text-slate-400">—</span>
+                        ) : d.review_status === "pending" ? (
+                          <StatusDot tone="warn">
+                            Waiting · {d.drawing_age_days} {d.drawing_age_days === 1 ? "day" : "days"}
+                          </StatusDot>
+                        ) : d.review_status === "approved" ? (
+                          <StatusDot tone="good">Approved</StatusDot>
+                        ) : d.review_status === "rejected" ? (
+                          <StatusDot tone="bad">Rejected</StatusDot>
                         ) : (
-                          <span className="text-slate-500">—</span>
+                          <StatusDot tone="neutral">Superseded</StatusDot>
                         )}
                       </td>
-
-                      <td className="py-3 px-4 font-mono text-slate-400 text-[11px]">
-                        {(d.size_bytes / 1024).toFixed(1)} KB
+                      <td className="py-4 px-4 whitespace-nowrap">
+                        <div className="text-slate-600">{d.uploader?.full_name || "Employee"}</div>
+                        <div className="text-xs text-slate-500 mt-0.5 tabular-nums">{shortDate(d.created_at)}</div>
                       </td>
-
-                      <td className="py-3 px-4 text-slate-300 text-[11px]">
-                        <div>{d.uploader?.full_name || "Employee"}</div>
-                        <div className="text-[10px] text-slate-500 font-mono">
-                          {d.created_at.split("T")[0]}
-                        </div>
-                      </td>
-
-                      <td className="py-3 px-4 text-right space-x-1.5">
-                        {/* Download button using secure signed URL */}
-                        <button
-                          onClick={() => handleDownload(d.id)}
-                          disabled={downloadingId === d.id}
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] transition cursor-pointer"
-                        >
-                          {downloadingId === d.id ? (
-                            <Loader2 className="w-3 h-3 animate-spin text-amber-400" />
-                          ) : (
-                            <Download className="w-3 h-3 text-slate-400" />
+                      <td className="py-4 px-4 text-slate-500 tabular-nums whitespace-nowrap">{fileSize(d.size_bytes)}</td>
+                      <td className="py-4 px-5">
+                        <div className="flex items-center justify-end gap-2">
+                          {d.category === "drawing" && d.review_status === "pending" && (
+                            <button
+                              onClick={() => {
+                                setReviewingDoc(d);
+                                setReviewDecision("approved");
+                                setReviewNote("");
+                              }}
+                              className="h-8 px-3 rounded-full bg-blue-600 text-white text-xs font-medium cursor-pointer"
+                            >
+                              Review
+                            </button>
                           )}
-                          <span>Download</span>
-                        </button>
-
-                        {/* Drawing Review action (if drawing pending review) */}
-                        {d.category === "drawing" && d.review_status === "pending" && (
+                          {d.category === "drawing" && d.review_status !== "superseded" && (
+                            <button
+                              onClick={() => {
+                                setRevisionDoc(d);
+                                setIsUploadModalOpen(true);
+                              }}
+                              className="h-8 px-3 btn-spatial-glass text-xs cursor-pointer whitespace-nowrap"
+                            >
+                              New revision
+                            </button>
+                          )}
                           <button
-                            onClick={() => {
-                              setReviewingDoc(d);
-                              setReviewDecision("approved");
-                              setReviewNote("");
-                            }}
-                            className="inline-flex items-center gap-1 px-2 py-1 rounded bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[11px] transition cursor-pointer"
+                            onClick={() => handleDownload(d.id)}
+                            disabled={downloadingId === d.id}
+                            aria-label={`Download ${d.title}`}
+                            title="Download"
+                            className="w-8 h-8 btn-spatial-glass flex items-center justify-center cursor-pointer disabled:opacity-50"
                           >
-                            <FileCheck className="w-3 h-3 text-amber-400" />
-                            <span>Review</span>
+                            {downloadingId === d.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
                           </button>
-                        )}
-
-                        {/* Upload Revision action for drawings */}
-                        {d.category === "drawing" && d.review_status !== "superseded" && (
-                          <button
-                            onClick={() => {
-                              setRevisionDoc(d);
-                              setIsUploadModalOpen(true);
-                            }}
-                            className="inline-flex items-center gap-1 px-2 py-1 rounded bg-blue-950/40 hover:bg-blue-900/40 text-blue-300 border border-blue-800/40 text-[11px] transition cursor-pointer"
-                          >
-                            <Layers className="w-3 h-3 text-blue-400" />
-                            <span>New Rev</span>
-                          </button>
-                        )}
+                        </div>
                       </td>
                     </tr>
                   );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
 
       {/* MODAL 1: UPLOAD DOCUMENT / DRAWING REVISION */}

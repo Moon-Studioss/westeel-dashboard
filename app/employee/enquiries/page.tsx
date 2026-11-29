@@ -10,7 +10,7 @@ import {
 import { EmployeeEnquiriesClient } from "./enquiries-client";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { Loader2 } from "lucide-react";
+import { PageSkeleton } from "@/components/skeleton";
 
 
 async function EmployeeEnquiriesContent() {
@@ -61,12 +61,7 @@ async function EmployeeEnquiriesContent() {
 export default function EmployeeEnquiriesPage() {
   return (
     <Suspense
-      fallback={
-        <div className="p-12 text-center text-slate-500 flex flex-col items-center justify-center gap-3 text-xs">
-          <Loader2 className="w-5 h-5 animate-spin text-blue-600" />
-          <span>Loading your sales pipeline &amp; enquiries...</span>
-        </div>
-      }
+      fallback={<PageSkeleton />}
     >
       <EmployeeEnquiriesContent />
     </Suspense>

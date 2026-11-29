@@ -231,7 +231,8 @@ async function getVerifiedDirector() {
   if (!(roles || []).some((r) => r.role === "director")) return { error: "Directors only." } as const;
 
   const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-  if (aal?.nextLevel === "aal2" && aal.currentLevel !== "aal2" && !(await getSiteFlags()).mfaOffUntil) {
+  const enrolled = (user.factors ?? []).some((f) => f.status === "verified"); // fresh, unlike aal.nextLevel
+  if (enrolled && aal?.currentLevel !== "aal2" && !(await getSiteFlags()).mfaOffUntil) {
     return { error: "Verify your authenticator code first." } as const;
   }
   return { user, supabase } as const;
@@ -244,6 +245,11 @@ export async function resetDirectorMfaAction() {
 
   await removeDirectorFactors(user.id);
   return { success: true, message: "Google Authenticator removed. Phone unpaired successfully." };
+}
+
+/** "Skip" on the 2FA setup screen: turns on the same 12-hour switch as Settings → Developer. */
+export async function skipMfaSetupAction() {
+  await setSiteFlagAction("mfa_off", true);
 }
 
 /** Developer switches in Settings. Director only. */

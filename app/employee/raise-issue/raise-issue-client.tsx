@@ -4,7 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { raiseIssueAction } from "@/lib/tasks/actions";
-import { AlertTriangle, ArrowLeft, Loader2, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, Loader2, CheckCircle2 } from "lucide-react";
+import { EmptyState, PageHeader } from "@/components/page-kit";
 
 interface RaiseIssueClientProps {
   projects: Array<{ id: string; code: string; name: string }>;
@@ -40,39 +41,22 @@ export function RaiseIssueClient({ projects }: RaiseIssueClientProps) {
 
   return (
     <div className="space-y-6 max-w-2xl">
-      <div>
-        <Link
-          href="/employee/tasks"
-          className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-slate-200 transition mb-3"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Back to My Tasks</span>
+      <div className="space-y-3">
+        <Link href="/employee/tasks" className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-900">
+          <ArrowLeft className="w-4 h-4" />
+          <span>My tasks</span>
         </Link>
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-rose-500/10 border border-rose-500/30 flex items-center justify-center text-rose-400">
-            <AlertTriangle className="w-4 h-4" />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold tracking-tight text-slate-100">
-              Raise Project Issue
-            </h1>
-          </div>
-        </div>
+        <PageHeader title="Raise an issue" summary="Tell your project manager about a problem on site." />
       </div>
 
       {projects.length === 0 ? (
-        <div className="p-8 rounded-xl border border-slate-800 bg-slate-900/40 text-center space-y-2">
-          <div className="text-sm font-medium text-slate-300">
-            No Assigned Projects Found
-          </div>
-          <p className="text-xs text-slate-500 max-w-sm mx-auto">
-            You are not currently assigned to any active projects. Issues can only be raised on projects where you are an active member.
-          </p>
+        <div className="glass-panel rounded-2xl">
+          <EmptyState title="You're not on any project yet" text="Issues are raised on a project you're a member of. Ask your manager to add you to one." />
         </div>
       ) : (
         <form
           onSubmit={handleSubmit}
-          className="p-6 rounded-xl border border-slate-800 bg-slate-900/60 backdrop-blur-sm space-y-4 shadow-xl text-xs"
+          className="glass-panel p-6 rounded-2xl space-y-4 text-xs"
         >
           {error && (
             <div className="p-3 bg-rose-950/40 border border-rose-800 text-rose-300 rounded-lg text-xs">
@@ -83,7 +67,7 @@ export function RaiseIssueClient({ projects }: RaiseIssueClientProps) {
           {success && (
             <div className="p-3 bg-emerald-950/40 border border-emerald-800 text-emerald-300 rounded-lg text-xs flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-              <span>Issue raised successfully! Routing to Project Manager...</span>
+              <span>Issue raised. Your project manager has been told.</span>
             </div>
           )}
 

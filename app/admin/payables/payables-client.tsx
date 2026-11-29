@@ -11,24 +11,8 @@ import {
 import { createBillPaymentAction } from "@/lib/costs/actions";
 import { formatPaise, rupeesToPaise } from "@/lib/money";
 import { generateCsvText, downloadCsvInBrowser } from "@/lib/costs/csv";
-import {
-  ArrowUpRight,
-  Receipt,
-  Clock,
-  AlertTriangle,
-  Building2,
-  Calendar,
-  CheckCircle2,
-  Search,
-  Download,
-  IndianRupee,
-  Plus,
-  Loader2,
-  Check,
-  X,
-  CreditCard,
-  Truck,
-} from "lucide-react";
+import { AlertTriangle, CheckCircle2, Search, Download, IndianRupee, Loader2, Check, X, ChevronRight } from "lucide-react";
+import { EmptyState, PageHeader, StatTile, StatusTabs, shortDate } from "@/components/page-kit";
 
 interface PayablesClientProps {
   overviewData: PayablesOverviewData;
@@ -273,307 +257,126 @@ export function PayablesClient({
   const { metrics } = overviewData;
 
   return (
-    <div className="space-y-8">
-      {/* HEADER WITH EXPORTS */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-bold text-slate-100 flex items-center gap-2">
-            <ArrowUpRight className="w-6 h-6 text-indigo-400" />
-            Vendor Payables &amp; Cash Outflows
-          </h1>
-        </div>
+    <div className="space-y-6">
+      <PageHeader
+        title="Payables"
+        summary={
+          metrics.totalPayablePaise === 0
+            ? "Nothing owed right now"
+            : `${formatPaise(metrics.totalPayablePaise)} owed to vendors${
+                metrics.totalOverduePaise > 0 ? ` · ${formatPaise(metrics.totalOverduePaise)} overdue across ${overviewData.overdueBills.length} ${overviewData.overdueBills.length === 1 ? "bill" : "bills"}` : ""
+              }`
+        }
+        action={
+          <>
+            <button onClick={handleExportBillsCsv} className="h-10 px-4 btn-spatial-glass text-sm cursor-pointer inline-flex items-center gap-2">
+              <Download className="w-4 h-4" />
+              <span>Bills</span>
+            </button>
+            <button onClick={handleExportPaymentsCsv} className="h-10 px-4 btn-spatial-glass text-sm cursor-pointer inline-flex items-center gap-2">
+              <Download className="w-4 h-4" />
+              <span>Payments</span>
+            </button>
+          </>
+        }
+      />
 
-        <div className="flex items-center gap-2.5 self-start sm:self-auto">
-          <button
-            onClick={handleExportBillsCsv}
-            className="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5 border border-slate-300 shadow-sm transition cursor-pointer"
-          >
-            <Download className="w-3.5 h-3.5 text-indigo-500" />
-            <span>Export Bills (CSV)</span>
-          </button>
-          <button
-            onClick={handleExportPaymentsCsv}
-            className="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5 border border-slate-300 shadow-sm transition cursor-pointer"
-          >
-            <Download className="w-3.5 h-3.5 text-emerald-500" />
-            <span>Export Payments (CSV)</span>
-          </button>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <StatTile label="Owed to vendors" value={formatPaise(metrics.totalPayablePaise)} note={`${formatPaise(metrics.currentPaise)} not yet due`} />
+        <StatTile
+          label="Overdue"
+          value={formatPaise(metrics.totalOverduePaise)}
+          tone={metrics.totalOverduePaise > 0 ? "bad" : undefined}
+          note={overviewData.overdueBills.length ? `${overviewData.overdueBills.length} ${overviewData.overdueBills.length === 1 ? "bill" : "bills"} past due` : "None past due"}
+        />
+        <StatTile label="Due in 7 days" value={formatPaise(metrics.dueWithin7DaysPaise)} tone={metrics.dueWithin7DaysPaise > 0 ? "warn" : undefined} note="Cash needed this week" />
+        <StatTile label="Due in 30 days" value={formatPaise(metrics.dueWithin30DaysPaise)} note="Cash needed this month" />
+      </div>
+
+      <div className="glass-panel rounded-2xl p-5">
+        <div className="text-sm font-medium text-slate-900 mb-3">Overdue by age</div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          {[
+            ["1–30 days", metrics.bucket1_30Paise],
+            ["31–60 days", metrics.bucket31_60Paise],
+            ["61–90 days", metrics.bucket61_90Paise],
+            ["Over 90 days", metrics.bucketOver90Paise],
+          ].map(([label, paise]) => (
+            <div key={label as string}>
+              <div className="text-xs text-slate-500">{label as string}</div>
+              <div className={`text-base font-medium mt-1 tabular-nums ${(paise as number) > 0 ? "text-rose-600" : "text-slate-900"}`}>{formatPaise(paise as number)}</div>
+            </div>
+          ))}
         </div>
       </div>
 
-      {/* TOP KPI CARDS */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Total Outstanding Payables */}
-        <div className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800/80 backdrop-blur-sm">
-          <div className="text-xs text-slate-400 font-medium flex items-center gap-1.5 mb-1">
-            <Receipt className="w-3.5 h-3.5 text-indigo-400" />
-            Total Outstanding Payables
-          </div>
-          <div className="text-2xl font-bold font-mono text-slate-100">
-            {formatPaise(metrics.totalPayablePaise)}
-          </div>
-          <div className="mt-2 text-[11px] text-slate-400 flex items-center justify-between">
-            <span>Overdue: {formatPaise(metrics.totalOverduePaise)}</span>
-            <span className="text-emerald-400">Current: {formatPaise(metrics.currentPaise)}</span>
-          </div>
-        </div>
-
-        {/* Total Overdue */}
-        <div className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800/80 backdrop-blur-sm">
-          <div className="text-xs text-slate-400 font-medium flex items-center justify-between mb-1">
-            <span className="flex items-center gap-1.5">
-              <AlertTriangle className="w-3.5 h-3.5 text-red-400" />
-              Total Overdue Payables
-            </span>
-            {metrics.totalOverduePaise > 0 && (
-              <span className="px-1.5 py-0.2 rounded text-[10px] font-mono bg-red-500/20 text-red-400 border border-red-500/30">
-                Action Required
-              </span>
-            )}
-          </div>
-          <div className="text-2xl font-bold font-mono text-red-400">
-            {formatPaise(metrics.totalOverduePaise)}
-          </div>
-          <div className="mt-2 text-[11px] text-slate-400 flex items-center justify-between">
-            <span>{overviewData.overdueBills.length} overdue bills</span>
-            <span className="text-slate-500">Past payment due date</span>
-          </div>
-        </div>
-
-        {/* Due Next 7 Days */}
-        <div className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800/80 backdrop-blur-sm">
-          <div className="text-xs text-slate-400 font-medium flex items-center gap-1.5 mb-1">
-            <Clock className="w-3.5 h-3.5 text-amber-400" />
-            Due Within 7 Days
-          </div>
-          <div className="text-2xl font-bold font-mono text-amber-400">
-            {formatPaise(metrics.dueWithin7DaysPaise)}
-          </div>
-          <div className="mt-2 text-[11px] text-slate-400 flex items-center justify-between">
-            <span>Immediate cash requirement</span>
-            <span className="font-mono text-[10px] text-slate-500">Next 7d</span>
-          </div>
-        </div>
-
-        {/* Due Next 30 Days */}
-        <div className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800/80 backdrop-blur-sm">
-          <div className="text-xs text-slate-400 font-medium flex items-center gap-1.5 mb-1">
-            <Calendar className="w-3.5 h-3.5 text-blue-400" />
-            Due Within 30 Days
-          </div>
-          <div className="text-2xl font-bold font-mono text-blue-400">
-            {formatPaise(metrics.dueWithin30DaysPaise)}
-          </div>
-          <div className="mt-2 text-[11px] text-slate-400 flex items-center justify-between">
-            <span>Near-term liabilities</span>
-            <span className="font-mono text-[10px] text-slate-500">Next 30d</span>
-          </div>
-        </div>
-      </div>
-
-      {/* AGING BUCKETS ROW (RULE F7) */}
-      <div className="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm">
-        <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider font-mono mb-3">
-          Payables aging
-        </h3>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200">
-            <div className="text-[11px] text-amber-700 font-medium">1 – 30 Days</div>
-            <div className="text-lg font-bold font-mono text-amber-900 mt-1">
-              {formatPaise(metrics.bucket1_30Paise)}
-            </div>
-            <div className="text-[10px] text-amber-600 mt-1">Grace period</div>
-          </div>
-
-          <div className="p-3.5 rounded-xl bg-orange-50 border border-orange-200">
-            <div className="text-[11px] text-orange-700 font-medium">31 – 60 Days</div>
-            <div className="text-lg font-bold font-mono text-orange-900 mt-1">
-              {formatPaise(metrics.bucket31_60Paise)}
-            </div>
-            <div className="text-[10px] text-orange-600 mt-1">Follow-up needed</div>
-          </div>
-
-          <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200">
-            <div className="text-[11px] text-rose-700 font-medium">61 – 90 Days</div>
-            <div className="text-lg font-bold font-mono text-rose-900 mt-1">
-              {formatPaise(metrics.bucket61_90Paise)}
-            </div>
-            <div className="text-[10px] text-rose-600 mt-1">Critical vendor hold</div>
-          </div>
-
-          <div className="p-3.5 rounded-xl bg-red-50 border border-red-200">
-            <div className="text-[11px] text-red-700 font-medium">&gt; 90 Days</div>
-            <div className="text-lg font-bold font-mono text-red-900 mt-1">
-              {formatPaise(metrics.bucketOver90Paise)}
-            </div>
-            <div className="text-[10px] text-red-600 mt-1">High dispute / legal risk</div>
-          </div>
-        </div>
-      </div>
-
-      {/* SEARCH AND TABS NAVIGATION */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200 pb-3">
-        {/* Tabs */}
-        <div className="flex items-center gap-1.5 overflow-x-auto">
-          <button
-            onClick={() => setActiveTab("overdue")}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 ${
-              activeTab === "overdue"
-                ? "bg-rose-50 text-rose-700 border border-rose-200 shadow-sm"
-                : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-            }`}
-          >
-            <AlertTriangle className="w-3.5 h-3.5 text-rose-600" />
-            <span>Overdue Bills</span>
-            <span
-              className={`px-2 py-0.5 rounded-full font-mono text-[11px] font-bold border ${
-                activeTab === "overdue"
-                  ? "bg-rose-100 text-rose-800 border-rose-300"
-                  : "bg-slate-100 text-slate-800 border-slate-300"
-              }`}
-            >
-              {overviewData.overdueBills.length}
-            </span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab("projects")}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 ${
-              activeTab === "projects"
-                ? "bg-indigo-50 text-indigo-700 border border-indigo-200 shadow-sm"
-                : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-            }`}
-          >
-            <Building2 className="w-3.5 h-3.5 text-indigo-600" />
-            <span>Project Summary</span>
-            <span
-              className={`px-2 py-0.5 rounded-full font-mono text-[11px] font-bold border ${
-                activeTab === "projects"
-                  ? "bg-indigo-100 text-indigo-800 border-indigo-300"
-                  : "bg-slate-100 text-slate-800 border-slate-300"
-              }`}
-            >
-              {overviewData.projects.length}
-            </span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab("upcoming")}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 ${
-              activeTab === "upcoming"
-                ? "bg-blue-50 text-blue-700 border border-blue-200 shadow-sm"
-                : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-            }`}
-          >
-            <Calendar className="w-3.5 h-3.5 text-blue-600" />
-            <span>Upcoming Bills</span>
-            <span
-              className={`px-2 py-0.5 rounded-full font-mono text-[11px] font-bold border ${
-                activeTab === "upcoming"
-                  ? "bg-blue-100 text-blue-800 border-blue-300"
-                  : "bg-slate-100 text-slate-800 border-slate-300"
-              }`}
-            >
-              {overviewData.upcomingBills.length}
-            </span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab("payments")}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 ${
-              activeTab === "payments"
-                ? "bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-sm"
-                : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-            }`}
-          >
-            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-            <span>Recent Payments</span>
-            <span
-              className={`px-2 py-0.5 rounded-full font-mono text-[11px] font-bold border ${
-                activeTab === "payments"
-                  ? "bg-emerald-100 text-emerald-800 border-emerald-300"
-                  : "bg-slate-100 text-slate-800 border-slate-300"
-              }`}
-            >
-              {overviewData.recentPayments.length}
-            </span>
-          </button>
-        </div>
-
-        {/* Search */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <StatusTabs
+          label="View"
+          value={activeTab}
+          onChange={setActiveTab}
+          tabs={[
+            { key: "overdue", label: "Overdue", count: overviewData.overdueBills.length },
+            { key: "upcoming", label: "Upcoming", count: overviewData.upcomingBills.length },
+            { key: "projects", label: "By project", count: overviewData.projects.length },
+            { key: "payments", label: "Recent payments", count: overviewData.recentPayments.length },
+          ]}
+        />
         <div className="relative w-full sm:w-64">
-          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+          <label htmlFor="payables-search" className="sr-only">Search</label>
           <input
-            type="text"
+            id="payables-search"
+            type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search vendor, bill, project..."
-            className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs text-slate-800 placeholder:text-slate-400 focus:border-indigo-400 focus:outline-none shadow-sm"
+            placeholder="Search vendor, bill or project"
+            className="w-full h-10 pl-9 pr-3 rounded-xl text-sm"
           />
         </div>
       </div>
 
-      {/* TAB 1: OVERDUE BILLS */}
       {activeTab === "overdue" && (
-        <div className="rounded-2xl bg-slate-900/60 border border-slate-800/80 overflow-hidden backdrop-blur-sm">
+        <div className="glass-panel rounded-2xl overflow-hidden">
           {filteredOverdueBills.length === 0 ? (
-            <div className="p-12 text-center text-slate-400 text-xs">
-              <CheckCircle2 className="w-8 h-8 mx-auto mb-2 text-emerald-400 opacity-60" />
-              <p>Great news! No overdue bills found matching your criteria.</p>
-            </div>
+            <EmptyState icon={<CheckCircle2 />} title={searchQuery ? "No overdue bills match" : "Nothing overdue"} text={searchQuery ? undefined : "Every vendor bill is paid or still within its terms."} />
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-950/60 text-slate-400 border-b border-slate-800 text-[11px] uppercase font-mono">
+              <table className="w-full min-w-[860px] text-left text-sm">
+                <thead>
                   <tr>
-                    <th className="py-3 px-4">Bill # / Vendor</th>
+                    <th className="py-3 px-5">Bill</th>
                     <th className="py-3 px-4">Project</th>
-                    <th className="py-3 px-4">Due Date / Overdue</th>
-                    <th className="py-3 px-4 text-right">Total Bill</th>
-                    <th className="py-3 px-4 text-right">Settled</th>
+                    <th className="py-3 px-4">Due</th>
+                    <th className="py-3 px-4 text-right">Total</th>
+                    <th className="py-3 px-4 text-right">Paid</th>
                     <th className="py-3 px-4 text-right">Outstanding</th>
-                    <th className="py-3 px-4 text-right">Actions</th>
+                    <th className="py-3 px-5 text-right"><span className="sr-only">Actions</span></th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/60 text-slate-300">
+                <tbody>
                   {filteredOverdueBills.map((b) => (
-                    <tr key={b.billId} className="hover:bg-slate-800/30 transition bg-red-500/5">
-                      <td className="py-3 px-4">
-                        <div className="font-semibold text-slate-100">{b.billNumber}</div>
-                        <div className="text-[11px] text-slate-400 mt-0.5">{b.vendorName}</div>
+                    <tr key={b.billId} className="border-t border-[var(--line)]">
+                      <td className="py-4 px-5">
+                        <div className="font-medium text-slate-900 tabular-nums">{b.billNumber}</div>
+                        <div className="text-xs text-slate-500 mt-0.5">{b.vendorName}</div>
                       </td>
-                      <td className="py-3 px-4">
-                        <Link
-                          href={`/x9admin/projects/${b.projectId}?tab=orders`}
-                          className="font-medium text-slate-200 hover:text-amber-400 transition"
-                        >
+                      <td className="py-4 px-4">
+                        <Link href={`/x9admin/projects/${b.projectId}?tab=orders`} className="text-slate-700 hover:underline">
                           {b.projectName}
                         </Link>
-                        <div className="text-[10px] font-mono text-slate-500 mt-0.5">
-                          {b.projectCode}
-                        </div>
+                        <div className="text-xs text-slate-500 mt-0.5">{b.projectCode}</div>
                       </td>
-                      <td className="py-3 px-4">
-                        <div className="font-mono text-slate-300">{b.dueDate}</div>
-                        <span className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded text-[10px] font-semibold bg-red-500/20 text-red-400 border border-red-500/30 mt-0.5">
-                          <AlertTriangle className="w-3 h-3" /> {b.daysOverdue}d overdue
-                        </span>
+                      <td className="py-4 px-4 whitespace-nowrap tabular-nums">
+                        <div className="text-slate-600">{shortDate(b.dueDate)}</div>
+                        <div className="text-xs text-rose-600 mt-0.5">{b.daysOverdue} days overdue</div>
                       </td>
-                      <td className="py-3 px-4 text-right font-mono text-slate-200">
-                        {formatPaise(b.totalPaise)}
-                      </td>
-                      <td className="py-3 px-4 text-right font-mono text-emerald-400">
-                        {formatPaise(b.settledPaise)}
-                      </td>
-                      <td className="py-3 px-4 text-right font-mono font-bold text-red-400">
-                        {formatPaise(b.outstandingPaise)}
-                      </td>
-                      <td className="py-3 px-4 text-right">
+                      <td className="py-4 px-4 text-right text-slate-600 tabular-nums">{formatPaise(b.totalPaise)}</td>
+                      <td className="py-4 px-4 text-right text-slate-600 tabular-nums">{formatPaise(b.settledPaise)}</td>
+                      <td className="py-4 px-4 text-right font-medium text-rose-600 tabular-nums">{formatPaise(b.outstandingPaise)}</td>
+                      <td className="py-4 px-5 text-right">
                         {canRecordPayment && (
-                          <button
-                            onClick={() => openPaymentModalForBill(b)}
-                            className="px-3 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-semibold transition cursor-pointer"
-                          >
+                          <button onClick={() => openPaymentModalForBill(b)} className="h-8 px-3 btn-spatial-glass text-xs cursor-pointer">
                             Pay
                           </button>
                         )}
@@ -587,68 +390,94 @@ export function PayablesClient({
         </div>
       )}
 
-      {/* TAB 2: PROJECT PAYABLES SUMMARY */}
-      {activeTab === "projects" && (
-        <div className="rounded-2xl bg-slate-900/60 border border-slate-800/80 overflow-hidden backdrop-blur-sm">
-          {filteredProjects.length === 0 ? (
-            <div className="p-12 text-center text-slate-400 text-xs">
-              <Building2 className="w-8 h-8 mx-auto mb-2 text-slate-600 opacity-60" />
-              <p>No projects with payables found matching your search.</p>
-            </div>
+      {activeTab === "upcoming" && (
+        <div className="glass-panel rounded-2xl overflow-hidden">
+          {filteredUpcomingBills.length === 0 ? (
+            <EmptyState title={searchQuery ? "No upcoming bills match" : "No bills coming due"} />
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-950/60 text-slate-400 border-b border-slate-800 text-[11px] uppercase font-mono">
+              <table className="w-full min-w-[860px] text-left text-sm">
+                <thead>
                   <tr>
+                    <th className="py-3 px-5">Bill</th>
                     <th className="py-3 px-4">Project</th>
-                    <th className="py-3 px-4 text-center">Bills Count</th>
-                    <th className="py-3 px-4 text-right">Total Billed</th>
-                    <th className="py-3 px-4 text-right">Settled</th>
+                    <th className="py-3 px-4">Due</th>
+                    <th className="py-3 px-4 text-right">Total</th>
+                    <th className="py-3 px-4 text-right">Paid</th>
+                    <th className="py-3 px-4 text-right">Outstanding</th>
+                    <th className="py-3 px-5 text-right"><span className="sr-only">Actions</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredUpcomingBills.map((b) => (
+                    <tr key={b.billId} className="border-t border-[var(--line)]">
+                      <td className="py-4 px-5">
+                        <div className="font-medium text-slate-900 tabular-nums">{b.billNumber}</div>
+                        <div className="text-xs text-slate-500 mt-0.5">{b.vendorName}</div>
+                      </td>
+                      <td className="py-4 px-4">
+                        <Link href={`/x9admin/projects/${b.projectId}?tab=orders`} className="text-slate-700 hover:underline">
+                          {b.projectName}
+                        </Link>
+                        <div className="text-xs text-slate-500 mt-0.5">{b.projectCode}</div>
+                      </td>
+                      <td className="py-4 px-4 whitespace-nowrap tabular-nums">
+                        <div className="text-slate-600">{shortDate(b.dueDate)}</div>
+                        <div className="text-xs text-slate-500 mt-0.5">in {b.daysUntilDue} {b.daysUntilDue === 1 ? "day" : "days"}</div>
+                      </td>
+                      <td className="py-4 px-4 text-right text-slate-600 tabular-nums">{formatPaise(b.totalPaise)}</td>
+                      <td className="py-4 px-4 text-right text-slate-600 tabular-nums">{formatPaise(b.settledPaise)}</td>
+                      <td className="py-4 px-4 text-right font-medium text-slate-900 tabular-nums">{formatPaise(b.outstandingPaise)}</td>
+                      <td className="py-4 px-5 text-right">
+                        {canRecordPayment && (
+                          <button onClick={() => openPaymentModalForBill(b)} className="h-8 px-3 btn-spatial-glass text-xs cursor-pointer">
+                            Pay
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
+
+      {activeTab === "projects" && (
+        <div className="glass-panel rounded-2xl overflow-hidden">
+          {filteredProjects.length === 0 ? (
+            <EmptyState title={searchQuery ? "No projects match" : "No vendor bills yet"} />
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[760px] text-left text-sm">
+                <thead>
+                  <tr>
+                    <th className="py-3 px-5">Project</th>
+                    <th className="py-3 px-4">Bills</th>
+                    <th className="py-3 px-4 text-right">Billed</th>
+                    <th className="py-3 px-4 text-right">Paid</th>
                     <th className="py-3 px-4 text-right">Outstanding</th>
                     <th className="py-3 px-4 text-right">Overdue</th>
-                    <th className="py-3 px-4 text-right">Actions</th>
+                    <th className="w-10" aria-label="Open" />
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/60 text-slate-300">
+                <tbody>
                   {filteredProjects.map((p) => (
-                    <tr key={p.projectId} className="hover:bg-slate-800/30 transition">
-                      <td className="py-3 px-4">
-                        <Link
-                          href={`/x9admin/projects/${p.projectId}?tab=orders`}
-                          className="font-semibold text-slate-100 hover:text-amber-400 transition"
-                        >
+                    <tr key={p.projectId} className="border-t border-[var(--line)]">
+                      <td className="py-4 px-5">
+                        <Link href={`/x9admin/projects/${p.projectId}?tab=orders`} className="font-medium text-slate-900 hover:underline">
                           {p.projectName}
                         </Link>
-                        <div className="text-[10px] font-mono text-slate-500 mt-0.5">
-                          {p.projectCode}
-                        </div>
+                        <div className="text-xs text-slate-500 mt-0.5">{p.projectCode}</div>
                       </td>
-                      <td className="py-3 px-4 text-center font-mono text-slate-300">
-                        {p.billsCount}
-                      </td>
-                      <td className="py-3 px-4 text-right font-mono text-slate-200">
-                        {formatPaise(p.totalBilledPaise)}
-                      </td>
-                      <td className="py-3 px-4 text-right font-mono text-emerald-400">
-                        {formatPaise(p.totalSettledPaise)}
-                      </td>
-                      <td className="py-3 px-4 text-right font-mono font-bold text-amber-400">
-                        {formatPaise(p.totalOutstandingPaise)}
-                      </td>
-                      <td className="py-3 px-4 text-right font-mono font-bold text-red-400">
-                        {p.totalOverduePaise > 0 ? (
-                          formatPaise(p.totalOverduePaise)
-                        ) : (
-                          <span className="text-slate-600">—</span>
-                        )}
-                      </td>
-                      <td className="py-3 px-4 text-right">
-                        <Link
-                          href={`/x9admin/projects/${p.projectId}?tab=orders`}
-                          className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition cursor-pointer"
-                        >
-                          View Orders
-                        </Link>
+                      <td className="py-4 px-4 text-slate-600 tabular-nums">{p.billsCount}</td>
+                      <td className="py-4 px-4 text-right text-slate-600 tabular-nums">{formatPaise(p.totalBilledPaise)}</td>
+                      <td className="py-4 px-4 text-right text-slate-600 tabular-nums">{formatPaise(p.totalSettledPaise)}</td>
+                      <td className="py-4 px-4 text-right font-medium text-slate-900 tabular-nums">{formatPaise(p.totalOutstandingPaise)}</td>
+                      <td className="py-4 px-4 text-right tabular-nums text-rose-600">{p.totalOverduePaise > 0 ? formatPaise(p.totalOverduePaise) : <span className="text-slate-400">—</span>}</td>
+                      <td className="py-4 pr-4">
+                        <ChevronRight className="w-4 h-4 text-slate-400" />
                       </td>
                     </tr>
                   ))}
@@ -659,149 +488,47 @@ export function PayablesClient({
         </div>
       )}
 
-      {/* TAB 3: UPCOMING BILLS */}
-      {activeTab === "upcoming" && (
-        <div className="rounded-2xl bg-slate-900/60 border border-slate-800/80 overflow-hidden backdrop-blur-sm">
-          {filteredUpcomingBills.length === 0 ? (
-            <div className="p-12 text-center text-slate-400 text-xs">
-              <Calendar className="w-8 h-8 mx-auto mb-2 text-slate-600 opacity-60" />
-              <p>No upcoming bills found.</p>
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-950/60 text-slate-400 border-b border-slate-800 text-[11px] uppercase font-mono">
-                  <tr>
-                    <th className="py-3 px-4">Bill # / Vendor</th>
-                    <th className="py-3 px-4">Project</th>
-                    <th className="py-3 px-4">Due Date</th>
-                    <th className="py-3 px-4 text-right">Total Bill</th>
-                    <th className="py-3 px-4 text-right">Settled</th>
-                    <th className="py-3 px-4 text-right">Outstanding</th>
-                    <th className="py-3 px-4 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-800/60 text-slate-300">
-                  {filteredUpcomingBills.map((b) => (
-                    <tr key={b.billId} className="hover:bg-slate-800/30 transition">
-                      <td className="py-3 px-4">
-                        <div className="font-semibold text-slate-100">{b.billNumber}</div>
-                        <div className="text-[11px] text-slate-400 mt-0.5">{b.vendorName}</div>
-                      </td>
-                      <td className="py-3 px-4">
-                        <Link
-                          href={`/x9admin/projects/${b.projectId}?tab=orders`}
-                          className="font-medium text-slate-200 hover:text-amber-400 transition"
-                        >
-                          {b.projectName}
-                        </Link>
-                        <div className="text-[10px] font-mono text-slate-500 mt-0.5">
-                          {b.projectCode}
-                        </div>
-                      </td>
-                      <td className="py-3 px-4">
-                        <div className="font-mono text-slate-300">{b.dueDate}</div>
-                        <span className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded text-[10px] font-medium bg-blue-500/10 text-blue-400 border border-blue-500/20 mt-0.5">
-                          <Clock className="w-3 h-3" /> Due in {b.daysUntilDue}d
-                        </span>
-                      </td>
-                      <td className="py-3 px-4 text-right font-mono text-slate-200">
-                        {formatPaise(b.totalPaise)}
-                      </td>
-                      <td className="py-3 px-4 text-right font-mono text-emerald-400">
-                        {formatPaise(b.settledPaise)}
-                      </td>
-                      <td className="py-3 px-4 text-right font-mono font-bold text-amber-400">
-                        {formatPaise(b.outstandingPaise)}
-                      </td>
-                      <td className="py-3 px-4 text-right">
-                        {canRecordPayment && (
-                          <button
-                            onClick={() => openPaymentModalForBill(b)}
-                            className="px-3 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-semibold transition cursor-pointer"
-                          >
-                            Pay
-                          </button>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* TAB 4: RECENT PAYMENTS */}
       {activeTab === "payments" && (
-        <div className="rounded-2xl bg-slate-900/60 border border-slate-800/80 overflow-hidden backdrop-blur-sm">
+        <div className="glass-panel rounded-2xl overflow-hidden">
           {filteredPayments.length === 0 ? (
-            <div className="p-12 text-center text-slate-400 text-xs">
-              <CheckCircle2 className="w-8 h-8 mx-auto mb-2 text-slate-600 opacity-60" />
-              <p>No recent payment records found.</p>
-            </div>
+            <EmptyState title={searchQuery ? "No payments match" : "No payments recorded yet"} />
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-950/60 text-slate-400 border-b border-slate-800 text-[11px] uppercase font-mono">
+              <table className="w-full min-w-[860px] text-left text-sm">
+                <thead>
                   <tr>
-                    <th className="py-3 px-4">Payment Date</th>
-                    <th className="py-3 px-4">Bill # / Vendor</th>
+                    <th className="py-3 px-5">Paid on</th>
+                    <th className="py-3 px-4">Bill</th>
                     <th className="py-3 px-4">Project</th>
-                    <th className="py-3 px-4">Mode &amp; Ref</th>
-                    <th className="py-3 px-4 text-right">Amount Paid (Cash)</th>
-                    <th className="py-3 px-4 text-right">TDS Settled</th>
-                    <th className="py-3 px-4 text-right">Total Settled</th>
+                    <th className="py-3 px-4">Mode</th>
+                    <th className="py-3 px-4 text-right">Paid</th>
+                    <th className="py-3 px-4 text-right">TDS</th>
+                    <th className="py-3 px-5 text-right">Settled</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/60 text-slate-300">
-                  {filteredPayments.map((p) => {
-                    const totalSettled = p.amountPaidPaise + p.tdsAmountPaise;
-                    return (
-                      <tr key={p.paymentId} className="hover:bg-slate-800/30 transition">
-                        <td className="py-3 px-4 font-mono text-slate-300">{p.paymentDate}</td>
-                        <td className="py-3 px-4">
-                          <div className="font-semibold text-slate-100">{p.billNumber}</div>
-                          <div className="text-[11px] text-slate-400 mt-0.5">{p.vendorName}</div>
-                        </td>
-                        <td className="py-3 px-4">
-                          <Link
-                            href={`/x9admin/projects/${p.projectId}?tab=orders`}
-                            className="font-medium text-slate-200 hover:text-amber-400 transition"
-                          >
-                            {p.projectName}
-                          </Link>
-                          <div className="text-[10px] font-mono text-slate-500 mt-0.5">
-                            {p.projectCode}
-                          </div>
-                        </td>
-                        <td className="py-3 px-4">
-                          <span className="font-mono uppercase text-[10px] px-1.5 py-0.2 rounded bg-slate-800 text-slate-300">
-                            {p.mode}
-                          </span>
-                          {p.reference && (
-                            <div className="text-[10px] font-mono text-slate-500 mt-0.5 truncate max-w-[120px]">
-                              {p.reference}
-                            </div>
-                          )}
-                        </td>
-                        <td className="py-3 px-4 text-right font-mono text-slate-200">
-                          {formatPaise(p.amountPaidPaise)}
-                        </td>
-                        <td className="py-3 px-4 text-right font-mono text-amber-400">
-                          {p.tdsAmountPaise > 0 ? (
-                            formatPaise(p.tdsAmountPaise)
-                          ) : (
-                            <span className="text-slate-600">—</span>
-                          )}
-                        </td>
-                        <td className="py-3 px-4 text-right font-mono font-bold text-emerald-400">
-                          {formatPaise(totalSettled)}
-                        </td>
-                      </tr>
-                    );
-                  })}
+                <tbody>
+                  {filteredPayments.map((p) => (
+                    <tr key={p.paymentId} className="border-t border-[var(--line)]">
+                      <td className="py-4 px-5 text-slate-600 whitespace-nowrap tabular-nums">{shortDate(p.paymentDate)}</td>
+                      <td className="py-4 px-4">
+                        <div className="text-slate-900 tabular-nums">{p.billNumber}</div>
+                        <div className="text-xs text-slate-500 mt-0.5">{p.vendorName}</div>
+                      </td>
+                      <td className="py-4 px-4">
+                        <Link href={`/x9admin/projects/${p.projectId}?tab=orders`} className="text-slate-700 hover:underline">
+                          {p.projectName}
+                        </Link>
+                        <div className="text-xs text-slate-500 mt-0.5">{p.projectCode}</div>
+                      </td>
+                      <td className="py-4 px-4 text-slate-600">
+                        <div className="capitalize">{p.mode.replace("_", " ")}</div>
+                        {p.reference && <div className="text-xs text-slate-500 mt-0.5 truncate max-w-[140px]">{p.reference}</div>}
+                      </td>
+                      <td className="py-4 px-4 text-right text-slate-600 tabular-nums">{formatPaise(p.amountPaidPaise)}</td>
+                      <td className="py-4 px-4 text-right text-slate-600 tabular-nums">{p.tdsAmountPaise > 0 ? formatPaise(p.tdsAmountPaise) : <span className="text-slate-400">—</span>}</td>
+                      <td className="py-4 px-5 text-right font-medium text-slate-900 tabular-nums">{formatPaise(p.amountPaidPaise + p.tdsAmountPaise)}</td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>

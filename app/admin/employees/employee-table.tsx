@@ -1,16 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import {
-  Users,
-  UserPlus,
-  Check,
-  X,
-  Edit2,
-  Trash2,
-  AlertCircle,
-  Loader2,
-} from "lucide-react";
+import { Users, UserPlus, X, Edit2, Trash2, AlertCircle, Loader2 } from "lucide-react";
+import { EmptyState, PageHeader, StatusDot } from "@/components/page-kit";
 import {
   APP_ROLES,
   ROLE_LABELS,
@@ -152,158 +144,120 @@ export function EmployeeTable({ initialEmployees }: EmployeeTableProps) {
 
   return (
     <div className="space-y-6">
-      {/* Action Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-100 flex items-center gap-2">
-            <Users className="w-5 h-5 text-amber-400" />
-            <span>Employee Directory</span>
-          </h1>
-        </div>
+      <PageHeader
+        title="Employees"
+        summary={
+          employees.length === 0
+            ? "No team members yet"
+            : `${employees.filter((e) => e.isActive).length} active${
+                employees.some((e) => !e.isActive) ? ` · ${employees.filter((e) => !e.isActive).length} deactivated` : ""
+              }`
+        }
+        action={
+          <button
+            onClick={() => {
+              resetAddForm();
+              setIsAddOpen(true);
+            }}
+            className="fab inline-flex items-center gap-2 px-4 h-10 rounded-full bg-blue-600 text-white text-sm font-medium cursor-pointer"
+          >
+            <UserPlus className="w-4 h-4" />
+            <span>Add employee</span>
+          </button>
+        }
+      />
 
-        <button
-          onClick={() => {
-            resetAddForm();
-            setIsAddOpen(true);
-          }}
-          className="fab inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs transition shadow-md shadow-blue-600/25 cursor-pointer shrink-0"
-        >
-          <UserPlus className="w-4 h-4" />
-          <span>Add Employee</span>
-        </button>
-      </div>
-
-      {/* Directory Table */}
-      <div className="rounded-xl border border-slate-800 bg-slate-900/40 overflow-hidden shadow-sm">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-slate-900/80 border-b border-slate-800 text-slate-400 font-semibold uppercase tracking-wider text-[10px]">
-              <tr>
-                <th className="px-4 py-3">Employee</th>
-                <th className="px-4 py-3">Email &amp; Contact</th>
-                <th className="px-4 py-3">Designation</th>
-                <th className="px-4 py-3">Assigned Roles</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-800/60 text-slate-300">
-              {employees.length === 0 ? (
+      <div className="glass-panel rounded-2xl overflow-hidden">
+        {employees.length === 0 ? (
+          <EmptyState
+            icon={<Users />}
+            title="No team members yet"
+            text="Add each employee with their own username and password, then pick their role."
+            action={
+              <button
+                onClick={() => {
+                  resetAddForm();
+                  setIsAddOpen(true);
+                }}
+                className="inline-flex items-center gap-2 px-4 h-10 rounded-full bg-blue-600 text-white text-sm font-medium cursor-pointer"
+              >
+                <UserPlus className="w-4 h-4" />
+                <span>Add employee</span>
+              </button>
+            }
+          />
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[720px] text-left text-sm">
+              <thead>
                 <tr>
-                  <td colSpan={6} className="px-4 py-8 text-center text-slate-500">
-                    No employee accounts found. Click &quot;Add Employee&quot; to create your first team member.
-                  </td>
+                  <th className="py-3 px-5">Name</th>
+                  <th className="py-3 px-4">Role</th>
+                  <th className="py-3 px-4">Phone</th>
+                  <th className="py-3 px-4">Status</th>
+                  <th className="py-3 px-5 text-right">
+                    <span className="sr-only">Actions</span>
+                  </th>
                 </tr>
-              ) : (
-                employees.map((emp) => (
-                  <tr
-                    key={emp.id}
-                    className="hover:bg-slate-800/40 transition-colors"
-                  >
-                    <td className="px-4 py-3">
-                      <div className="font-medium text-slate-100">
-                        {emp.fullName}
-                      </div>
-                      <div className="text-[10px] text-slate-500 font-mono">
-                        {emp.id.slice(0, 8)}...
-                      </div>
-                    </td>
-                    <td className="px-4 py-3">
-                      <div>
-                        {emp.email ? (
-                          <span>
-                            {emp.email.endsWith("@westeel.test") ? (
-                              <>
-                                <span className="font-semibold text-slate-100">{emp.email.replace("@westeel.test", "")}</span>
-                                <span className="text-slate-500 text-[10px] block">{emp.email}</span>
-                              </>
-                            ) : (
-                              <span>{emp.email}</span>
-                            )}
-                          </span>
-                        ) : (
-                          "—"
-                        )}
-                      </div>
-                      <div className="text-slate-500 text-[11px]">
-                        {emp.phone || "No phone"}
-                      </div>
-                    </td>
-                    <td className="px-4 py-3">
-                      <span className="text-slate-300">
-                        {emp.designation || "Staff"}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex flex-wrap gap-1">
-                        {emp.roles.filter((r) => !(r === "sales" && emp.roles.some((x) => x === "sales_lead" || x === "sales_field"))).map((r) => (
-                          <span
-                            key={r}
-                            className={`px-1.5 py-0.5 rounded text-[10px] font-mono border ${
-                              r === "director"
-                                ? "bg-amber-500/10 text-amber-300 border-amber-500/30"
-                                : r === "site_engineer"
-                                ? "bg-emerald-500/10 text-emerald-300 border-emerald-500/30"
-                                : r === "accounts"
-                                ? "bg-blue-500/10 text-blue-300 border-blue-500/30"
-                                : "bg-slate-800 text-slate-300 border-slate-700"
-                            }`}
+              </thead>
+              <tbody>
+                {employees.map((emp) => {
+                  const roles = emp.roles
+                    .filter((r) => !(r === "sales" && emp.roles.some((x) => x === "sales_lead" || x === "sales_field")))
+                    .map((r) => ROLE_LABELS[r])
+                    .join(", ");
+                  const username = emp.email?.endsWith("@westeel.test") ? emp.email.replace("@westeel.test", "") : emp.email;
+                  return (
+                    <tr key={emp.id} className="border-t border-[var(--line)]">
+                      <td className="py-4 px-5">
+                        <div className="font-medium text-slate-900">{emp.fullName}</div>
+                        <div className="text-xs text-slate-500 mt-0.5">{username || "No login"}</div>
+                      </td>
+                      <td className="py-4 px-4 text-slate-600">
+                        <div>{roles || "No role"}</div>
+                        {emp.designation && emp.designation !== roles && <div className="text-xs text-slate-500 mt-0.5">{emp.designation}</div>}
+                      </td>
+                      <td className="py-4 px-4 text-slate-600 whitespace-nowrap tabular-nums">{emp.phone || <span className="text-slate-400">—</span>}</td>
+                      <td className="py-4 px-4">
+                        <StatusDot tone={emp.isActive ? "good" : "neutral"}>{emp.isActive ? "Active" : "Deactivated"}</StatusDot>
+                      </td>
+                      <td className="py-4 px-5">
+                        <div className="flex items-center justify-end gap-1">
+                          <button
+                            onClick={() => {
+                              setEditingEmployee({ ...emp });
+                              setEditEmail(emp.email || "");
+                              setEditPassword("");
+                              setError(null);
+                            }}
+                            aria-label={`Edit ${emp.fullName}`}
+                            title="Edit"
+                            className="w-8 h-8 rounded-full flex items-center justify-center text-slate-500 hover:text-slate-900 hover:bg-[var(--hover)] cursor-pointer"
                           >
-                            {ROLE_LABELS[r]}
-                          </span>
-                        ))}
-                      </div>
-                    </td>
-                    <td className="px-4 py-3">
-                      <span
-                        className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium border ${
-                          emp.isActive
-                            ? "bg-emerald-950/60 text-emerald-400 border-emerald-800/60"
-                            : "bg-rose-950/60 text-rose-400 border-rose-800/60"
-                        }`}
-                      >
-                        <span
-                          className={`w-1.5 h-1.5 rounded-full ${
-                            emp.isActive ? "bg-emerald-400" : "bg-rose-400"
-                          }`}
-                        />
-                        <span>{emp.isActive ? "Active" : "Inactive"}</span>
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <div className="flex items-center justify-end gap-2">
-                        <button
-                          onClick={() => {
-                            setEditingEmployee({ ...emp });
-                            setEditEmail(emp.email || "");
-                            setEditPassword("");
-                            setError(null);
-                          }}
-                          title="Edit Roles & Profile"
-                          className="p-1 rounded hover:bg-slate-800 text-slate-400 hover:text-slate-200 transition cursor-pointer"
-                        >
-                          <Edit2 className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          onClick={() => {
-                            setDeleteTarget(emp);
-                            setDeleteConfirmText("");
-                            setDeleteError(null);
-                          }}
-                          disabled={isSubmitting}
-                          title="Delete Employee"
-                          className="p-1 rounded hover:bg-rose-950/60 text-slate-400 hover:text-rose-400 transition cursor-pointer disabled:opacity-40"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+                            <Edit2 className="w-4 h-4" />
+                          </button>
+                          <button
+                            onClick={() => {
+                              setDeleteTarget(emp);
+                              setDeleteConfirmText("");
+                              setDeleteError(null);
+                            }}
+                            disabled={isSubmitting}
+                            aria-label={`Delete ${emp.fullName}`}
+                            title="Delete"
+                            className="w-8 h-8 rounded-full flex items-center justify-center text-slate-500 hover:text-rose-600 hover:bg-[var(--hover)] cursor-pointer disabled:opacity-40"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
 
       {/* CREATE EMPLOYEE MODAL */}
