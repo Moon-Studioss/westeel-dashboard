@@ -16,6 +16,7 @@ import { uploadDocumentAction, getSignedDocumentUrlAction } from "@/lib/document
 import { formatPaise, rupeesToPaise } from "@/lib/money";
 import { ShoppingBag, Truck, Plus, Search, Loader2, Check, X, ChevronRight } from "lucide-react";
 import { EmptyState, PageHeader, StatusDot, StatusTabs, shortDate } from "@/components/page-kit";
+import { rateHistory } from "@/lib/rules/accounts";
 
 export interface QueueOrderItem {
   id: string;
@@ -26,6 +27,8 @@ export interface QueueOrderItem {
   description: string;
   amount_excl_gst: number;
   gst_amount: number;
+  quantity?: number | string | null;
+  unit?: string | null;
   order_date: string;
   expected_delivery_date: string;
   fulfilment_status: FulfilmentStatus;
@@ -109,6 +112,8 @@ export function OrdersClient({
   const [orderDesc, setOrderDesc] = useState("");
   const [orderAmountExclGst, setOrderAmountExclGst] = useState("");
   const [orderGstAmount, setOrderGstAmount] = useState("0");
+  const [orderQty, setOrderQty] = useState("");
+  const [orderUnit, setOrderUnit] = useState("");
   const [orderDate, setOrderDate] = useState(todayStr);
   const [orderExpectedDelivery, setOrderExpectedDelivery] = useState(defaultDeliveryDate);
   const [orderStatus, setOrderStatus] = useState<FulfilmentStatus>("ordered");
@@ -158,6 +163,9 @@ export function OrdersClient({
       return true;
     });
   }, [orders, query, statusFilter, kindFilter, projectFilter]);
+
+  // Rate per unit and change against the last purchase in the same category and unit.
+  const rates = useMemo(() => rateHistory(orders.map((o) => ({ ...o, quantity: o.quantity ?? null, unit: o.unit ?? null }))), [orders]);
 
   // Aggregate stats
   const totalOrdersCount = orders.length;
@@ -211,6 +219,8 @@ export function OrdersClient({
       expectedDeliveryDate: orderExpectedDelivery,
       fulfilmentStatus: orderStatus,
       deliveryNote: orderDeliveryNote.trim() || null,
+      quantity: orderQty ? Number(orderQty) : null,
+      unit: orderUnit.trim() || null,
     });
 
     setIsSubmitting(false);
@@ -222,6 +232,8 @@ export function OrdersClient({
       setOrderDesc("");
       setOrderAmountExclGst("");
       setOrderGstAmount("0");
+      setOrderQty("");
+      setOrderUnit("");
       setOrderDeliveryNote("");
       router.refresh();
     }
@@ -411,6 +423,18 @@ export function OrdersClient({
                       <td className="py-4 px-4 text-right whitespace-nowrap tabular-nums">
                         <div className="font-medium text-slate-900">{formatPaise(totalPaise)}</div>
                         <div className="text-xs text-slate-500 mt-0.5">{formatPaise(rupeesToPaise(ord.amount_excl_gst))} ex-GST</div>
+                        {rates.get(ord.id) && (() => {
+                          const r = rates.get(ord.id)!;
+                          const up = (r.changePct ?? 0) > 0;
+                          return (
+                            <div className="text-xs mt-0.5 text-slate-500">
+                              {formatPaise(r.ratePaise)}/{ord.unit}
+                              {r.changePct !== null && Math.abs(r.changePct) >= 0.05 && (
+                                <span className={up ? "text-rose-600" : "text-emerald-600"}> · {up ? "+" : ""}{r.changePct.toFixed(1)}% vs last</span>
+                              )}
+                            </div>
+                          );
+                        })()}
                       </td>
                       <td className="py-4 px-5">
                         <div className="flex items-center justify-end gap-1">
@@ -537,6 +561,42 @@ export function OrdersClient({
                     placeholder="e.g., ISMB 300 Beams - Lot 1 (45 MT)"
                     required
                   />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label htmlFor="po-qty" className="text-[11px] font-medium text-slate-300 block mb-1">
+                    Quantity (for rate check)
+                  </label>
+                  <input
+                    id="po-qty"
+                    type="number"
+                    min="0"
+                    step="any"
+                    inputMode="decimal"
+                    value={orderQty}
+                    onChange={(e) => setOrderQty(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 text-xs font-mono focus:border-amber-400 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="po-unit" className="text-[11px] font-medium text-slate-300 block mb-1">
+                    Unit
+                  </label>
+                  <input
+                    id="po-unit"
+                    list="po-units"
+                    maxLength={20}
+                    value={orderUnit}
+                    onChange={(e) => setOrderUnit(e.target.value)}
+                    required={!!orderQty}
+                    className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 text-xs focus:border-amber-400 focus:outline-none"
+                    placeholder="MT, kg, sq m, nos"
+                  />
+                  <datalist id="po-units">
+                    {["MT", "kg", "sq m", "nos", "rmt", "lot"].map((u) => <option key={u} value={u} />)}
+                  </datalist>
                 </div>
               </div>
 

@@ -1,0 +1,98 @@
+- generic [active] [ref=f28e1]:
+  - generic [ref=f28e2]:
+    - banner [ref=f28e3]:
+      - link [ref=f28e5] [cursor=pointer]:
+        - /url: /employee
+        - img "Westeel Buildings" [ref=f28e6]
+      - navigation "Sections" [ref=f28e7]:
+        - generic [ref=f28e8]:
+          - link "General" [ref=f28e9] [cursor=pointer]:
+            - /url: /employee
+          - link "Accounts" [ref=f28e11] [cursor=pointer]:
+            - /url: /employee/invoices
+      - generic [ref=f28e13]:
+        - generic [ref=f28e14]:
+          - generic [ref=f28e15]: Z
+          - generic [ref=f28e16]: ZZ Test acc
+        - button "Sign Out" [ref=f28e18] [cursor=pointer]
+    - generic [ref=f28e23]:
+      - generic [ref=f28e24]:
+        - generic [ref=f28e25]:
+          - button "Light mode" [ref=f28e26] [cursor=pointer]
+          - button "Night mode" [ref=f28e33] [cursor=pointer]
+        - navigation "Pages" [ref=f28e36]:
+          - link "Invoices & Receipts" [ref=f28e37] [cursor=pointer]:
+            - /url: /employee/invoices
+          - link "Bills & Expenses" [ref=f28e42] [cursor=pointer]:
+            - /url: /employee/bills
+          - link "Purchase Orders" [ref=f28e47] [cursor=pointer]:
+            - /url: /employee/vendor-orders
+          - link "Bank & Cash" [ref=f28e54] [cursor=pointer]:
+            - /url: /employee/bank-balances
+          - link "Monthly Close" [ref=f28e58] [cursor=pointer]:
+            - /url: /employee/month-close
+      - main [ref=f28e63]:
+        - generic [ref=f28e101]:
+          - generic [ref=f28e102]:
+            - generic [ref=f28e103]:
+              - heading "Payables" [level=1] [ref=f28e104]
+              - paragraph [ref=f28e105]: ₹2,500.00 owed to vendors
+            - generic [ref=f28e106]:
+              - button "Add expense" [ref=f28e107] [cursor=pointer]
+              - button "Add bill" [ref=f28e109] [cursor=pointer]
+              - button "Bills" [ref=f28e111] [cursor=pointer]
+              - button "Payments" [ref=f28e116] [cursor=pointer]
+          - generic [ref=f28e121]:
+            - generic [ref=f28e122]:
+              - generic [ref=f28e123]: Owed to vendors
+              - generic [ref=f28e124]: ₹2,500.00
+              - generic [ref=f28e125]: ₹2,500.00 not yet due
+            - generic [ref=f28e126]:
+              - generic [ref=f28e127]: Overdue
+              - generic [ref=f28e128]: ₹0.00
+              - generic [ref=f28e129]: None past due
+            - generic [ref=f28e130]:
+              - generic [ref=f28e131]: Due in 7 days
+              - generic [ref=f28e132]: ₹0.00
+              - generic [ref=f28e133]: Cash needed this week
+            - generic [ref=f28e134]:
+              - generic [ref=f28e135]: Due in 30 days
+              - generic [ref=f28e136]: ₹2,500.00
+              - generic [ref=f28e137]: Cash needed this month
+          - generic [ref=f28e138]:
+            - generic [ref=f28e139]: Overdue by age
+            - generic [ref=f28e140]:
+              - generic [ref=f28e141]:
+                - generic [ref=f28e142]: 1–30 days
+                - generic [ref=f28e143]: ₹0.00
+              - generic [ref=f28e144]:
+                - generic [ref=f28e145]: 31–60 days
+                - generic [ref=f28e146]: ₹0.00
+              - generic [ref=f28e147]:
+                - generic [ref=f28e148]: 61–90 days
+                - generic [ref=f28e149]: ₹0.00
+              - generic [ref=f28e150]:
+                - generic [ref=f28e151]: Over 90 days
+                - generic [ref=f28e152]: ₹0.00
+          - generic [ref=f28e153]:
+            - tablist "View" [ref=f28e154]:
+              - tab "Overdue0" [selected] [ref=f28e155] [cursor=pointer]
+              - tab "Upcoming1" [ref=f28e156] [cursor=pointer]
+              - tab "By project1" [ref=f28e157] [cursor=pointer]
+              - tab "Recent payments2" [ref=f28e158] [cursor=pointer]
+            - generic [ref=f28e159]:
+              - generic [ref=f28e160]: Search
+              - searchbox "Search" [ref=f28e161]
+          - generic [ref=f28e168]:
+            - paragraph [ref=f28e169]: Nothing overdue
+            - paragraph [ref=f28e170]: Every vendor bill is paid or still within its terms.
+  - generic [ref=f28e85] [cursor=pointer]:
+    - button "Open Next.js Dev Tools" [ref=f28e86]
+    - generic [ref=f28e90]:
+      - button "Open issues overlay" [ref=f28e91]:
+        - generic [ref=f28e92]:
+          - generic [aria-hidden] [ref=f28e93]: "0"
+          - generic [ref=f28e94]: "1"
+        - generic [ref=f28e95]: Issue · 1 Insight
+      - button "Collapse issues badge" [ref=f28e96]
+  - alert [ref=f28e99]

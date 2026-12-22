@@ -9,6 +9,7 @@ import {
   PaymentMode,
 } from "@/lib/costs/types";
 import { createBillPaymentAction } from "@/lib/costs/actions";
+import { requestPaymentApprovalAction } from "@/lib/accounts/actions";
 import { formatPaise, rupeesToPaise } from "@/lib/money";
 import { generateCsvText, downloadCsvInBrowser } from "@/lib/costs/csv";
 import { AlertTriangle, CheckCircle2, Search, Download, IndianRupee, Loader2, Check, X, ChevronRight } from "lucide-react";
@@ -19,6 +20,11 @@ interface PayablesClientProps {
   exportData: BillsExportData;
   isDirector: boolean;
   isAccounts?: boolean;
+  /** Buttons for adding bills and expenses, shown in the header. */
+  actions?: React.ReactNode;
+  /** Owner's limit in paise; payments above it need an approval (not for the owner). */
+  paymentLimitPaise?: number | null;
+  approvals?: Array<{ bill_id: string; status: string; amount: number }>;
 }
 
 export function PayablesClient({
@@ -26,6 +32,9 @@ export function PayablesClient({
   exportData,
   isDirector,
   isAccounts = false,
+  actions,
+  paymentLimitPaise = null,
+  approvals = [],
 }: PayablesClientProps) {
   const router = useRouter();
   const canRecordPayment = isDirector || isAccounts;
@@ -256,6 +265,25 @@ export function PayablesClient({
 
   const { metrics } = overviewData;
 
+  const billApproval = selectedBillForPayment ? approvals.find((a) => a.bill_id === selectedBillForPayment.billId && (a.status === "pending" || a.status === "approved")) : undefined;
+  const paidPaise = Number.isFinite(parseFloat(paymentAmountPaid)) ? rupeesToPaise(parseFloat(paymentAmountPaid)) : 0;
+  const overLimit = !isDirector && !!paymentLimitPaise && paidPaise > paymentLimitPaise;
+  const approvedEnough = billApproval?.status === "approved" && rupeesToPaise(billApproval.amount) >= paidPaise;
+  const needsApproval = overLimit && !approvedEnough;
+
+  async function handleAskApproval() {
+    if (!selectedBillForPayment) return;
+    setIsSubmitting(true);
+    setActionError(null);
+    const res = await requestPaymentApprovalAction({ billId: selectedBillForPayment.billId, amount: parseFloat(paymentAmountPaid), note: paymentNote.trim() || undefined });
+    setIsSubmitting(false);
+    if (res.error) setActionError(res.error);
+    else {
+      setIsPaymentModalOpen(false);
+      router.refresh();
+    }
+  }
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -269,6 +297,7 @@ export function PayablesClient({
         }
         action={
           <>
+            {actions}
             <button onClick={handleExportBillsCsv} className="h-10 px-4 btn-spatial-glass text-sm cursor-pointer inline-flex items-center gap-2">
               <Download className="w-4 h-4" />
               <span>Bills</span>
@@ -696,6 +725,16 @@ export function PayablesClient({
                 />
               </div>
 
+              {overLimit && (
+                <p role="status" className="p-3 rounded-xl border border-amber-200 bg-amber-50 text-amber-800 text-xs">
+                  {billApproval?.status === "pending"
+                    ? `Waiting for the owner to approve ${formatPaise(rupeesToPaise(billApproval.amount))}.`
+                    : approvedEnough
+                    ? `The owner approved up to ${formatPaise(rupeesToPaise(billApproval!.amount))}. You can record it.`
+                    : `Payments above ${formatPaise(paymentLimitPaise!)} need the owner's approval first.`}
+                </p>
+              )}
+
               <div className="flex justify-end gap-3 pt-3 border-t border-slate-800">
                 <button
                   type="button"
@@ -704,6 +743,16 @@ export function PayablesClient({
                 >
                   Cancel
                 </button>
+                {needsApproval ? (
+                  <button
+                    type="button"
+                    onClick={handleAskApproval}
+                    disabled={isSubmitting || billApproval?.status === "pending"}
+                    className="px-5 py-2 rounded-xl btn-spatial-blue text-xs font-bold cursor-pointer disabled:opacity-50"
+                  >
+                    Ask owner to approve
+                  </button>
+                ) : (
                 <button
                   type="submit"
                   disabled={isSubmitting}
@@ -721,6 +770,7 @@ export function PayablesClient({
                     </>
                   )}
                 </button>
+                )}
               </div>
             </form>
           </div>

@@ -79,7 +79,7 @@ export function SiteReportsReviewClient({
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Site reports"
+        title="Daily progress"
         summary={
           initialReports.length === 0
             ? "No reports yet"
@@ -200,6 +200,23 @@ export function SiteReportsReviewClient({
                         {report.review_note}
                       </div>
                     )}
+
+                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-[11px]">
+                      {([
+                        ["Detailed", report.tons_detailed],
+                        ["Fabricated", report.tons_fabricated],
+                        ["Erected", report.tons_erected],
+                        ["Reworked", report.tons_rework],
+                        ["Safety incidents", report.safety_incidents],
+                      ] as const).map(([label, value]) => (
+                        <div key={label} className="p-2.5 rounded-lg bg-slate-950 border border-slate-800">
+                          <span className="text-slate-500 block">{label}</span>
+                          <span className={`font-mono font-bold ${label === "Safety incidents" && value ? "text-rose-400" : "text-slate-200"}`}>
+                            {Number(value ?? 0)}{label === "Safety incidents" ? "" : " MT"}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
 
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-[11px]">
                       <div className="p-2.5 rounded-lg bg-slate-950 border border-slate-800">

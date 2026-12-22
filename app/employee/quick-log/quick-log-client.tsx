@@ -7,12 +7,15 @@ import { quickLogFollowupAction } from "@/lib/sales/actions";
 import { getIstDateString } from "@/lib/rules/alerts";
 import { PhoneCall, Users, Building2, FileText, CheckCircle2, AlertCircle, Loader2, Search, ArrowRight } from "lucide-react";
 import { PageHeader } from "@/components/page-kit";
+import { DoneBySelect } from "@/components/sales/quote-actions";
+import type { SalesTeamMember } from "@/lib/sales/types";
 
 interface EmployeeQuickLogClientProps {
   enquiries: EnquiryItem[];
+  team: SalesTeamMember[];
 }
 
-export function EmployeeQuickLogClient({ enquiries }: EmployeeQuickLogClientProps) {
+export function EmployeeQuickLogClient({ enquiries, team }: EmployeeQuickLogClientProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const todayIst = getIstDateString();
@@ -24,6 +27,7 @@ export function EmployeeQuickLogClient({ enquiries }: EmployeeQuickLogClientProp
   const [followupDate, setFollowupDate] = useState<string>(todayIst);
   const [nextFollowupDate, setNextFollowupDate] = useState<string>("");
   const [attendees, setAttendees] = useState<string>("");
+  const [doneBy, setDoneBy] = useState("");
 
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
@@ -58,7 +62,8 @@ export function EmployeeQuickLogClient({ enquiries }: EmployeeQuickLogClientProp
     const formData = new FormData();
     formData.append("enquiry_id", selectedEnquiryId);
     formData.append("kind", kind);
-    formData.append("summary", summary.trim());
+    formData.append("note", summary.trim());
+    if (doneBy) formData.append("done_by", doneBy);
     formData.append("followup_date", followupDate);
     if (nextFollowupDate) formData.append("next_followup_date", nextFollowupDate);
     if (attendees.trim()) formData.append("attendees", attendees.trim());
@@ -235,6 +240,13 @@ export function EmployeeQuickLogClient({ enquiries }: EmployeeQuickLogClientProp
             className="w-full p-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-900 focus:outline-none focus:border-orange-500"
           />
         </div>
+
+        <DoneBySelect
+          team={team}
+          value={doneBy}
+          onChange={(e) => setDoneBy(e.target.value)}
+          className="w-full p-2.5 rounded-xl border border-slate-200 bg-white text-base sm:text-xs text-slate-900 focus:outline-none focus:border-orange-500"
+        />
 
         {/* Submit Button */}
         <div className="pt-2">

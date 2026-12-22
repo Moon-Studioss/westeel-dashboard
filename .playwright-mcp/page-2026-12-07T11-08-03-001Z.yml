@@ -1,0 +1,24 @@
+- generic [active] [ref=e1]:
+  - main [ref=e2]:
+    - generic [aria-hidden]:
+      - img:
+        - generic: "N"
+      - img:
+        - generic: EL +0.000
+      - img:
+        - generic: A
+        - generic: B
+        - generic: 24 000
+        - generic: 7 500
+      - img:
+        - generic: "300"
+        - generic: "140"
+    - generic [ref=e3]:
+      - img "Westeel Buildings" [ref=e4]
+      - generic [ref=e5]:
+        - heading "Westeel Buildings" [level=1] [ref=e6]
+        - paragraph [ref=e7]: Employee portal
+      - link "Employee login" [ref=e8] [cursor=pointer]:
+        - /url: /employee
+  - button "Open Next.js Dev Tools" [ref=e17] [cursor=pointer]
+  - alert [ref=e21]

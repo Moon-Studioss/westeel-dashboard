@@ -7,8 +7,7 @@ import {
   UpdateProjectStageSchema,
   CreateMilestoneSchema,
   UpdateMilestoneSchema,
-  AssignMemberSchema,
-  RemoveMemberSchema,
+  ProductionPlanSchema,
 } from "./types";
 
 /**
@@ -34,6 +33,7 @@ export async function createProjectAction(prevState: unknown, formData: FormData
     current_stage_id: formData.get("current_stage_id") || null,
     start_date: formData.get("start_date"),
     planned_completion_date: formData.get("planned_completion_date"),
+    steel_tons: formData.get("steel_tons"),
     notes: formData.get("notes") || null,
   };
 
@@ -71,6 +71,7 @@ export async function createProjectAction(prevState: unknown, formData: FormData
       current_stage_id: stageId,
       start_date: parsed.data.start_date,
       planned_completion_date: parsed.data.planned_completion_date,
+      steel_tons: parsed.data.steel_tons,
       notes: parsed.data.notes,
       status: "active",
       created_by: user.id,
@@ -232,58 +233,28 @@ export async function addDefaultMilestonesAction(projectId: string) {
 }
 
 /**
- * Assigns an employee to a project with a specific role.
+ * Sets a project's steel weight (MT) and activity plan, the base for planned vs. done tons. Owner or Project Manager (RLS).
  */
-export async function assignProjectMemberAction(prevState: unknown, formData: FormData) {
-  const rawData = {
-    project_id: formData.get("project_id"),
-    user_id: formData.get("user_id"),
-    member_role: formData.get("member_role"),
-  };
-
-  const parsed = AssignMemberSchema.safeParse(rawData);
-  if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message || "Validation failed" };
-  }
+export async function updateProductionPlanAction(input: Record<string, string>) {
+  const parsed = ProductionPlanSchema.safeParse(input);
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Check the steel weight and dates." };
 
   const supabase = await createClient();
-  const { error } = await supabase.from("project_members").upsert(
-    {
-      project_id: parsed.data.project_id,
-      user_id: parsed.data.user_id,
-      member_role: parsed.data.member_role,
-    },
-    { onConflict: "project_id, user_id" }
-  );
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { error: "Sign in again." };
 
-  if (error) {
-    return { error: error.message };
-  }
+  const { id, ...plan } = parsed.data;
+  const { data, error } = await supabase
+    .from("projects")
+    .update({ ...plan, updated_at: new Date().toISOString() })
+    .eq("id", id)
+    .select("id");
+  if (error) return { error: error.message };
+  if (!data?.length) return { error: "You cannot change this project." };
 
-  revalidatePath(`/admin/projects/${parsed.data.project_id}`);
-  return { success: true };
-}
-
-/**
- * Removes an employee assignment from a project.
- */
-export async function removeProjectMemberAction(projectId: string, userId: string) {
-  const parsed = RemoveMemberSchema.safeParse({ project_id: projectId, user_id: userId });
-  if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message || "Validation failed" };
-  }
-
-  const supabase = await createClient();
-  const { error } = await supabase
-    .from("project_members")
-    .delete()
-    .eq("project_id", parsed.data.project_id)
-    .eq("user_id", parsed.data.user_id);
-
-  if (error) {
-    return { error: error.message };
-  }
-
-  revalidatePath(`/admin/projects/${projectId}`);
+  revalidatePath("/admin/projects");
+  revalidatePath(`/admin/projects/${id}`);
+  revalidatePath("/admin");
+  revalidatePath("/admin/production");
   return { success: true };
 }

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { raiseIssueAction } from "@/lib/tasks/actions";
 import { ArrowLeft, Loader2, CheckCircle2 } from "lucide-react";
-import { EmptyState, PageHeader } from "@/components/page-kit";
+import { PageHeader } from "@/components/page-kit";
 
 interface RaiseIssueClientProps {
   projects: Array<{ id: string; code: string; name: string }>;
@@ -46,14 +46,9 @@ export function RaiseIssueClient({ projects }: RaiseIssueClientProps) {
           <ArrowLeft className="w-4 h-4" />
           <span>My tasks</span>
         </Link>
-        <PageHeader title="Raise an issue" summary="Tell your project manager about a problem on site." />
+        <PageHeader title="Raise an issue" summary="Tell the owner about a problem that needs a decision." />
       </div>
 
-      {projects.length === 0 ? (
-        <div className="glass-panel rounded-2xl">
-          <EmptyState title="You're not on any project yet" text="Issues are raised on a project you're a member of. Ask your manager to add you to one." />
-        </div>
-      ) : (
         <form
           onSubmit={handleSubmit}
           className="glass-panel p-6 rounded-2xl space-y-4 text-xs"
@@ -67,20 +62,20 @@ export function RaiseIssueClient({ projects }: RaiseIssueClientProps) {
           {success && (
             <div className="p-3 bg-emerald-950/40 border border-emerald-800 text-emerald-300 rounded-lg text-xs flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-              <span>Issue raised. Your project manager has been told.</span>
+              <span>Issue raised. The owner has been told.</span>
             </div>
           )}
 
           <div>
             <label className="block text-[11px] font-semibold text-slate-300 uppercase tracking-wider mb-1">
-              Select Project *
+              Project
             </label>
             <select
               name="project_id"
-              required
-              defaultValue={projects[0]?.id || ""}
+              defaultValue=""
               className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-lg text-xs text-slate-100 focus:outline-none focus:border-amber-500"
             >
+              <option value="">Not about one project</option>
               {projects.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.code}: {p.name}
@@ -156,11 +151,10 @@ export function RaiseIssueClient({ projects }: RaiseIssueClientProps) {
               className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-semibold text-xs transition disabled:opacity-50"
             >
               {isSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-              <span>Submit &amp; Route to Project Manager</span>
+              <span>Send to the owner</span>
             </button>
           </div>
         </form>
-      )}
     </div>
   );
 }

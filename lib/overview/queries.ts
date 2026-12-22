@@ -131,6 +131,17 @@ export interface OverviewBlock1Data {
     name: string;
     reason: string;
   }>;
+  /** Every active project's contract, vendor cost booked (excl. GST) and forecast margin. */
+  project_money: Array<{
+    id: string;
+    code: string;
+    name: string;
+    contract_paise: number;
+    cost_paise: number;
+    forecast_profit_paise: number | null;
+    forecast_margin_pct: number | null;
+    incomplete_reason?: string;
+  }>;
   alerts: AlertItem[];
 }
 
@@ -437,6 +448,7 @@ export async function getOverviewBlock1Data(): Promise<OverviewBlock1Data> {
   // Cost overruns and incomplete data check per active project
   const projectsOverBudget: OverviewBlock1Data["projects_over_budget"] = [];
   const projectsIncomplete: OverviewBlock1Data["projects_incomplete"] = [];
+  const projectMoney: OverviewBlock1Data["project_money"] = [];
   const projectsOverrunForAlerts: CostAlertsInput["projectsOverrun"] = [];
 
   const commercialMap = new Map(rawCommercials.map((c) => [c.project_id, c]));
@@ -458,14 +470,13 @@ export async function getOverviewBlock1Data(): Promise<OverviewBlock1Data> {
   for (const p of projects) {
     const comm = commercialMap.get(p.id);
     const hasExplicitContractValue = !!comm;
-    const baseContractPaise = rupeesToPaise(comm?.contract_value_excl_gst || 0);
     const projVars = (variationsByProject.get(p.id) || []).map((v) => ({
       id: "",
       amount_excl_gst: v.amount_excl_gst,
       status: v.status as "proposed" | "approved" | "rejected",
     }));
     const revisedContractValuePaise = computeRevisedContractValuePaise(
-      baseContractPaise,
+      comm?.contract_value_excl_gst || 0,
       projVars
     );
 
@@ -485,6 +496,17 @@ export async function getOverviewBlock1Data(): Promise<OverviewBlock1Data> {
       revisedContractValuePaise,
       hasExplicitContractValue
     );
+
+    projectMoney.push({
+      id: p.id,
+      code: p.code,
+      name: p.name,
+      contract_paise: revisedContractValuePaise,
+      cost_paise: costSummary.totalBilledPaise,
+      forecast_profit_paise: costSummary.forecastProfitPaise,
+      forecast_margin_pct: costSummary.forecastMarginPct,
+      incomplete_reason: costSummary.incompleteReason,
+    });
 
     if (costSummary.isIncomplete) {
       projectsIncomplete.push({
@@ -878,6 +900,7 @@ export async function getOverviewBlock1Data(): Promise<OverviewBlock1Data> {
     sales_this_month: salesThisMonth,
     projects_over_budget: projectsOverBudget,
     projects_incomplete: projectsIncomplete,
+    project_money: projectMoney,
     alerts,
   };
 }

@@ -1,0 +1,245 @@
+- generic [active] [ref=f4e1]:
+  - generic [ref=f4e2]:
+    - banner [ref=f4e3]:
+      - generic [ref=f4e4]:
+        - button "Open menu" [ref=f4e5] [cursor=pointer]
+        - link [ref=f4e7] [cursor=pointer]:
+          - /url: /employee
+          - img "Westeel Buildings" [ref=f4e8]
+      - button "Sign Out" [ref=f4e11] [cursor=pointer]
+    - main [ref=f4e16]:
+      - generic [ref=f4e17]:
+        - generic [ref=f4e19]:
+          - heading "My work" [level=1] [ref=f4e20]
+          - paragraph [ref=f4e21]: 0 targets today · 0 open tasks
+        - region "Today's targets" [ref=f4e22]:
+          - heading "Today's targets" [level=2] [ref=f4e23]
+          - generic [ref=f4e30]:
+            - paragraph [ref=f4e31]: No targets today
+            - paragraph [ref=f4e32]: The owner hasn't set a target for you today.
+        - region "Today's visits" [ref=f4e33]:
+          - generic [ref=f4e34]:
+            - generic [ref=f4e35]:
+              - heading "Today's visits" [level=2] [ref=f4e36]
+              - paragraph [ref=f4e37]: 0 follow-ups due
+            - link "Log a call or visit" [ref=f4e38] [cursor=pointer]:
+              - /url: /employee/quick-log
+          - paragraph [ref=f4e39]: No visits booked for today.
+        - generic [ref=f4e40]:
+          - generic [ref=f4e41]:
+            - generic [ref=f4e42]:
+              - generic [ref=f4e43]: Quotes to send
+              - generic [ref=f4e44]: "0"
+              - generic [ref=f4e45]: All within 48 hours
+            - generic [ref=f4e46]:
+              - generic [ref=f4e47]: Quotes out
+              - generic [ref=f4e48]: "0"
+              - generic [ref=f4e49]: ₹0
+            - generic [ref=f4e50]:
+              - generic [ref=f4e51]: Follow-ups overdue
+              - generic [ref=f4e52]: "0"
+              - generic [ref=f4e53]: 0 due today
+            - generic [ref=f4e54]:
+              - generic [ref=f4e55]: Win rate this year
+              - generic [ref=f4e56]: 100%
+              - generic [ref=f4e57]: 1 won of 1 decided
+          - generic [ref=f4e58]:
+            - region "Send these quotes" [ref=f4e59]:
+              - generic [ref=f4e60]:
+                - heading "Send these quotes" [level=2] [ref=f4e61]
+                - link "Enquiries" [ref=f4e62] [cursor=pointer]:
+                  - /url: /employee/enquiries
+              - paragraph [ref=f4e65]: Every open enquiry has a quote out.
+            - region "Follow-ups due" [ref=f4e66]:
+              - generic [ref=f4e67]:
+                - heading "Follow-ups due" [level=2] [ref=f4e68]
+                - link "Log a call or visit" [ref=f4e69] [cursor=pointer]:
+                  - /url: /employee/quick-log
+              - paragraph [ref=f4e72]: Nothing due.
+          - region "Open quotes" [ref=f4e73]:
+            - generic [ref=f4e74]:
+              - heading "Open quotes" [level=2] [ref=f4e75]
+              - paragraph [ref=f4e76]: Your minimum margin is ₹5,000 per MT · close or mark lost every quote out a week or more
+            - table [ref=f4e78]:
+              - rowgroup [ref=f4e79]:
+                - row [ref=f4e80]:
+                  - columnheader "Quote" [ref=f4e81]
+                  - columnheader "Value" [ref=f4e82]
+                  - columnheader "Rate per MT" [ref=f4e83]
+                  - columnheader "Margin per MT" [ref=f4e84]
+                  - columnheader "Status" [ref=f4e85]
+                  - columnheader "Actions" [ref=f4e86]
+              - rowgroup [ref=f4e88]:
+                - row [ref=f4e89]:
+                  - cell "ZZ Test warehouse 40x60 WQ-2026-001-v2 · ZZ Test customer · 10 MT" [ref=f4e90]:
+                    - generic [ref=f4e91]: ZZ Test warehouse 40x60
+                    - generic [ref=f4e92]: WQ-2026-001-v2 · ZZ Test customer · 10 MT
+                  - cell "₹5,20,000" [ref=f4e93]
+                  - cell "₹52,000" [ref=f4e94]
+                  - cell "₹4,000" [ref=f4e95]
+                  - cell "With the owner" [ref=f4e98]
+                  - cell "With the owner" [ref=f4e101]
+          - generic [ref=f4e104]:
+            - region "Enquiries this year" [ref=f4e105]:
+              - generic [ref=f4e106]:
+                - heading "Enquiries this year" [level=2] [ref=f4e107]
+                - paragraph [ref=f4e108]: 1 of 1 quotes went out within 48 hours · 0 lost
+              - list [ref=f4e109]:
+                - listitem [ref=f4e110]:
+                  - generic [ref=f4e111]:
+                    - generic [ref=f4e112]: Enquiries
+                    - generic [ref=f4e113]: "1"
+                - listitem [ref=f4e116]:
+                  - generic [ref=f4e117]:
+                    - generic [ref=f4e118]: Quoted
+                    - generic [ref=f4e119]: 1 (100%)
+                - listitem [ref=f4e122]:
+                  - generic [ref=f4e123]:
+                    - generic [ref=f4e124]: Won
+                    - generic [ref=f4e125]: 1 (100%)
+            - region "Why we won and lost this year" [ref=f4e128]:
+              - heading "Why we won and lost this year" [level=2] [ref=f4e129]
+              - generic [ref=f4e130]:
+                - generic [ref=f4e131]:
+                  - heading "Won" [level=3] [ref=f4e132]
+                  - list [ref=f4e133]:
+                    - listitem [ref=f4e134]:
+                      - generic [ref=f4e135]: Faster delivery
+                      - generic [ref=f4e136]: "1"
+                - generic [ref=f4e137]:
+                  - heading "Lost" [level=3] [ref=f4e138]
+                  - paragraph [ref=f4e139]: None yet
+          - region "Month by month" [ref=f4e140]:
+            - heading "Month by month" [level=2] [ref=f4e141]
+            - table [ref=f4e143]:
+              - rowgroup [ref=f4e144]:
+                - row [ref=f4e145]:
+                  - columnheader "Month" [ref=f4e146]
+                  - columnheader "Enquiries" [ref=f4e147]
+                  - columnheader "Quotes sent" [ref=f4e148]
+                  - columnheader "Won" [ref=f4e149]
+                  - columnheader "Lost" [ref=f4e150]
+                  - columnheader "Win rate" [ref=f4e151]
+                  - columnheader "Quoted per MT" [ref=f4e152]
+                  - columnheader "Won per MT" [ref=f4e153]
+              - rowgroup [ref=f4e154]:
+                - row [ref=f4e155]:
+                  - cell "Dec 2026" [ref=f4e156]
+                  - cell "1" [ref=f4e157]
+                  - cell "2" [ref=f4e158]
+                  - cell "1" [ref=f4e159]
+                  - cell "0" [ref=f4e160]
+                  - cell "100%" [ref=f4e161]
+                  - cell "₹56,000" [ref=f4e162]
+                  - cell "₹60,000" [ref=f4e163]
+                - row [ref=f4e164]:
+                  - cell "Nov 2026" [ref=f4e165]
+                  - cell "0" [ref=f4e166]
+                  - cell "0" [ref=f4e167]
+                  - cell "0" [ref=f4e168]
+                  - cell "0" [ref=f4e169]
+                  - cell "–" [ref=f4e170]
+                  - cell "–" [ref=f4e171]
+                  - cell "–" [ref=f4e172]
+                - row [ref=f4e173]:
+                  - cell "Oct 2026" [ref=f4e174]
+                  - cell "0" [ref=f4e175]
+                  - cell "0" [ref=f4e176]
+                  - cell "0" [ref=f4e177]
+                  - cell "0" [ref=f4e178]
+                  - cell "–" [ref=f4e179]
+                  - cell "–" [ref=f4e180]
+                  - cell "–" [ref=f4e181]
+                - row [ref=f4e182]:
+                  - cell "Sept 2026" [ref=f4e183]
+                  - cell "0" [ref=f4e184]
+                  - cell "0" [ref=f4e185]
+                  - cell "0" [ref=f4e186]
+                  - cell "0" [ref=f4e187]
+                  - cell "–" [ref=f4e188]
+                  - cell "–" [ref=f4e189]
+                  - cell "–" [ref=f4e190]
+                - row [ref=f4e191]:
+                  - cell "Aug 2026" [ref=f4e192]
+                  - cell "0" [ref=f4e193]
+                  - cell "0" [ref=f4e194]
+                  - cell "0" [ref=f4e195]
+                  - cell "0" [ref=f4e196]
+                  - cell "–" [ref=f4e197]
+                  - cell "–" [ref=f4e198]
+                  - cell "–" [ref=f4e199]
+                - row [ref=f4e200]:
+                  - cell "Jul 2026" [ref=f4e201]
+                  - cell "0" [ref=f4e202]
+                  - cell "0" [ref=f4e203]
+                  - cell "0" [ref=f4e204]
+                  - cell "0" [ref=f4e205]
+                  - cell "–" [ref=f4e206]
+                  - cell "–" [ref=f4e207]
+                  - cell "–" [ref=f4e208]
+          - region "Calls and visits this week" [ref=f4e209]:
+            - generic [ref=f4e210]:
+              - generic [ref=f4e211]:
+                - heading "Calls and visits this week" [level=2] [ref=f4e212]
+                - paragraph [ref=f4e213]: 30 Nov 2026 to 4 Dec 2026
+              - link "Sales team" [ref=f4e214] [cursor=pointer]:
+                - /url: /employee/sales-team
+            - table [ref=f4e218]:
+              - rowgroup [ref=f4e219]:
+                - row [ref=f4e220]:
+                  - columnheader "Person" [ref=f4e221]
+                  - columnheader "Calls" [ref=f4e222]
+                  - columnheader "Visits and meetings" [ref=f4e223]
+                  - columnheader "Open leads" [ref=f4e224]
+              - rowgroup [ref=f4e225]:
+                - row [ref=f4e226]:
+                  - cell "ZZ Test caller Tele-calling" [ref=f4e227]:
+                    - generic [ref=f4e228]: ZZ Test caller
+                    - generic [ref=f4e229]: Tele-calling
+                  - cell "1" [ref=f4e230]
+                  - cell "0" [ref=f4e231]
+                  - cell "0" [ref=f4e232]
+        - region "Open tasks" [ref=f4e233]:
+          - generic [ref=f4e234]:
+            - heading "Open tasks" [level=2] [ref=f4e235]
+            - link "All tasks" [ref=f4e236] [cursor=pointer]:
+              - /url: /employee/tasks
+          - generic [ref=f4e244]:
+            - paragraph [ref=f4e245]: Nothing open
+            - paragraph [ref=f4e246]: Tasks the owner gives you show up here.
+    - complementary [ref=f4e247]:
+      - generic [ref=f4e248]:
+        - img "Westeel Buildings" [ref=f4e250]
+        - button "Close menu" [ref=f4e251] [cursor=pointer]
+      - generic [ref=f4e255]:
+        - generic [ref=f4e256]:
+          - paragraph [ref=f4e257]: General
+          - link "My Work" [ref=f4e258] [cursor=pointer]:
+            - /url: /employee
+          - link "My Tasks" [ref=f4e263] [cursor=pointer]:
+            - /url: /employee/tasks
+          - link "Raise an Issue" [ref=f4e268] [cursor=pointer]:
+            - /url: /employee/raise-issue
+        - generic [ref=f4e272]:
+          - paragraph [ref=f4e273]: Sales
+          - link "Quick-Log (Call/Visit)" [ref=f4e274] [cursor=pointer]:
+            - /url: /employee/quick-log
+          - link "Enquiries & Quotes" [ref=f4e280] [cursor=pointer]:
+            - /url: /employee/enquiries
+          - link "My Numbers" [ref=f4e285] [cursor=pointer]:
+            - /url: /employee/enquiries?tab=tracker
+          - link "Sales Team" [ref=f4e290] [cursor=pointer]:
+            - /url: /employee/sales-team
+      - generic [ref=f4e298]:
+        - button "Light mode" [ref=f4e299] [cursor=pointer]
+        - button "Night mode" [ref=f4e306] [cursor=pointer]
+  - generic [ref=f4e313] [cursor=pointer]:
+    - button "Open Next.js Dev Tools" [ref=f4e314]
+    - generic [ref=f4e318]:
+      - button "Open issues overlay" [ref=f4e319]:
+        - generic [ref=f4e320]:
+          - generic [aria-hidden] [ref=f4e321]: "0"
+          - generic [ref=f4e322]: "1"
+        - generic [ref=f4e323]: Insight
+      - button "Collapse issues badge" [ref=f4e324]
+  - alert [ref=f4e327]

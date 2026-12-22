@@ -31,6 +31,7 @@ export const CreateEnquirySchema = z.object({
   assigned_to: z.string().uuid("Invalid salesperson").optional().nullable().or(z.literal("")),
   next_followup_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid date format (YYYY-MM-DD)").optional().nullable().or(z.literal("")),
   meeting_at: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/, "Invalid meeting time").optional().nullable().or(z.literal("")),
+  handled_by: z.string().uuid().optional().nullable().or(z.literal("")),
 });
 
 export const BookMeetingSchema = z.object({
@@ -59,14 +60,16 @@ export const QuickLogFollowupSchema = z.object({
   attendees: z.string().max(200).optional().nullable(),
   note: z.string().max(1000, "Notes cannot exceed 1000 characters").optional().nullable(),
   next_followup_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid date format").optional().nullable().or(z.literal("")),
+  done_by: z.string().uuid().optional().nullable().or(z.literal("")),
 });
 
 export const CreateQuotationSchema = z.object({
   enquiry_id: z.string().uuid("Enquiry selection is required"),
   amount_excl_gst: z.coerce.number().min(0.01, "Quotation amount must be greater than zero"),
+  steel_tons: z.coerce.number().positive("Enter the steel weight in MT").max(1e6),
+  estimated_cost: z.coerce.number().min(0, "Enter the estimated cost").max(1e12),
   validity_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid date format").optional().nullable().or(z.literal("")),
   notes: z.string().max(1000).optional().nullable(),
-  version: z.coerce.number().int().min(1).default(1),
   status: z.enum(["draft", "sent", "negotiating", "accepted", "rejected", "expired"]).default("draft"),
 });
 
@@ -133,6 +136,7 @@ export interface EnquiryFollowupItem {
   followup_date: string;
   attendees: string | null;
   note: string | null;
+  done_by?: string | null;
   created_by: string | null;
   created_at: string;
   creator?: {
@@ -151,6 +155,10 @@ export interface QuotationItem {
   status: QuotationStatus;
   sent_at: string | null;
   accepted_at: string | null;
+  steel_tons?: number | null;
+  estimated_cost?: number | null;
+  approval_status?: "requested" | "approved" | "rejected" | null;
+  approved_at?: string | null;
   notes: string | null;
   created_by: string | null;
   created_at: string;
@@ -192,6 +200,8 @@ export interface EnquiryItem {
   lost_note: string | null;
   next_followup_date: string | null;
   meeting_at: string | null;
+  handled_by?: string | null;
+  win_reason?: string | null;
   won_at: string | null;
   lost_at: string | null;
   project_id: string | null;
@@ -214,4 +224,11 @@ export interface EnquiryItem {
     name: string;
   } | null;
   is_followup_due?: boolean;
+}
+
+export interface SalesTeamMember {
+  id: string;
+  name: string;
+  role: "field" | "tele";
+  is_active: boolean;
 }

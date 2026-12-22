@@ -1,6 +1,10 @@
 import { describe, it, expect } from "vitest";
 import {
   isMeetingFollowup,
+  needsOwnerApproval,
+  perTon,
+  quoteIsLate,
+  winRate,
   shouldTransitionEnquiryToQuoted,
   validateEnquiryLost,
   isEnquiryInOpenPipeline,
@@ -429,3 +433,36 @@ describe("Sales Rules Engine (Rules S1 to S5, S10, S11, S12)", () => {
   });
 });
 
+
+describe("Rate and margin per ton", () => {
+  it("works out rate and margin per ton", () => {
+    expect(perTon({ amount_excl_gst: 3950000, steel_tons: 100, estimated_cost: 3357500 })).toEqual({ rate: 39500, margin: 5925 });
+    expect(perTon({ amount_excl_gst: "500000", steel_tons: "10", estimated_cost: null })).toEqual({ rate: 50000, margin: null });
+    expect(perTon({ amount_excl_gst: 500000, steel_tons: null })).toBeNull();
+  });
+
+  it("asks the owner only below the minimum", () => {
+    const q = { amount_excl_gst: 500000, steel_tons: 10, estimated_cost: 450000 }; // 5,000 per ton
+    expect(needsOwnerApproval(q, null)).toBe(false);
+    expect(needsOwnerApproval(q, 5000)).toBe(false);
+    expect(needsOwnerApproval(q, 5001)).toBe(true);
+    expect(needsOwnerApproval({ ...q, approval_status: "approved" }, 9000)).toBe(false);
+    expect(needsOwnerApproval({ amount_excl_gst: 500000, steel_tons: 10 }, 1)).toBe(true);
+    expect(needsOwnerApproval({ amount_excl_gst: 499996, steel_tons: 10, estimated_cost: 450000 }, 5000)).toBe(true); // 4,999.6 per ton
+  });
+
+  it("works out the win rate", () => {
+    expect(winRate(3, 1)).toBe(75);
+    expect(winRate(0, 0)).toBeNull();
+  });
+});
+
+describe("Quote turnaround", () => {
+  const came = "2026-12-01T10:00:00+05:30";
+  it("is late only after 48 hours", () => {
+    expect(quoteIsLate(came, "2026-12-03T10:00:00+05:30", 0)).toBe(false);
+    expect(quoteIsLate(came, "2026-12-03T10:01:00+05:30", 0)).toBe(true);
+    expect(quoteIsLate(came, null, Date.parse("2026-12-02T10:00:00+05:30"))).toBe(false);
+    expect(quoteIsLate(came, null, Date.parse("2026-12-04T10:00:00+05:30"))).toBe(true);
+  });
+});

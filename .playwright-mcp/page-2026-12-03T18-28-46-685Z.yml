@@ -1,0 +1,28 @@
+- generic [ref=f30e1]:
+  - generic [ref=f30e3]:
+    - generic [ref=f30e4]:
+      - img "Westeel Buildings Logo" [ref=f30e6]
+      - generic [ref=f30e7]:
+        - generic [ref=f30e8]: OPERATIONS WORKSPACE
+        - heading "Employee Hub" [level=1] [ref=f30e13]
+        - paragraph [ref=f30e14]: Sign in with your employee username or email and password to access field reports and tools.
+    - generic [ref=f30e15]:
+      - generic [ref=f30e16]:
+        - generic [ref=f30e17]: Username or Email
+        - textbox "Username or Email" [active] [ref=f30e19]:
+          - /placeholder: e.g. sales1 or sales1@westeel.test
+      - generic [ref=f30e20]:
+        - generic [ref=f30e21]: Password
+        - textbox "Password" [ref=f30e23]:
+          - /placeholder: Enter your password
+      - button "Sign In to Workspace" [ref=f30e24] [cursor=pointer]
+  - generic [ref=f30e32] [cursor=pointer]:
+    - button "Open Next.js Dev Tools" [ref=f30e33]
+    - generic [ref=f30e37]:
+      - button "Open issues overlay" [ref=f30e38]:
+        - generic [ref=f30e39]:
+          - generic [aria-hidden] [ref=f30e40]: "0"
+          - generic [ref=f30e41]: "1"
+        - generic [ref=f30e42]: Insight
+      - button "Collapse issues badge" [ref=f30e43]
+  - alert [ref=f30e46]

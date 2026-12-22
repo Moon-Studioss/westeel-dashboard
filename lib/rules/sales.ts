@@ -861,3 +861,47 @@ export function mapEnquiryRecordToTrackerInput(e: {
 }
 
 
+
+/** Role sheet: a quote goes out within 48 hours of the enquiry; open quotes are closed or marked lost every week. */
+export const QUOTE_DUE_HOURS = 48;
+export const STALE_QUOTE_DAYS = 7;
+
+export const WIN_REASONS = {
+  price: "Best price",
+  delivery: "Faster delivery",
+  design: "Better design or engineering",
+  relationship: "Relationship or repeat customer",
+  quality: "Quality and brand",
+  other: "Other",
+} as const;
+export type WinReason = keyof typeof WIN_REASONS;
+
+type PricedQuote = { amount_excl_gst: number | string; steel_tons?: number | string | null; estimated_cost?: number | string | null };
+
+/** Rate and margin per ton in rupees; null when tons (or, for margin, cost) are missing. */
+export function perTon(q: PricedQuote) {
+  const tons = Number(q.steel_tons ?? 0);
+  if (!(tons > 0)) return null;
+  const amount = Number(q.amount_excl_gst);
+  const cost = q.estimated_cost === null || q.estimated_cost === undefined ? null : Number(q.estimated_cost);
+  return { rate: Math.round(amount / tons), margin: cost === null ? null : Math.round((amount - cost) / tons) };
+}
+
+/** Same rule as the database guard: below the owner's minimum (or not checkable) needs approval, unless approved. */
+export function needsOwnerApproval(q: PricedQuote & { approval_status?: string | null }, minMarginPerTon: number | null) {
+  if (!minMarginPerTon || q.approval_status === "approved") return false;
+  const tons = Number(q.steel_tons ?? 0);
+  if (!(tons > 0) || q.estimated_cost === null || q.estimated_cost === undefined) return true;
+  // Unrounded, exactly as the database guard compares it.
+  return (Number(q.amount_excl_gst) - Number(q.estimated_cost)) / tons < minMarginPerTon;
+}
+
+/** Won share of decided enquiries, as a whole percent; null when nothing was decided. */
+export function winRate(won: number, lost: number) {
+  return won + lost > 0 ? Math.round((won / (won + lost)) * 100) : null;
+}
+
+/** The quote went out (or is still not out) more than 48 hours after the enquiry came in. */
+export function quoteIsLate(enquiryCreatedAt: string, firstSentAt: string | null, now: number) {
+  return ((firstSentAt ? Date.parse(firstSentAt) : now) - Date.parse(enquiryCreatedAt)) / 3_600_000 > QUOTE_DUE_HOURS;
+}

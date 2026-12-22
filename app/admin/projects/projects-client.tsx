@@ -356,6 +356,22 @@ export function ProjectsClient({ initialProjects, stages }: ProjectsClientProps)
               </div>
 
               <div>
+                <label htmlFor="new-steel-tons" className="block text-[11px] font-medium text-slate-300 mb-1">
+                  Steel Weight (MT)
+                </label>
+                <input
+                  id="new-steel-tons"
+                  name="steel_tons"
+                  type="number"
+                  min="0"
+                  step="any"
+                  inputMode="decimal"
+                  placeholder="e.g. 100"
+                  className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-500/50"
+                />
+              </div>
+
+              <div>
                 <label className="block text-[11px] font-medium text-slate-300 mb-1">
                   Initial Notes / Site Scope
                 </label>

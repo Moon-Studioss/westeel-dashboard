@@ -212,14 +212,14 @@ export async function getCollectionsOverviewData(): Promise<CollectionsOverviewD
   // 1. Fetch active projects
   const { data: projectsData } = await supabase
     .from("projects")
-    .select("id, code, name")
+    .select("id, code, name, customer:customer_id(name)")
     .eq("is_archived", false)
     .order("code");
 
   const projects = projectsData || [];
-  const projectMap = new Map<string, { code: string; name: string }>();
+  const projectMap = new Map<string, { code: string; name: string; customer: string }>();
   for (const p of projects) {
-    projectMap.set(p.id, { code: p.code, name: p.name });
+    projectMap.set(p.id, { code: p.code, name: p.name, customer: (p.customer as unknown as { name: string } | null)?.name ?? "" });
   }
 
   // 2. Fetch all invoices
@@ -290,7 +290,7 @@ export async function getCollectionsOverviewData(): Promise<CollectionsOverviewD
       projectId: p.id,
       projectCode: p.code,
       projectName: p.name,
-      customerName: "Client",
+      customerName: projectMap.get(p.id)?.customer ?? "",
       totalInvoicedPaise: 0,
       totalSettledPaise: 0,
       totalOutstandingPaise: 0,
@@ -333,7 +333,7 @@ export async function getCollectionsOverviewData(): Promise<CollectionsOverviewD
         projectId: inv.project_id,
         projectCode: proj?.code || "Unknown",
         projectName: proj?.name || "Unknown",
-        customerName: "Client",
+        customerName: proj?.customer ?? "",
         totalInvoicedPaise: 0,
         totalSettledPaise: 0,
         totalOutstandingPaise: 0,
@@ -360,7 +360,7 @@ export async function getCollectionsOverviewData(): Promise<CollectionsOverviewD
         projectId: inv.project_id,
         projectCode: proj?.code || "",
         projectName: proj?.name || "",
-        customerName: "Client",
+        customerName: proj?.customer ?? "",
         invoiceDate: inv.invoice_date,
         dueDate: inv.due_date,
         daysOverdue: calc.daysOverdue,

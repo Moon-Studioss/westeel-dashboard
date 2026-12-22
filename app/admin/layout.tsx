@@ -14,42 +14,53 @@ import {
   TrendingUp,
   Users,
   Settings,
-  ShieldCheck,
+  Target,
+  PieChart,
+  Factory,
+  Gauge,
+  HardHat,
 } from "lucide-react";
 
 const NAV_ITEMS = [
   {
-    category: "Operations",
+    category: "Accounts",
     items: [
-      { label: "Overview", href: "/x9admin", icon: LayoutDashboard },
-      { label: "Projects", href: "/x9admin/projects", icon: Building2 },
-      { label: "Tasks & Issues", href: "/x9admin/tasks", icon: CheckSquare },
-      { label: "Site Reports", href: "/x9admin/site-reports", icon: ClipboardList },
-      { label: "Documents", href: "/x9admin/documents", icon: FileText },
-      { label: "Vendor Orders", href: "/x9admin/orders", icon: ShoppingBag },
-      { label: "Alerts", href: "/x9admin/alerts", icon: AlertTriangle },
-    ],
-  },
-  {
-    category: "Finance",
-    items: [
+      { label: "Accounts Overview", href: "/x9admin/accounts", icon: PieChart },
       { label: "Collections", href: "/x9admin/collections", icon: ArrowDownRight },
       { label: "Payables", href: "/x9admin/payables", icon: ArrowUpRight },
       { label: "Cash Flow", href: "/x9admin/cashflow", icon: IndianRupee },
+      { label: "Purchase Orders", href: "/x9admin/orders", icon: ShoppingBag },
+      { label: "Daily Targets", href: "/x9admin/targets/accounts", icon: Target },
+      { label: "Tasks & Issues", href: "/x9admin/tasks/accounts", icon: CheckSquare },
+    ],
+  },
+  {
+    category: "Project",
+    items: [
+      { label: "Project Overview", href: "/x9admin/project-overview", icon: HardHat },
+      { label: "Projects", href: "/x9admin/projects", icon: Building2 },
+      { label: "Production", href: "/x9admin/production", icon: Factory },
+      { label: "Daily Progress", href: "/x9admin/site-reports", icon: ClipboardList },
+      { label: "Documents", href: "/x9admin/documents", icon: FileText },
+      { label: "Alerts", href: "/x9admin/alerts", icon: AlertTriangle },
+      { label: "Daily Targets", href: "/x9admin/targets/project", icon: Target },
+      { label: "Tasks & Issues", href: "/x9admin/tasks/project", icon: CheckSquare },
     ],
   },
   {
     category: "Sales",
     items: [
+      { label: "Sales Overview", href: "/x9admin/sales-overview", icon: Gauge },
       { label: "Sales Tracker", href: "/x9admin/sales", icon: TrendingUp },
+      { label: "Daily Targets", href: "/x9admin/targets/sales", icon: Target },
+      { label: "Tasks & Issues", href: "/x9admin/tasks/sales", icon: CheckSquare },
     ],
   },
   {
     category: "System",
     items: [
-      { label: "Employees", href: "/x9admin/employees", icon: Users },
+      { label: "Logins", href: "/x9admin/employees", icon: Users },
       { label: "Settings", href: "/x9admin/settings", icon: Settings },
-      { label: "Audit Log", href: "/x9admin/audit", icon: ShieldCheck },
     ],
   },
 ];
@@ -130,6 +141,7 @@ async function AdminLayoutContent({ children }: { children: React.ReactNode }) {
   return (
     <AppShell
       home="/x9admin"
+      pinned={[{ label: "Overview", href: "/x9admin", icon: <LayoutDashboard className="w-5 h-5" strokeWidth={1.75} /> }]}
       nav={NAV_ITEMS.map((g) => ({
         category: g.category,
         items: g.items.map(({ label, href, icon: Icon }) => ({ label, href, icon: <Icon className="w-5 h-5" strokeWidth={1.75} /> })),
@@ -137,7 +149,7 @@ async function AdminLayoutContent({ children }: { children: React.ReactNode }) {
       dock={
         <>
           <DockLink href="/x9admin" label="Overview" exact><LayoutDashboard className="w-5 h-5" /></DockLink>
-          <DockLink href="/x9admin/employees" label="Employees"><Users className="w-5 h-5" /></DockLink>
+          <DockLink href="/x9admin/employees" label="Logins"><Users className="w-5 h-5" /></DockLink>
           <DockLink href="/x9admin/settings" label="Settings"><Settings className="w-5 h-5" /></DockLink>
         </>
       }

@@ -1,0 +1,140 @@
+- generic [active] [ref=f36e1]:
+  - generic [ref=f36e2]:
+    - banner [ref=f36e3]:
+      - link [ref=f36e5] [cursor=pointer]:
+        - /url: /employee
+        - img "Westeel Buildings" [ref=f36e6]
+      - navigation "Sections" [ref=f36e7]:
+        - generic [ref=f36e8]:
+          - link "General" [ref=f36e9] [cursor=pointer]:
+            - /url: /employee
+          - link "Projects" [ref=f36e11] [cursor=pointer]:
+            - /url: /employee/site-report
+      - generic [ref=f36e13]:
+        - generic [ref=f36e14]:
+          - generic [ref=f36e15]: Z
+          - generic [ref=f36e16]: ZZ Test pm
+        - button "Sign Out" [ref=f36e18] [cursor=pointer]
+    - generic [ref=f36e23]:
+      - generic [ref=f36e24]:
+        - generic [ref=f36e25]:
+          - button "Light mode" [ref=f36e26] [cursor=pointer]
+          - button "Night mode" [ref=f36e33] [cursor=pointer]
+        - navigation "Pages" [ref=f36e36]:
+          - link "Daily Progress" [ref=f36e37] [cursor=pointer]:
+            - /url: /employee/site-report
+          - link "Weekly Update" [ref=f36e42] [cursor=pointer]:
+            - /url: /employee/weekly-update
+          - link "Material Register" [ref=f36e46] [cursor=pointer]:
+            - /url: /employee/materials
+          - link "My Reports" [ref=f36e58] [cursor=pointer]:
+            - /url: /employee/my-reports
+          - link "Drawings" [ref=f36e63] [cursor=pointer]:
+            - /url: /employee/drawings
+      - main [ref=f36e68]:
+        - generic [ref=f36e69]:
+          - generic [ref=f36e71]:
+            - heading "Daily progress" [level=1] [ref=f36e72]
+            - paragraph [ref=f36e73]: Today's work, tons done, headcount, delays and photos, one report per project.
+          - generic [ref=f36e74]:
+            - generic [ref=f36e75]:
+              - generic [ref=f36e76]: Project & Date Details
+              - generic [ref=f36e82]:
+                - generic [ref=f36e83]: Assigned Project *
+                - combobox [ref=f36e84] [cursor=pointer]:
+                  - option "ZZTEST-8474 — ZZ Test warehouse (Test site)" [selected]
+              - generic [ref=f36e85]:
+                - generic [ref=f36e86]:
+                  - generic [ref=f36e87]: "Current Stage:"
+                  - generic [ref=f36e88]: "Stage :"
+                - generic [ref=f36e89]:
+                  - generic [ref=f36e90]: "Location:"
+                  - generic [ref=f36e91]: Test site
+              - generic [ref=f36e92]:
+                - generic [ref=f36e93]: Report Date *
+                - textbox [ref=f36e94]: 2026-12-03
+            - generic [ref=f36e95]:
+              - generic [ref=f36e96]: Daily Site Execution
+              - generic [ref=f36e101]:
+                - generic [ref=f36e102]: Work Completed Today *
+                - textbox "e.g. Completed erection of 4 main portal frames in Grid A-D. High strength bolt torquing completed on rafter joints..." [ref=f36e103]
+              - generic [ref=f36e104]:
+                - generic [ref=f36e105]: Progress & Engineering Notes (optional)
+                - textbox "e.g. Crane setup moved to Grid E for tomorrow's lift. Alignment check passed with surveyor." [ref=f36e106]
+            - generic [ref=f36e107]:
+              - generic [ref=f36e108]: Workforce Headcount
+              - generic [ref=f36e115]:
+                - generic [ref=f36e116]:
+                  - generic [ref=f36e117]: Westeel Own Staff *
+                  - spinbutton [ref=f36e118]: "0"
+                - generic [ref=f36e119]:
+                  - generic [ref=f36e120]: Subcontractor Labour *
+                  - spinbutton [ref=f36e121]: "0"
+            - generic [ref=f36e122]:
+              - generic [ref=f36e123]: Tons done today
+              - generic [ref=f36e124]:
+                - generic [ref=f36e125]:
+                  - generic [ref=f36e126]: Detailed (MT)
+                  - spinbutton "Detailed (MT)" [ref=f36e127]: "0"
+                - generic [ref=f36e128]:
+                  - generic [ref=f36e129]: Fabricated (MT)
+                  - spinbutton "Fabricated (MT)" [ref=f36e130]: "0"
+                - generic [ref=f36e131]:
+                  - generic [ref=f36e132]: Erected (MT)
+                  - spinbutton "Erected (MT)" [ref=f36e133]: "0"
+                - generic [ref=f36e134]:
+                  - generic [ref=f36e135]: Reworked (MT)
+                  - spinbutton "Reworked (MT)" [ref=f36e136]: "0"
+                - generic [ref=f36e137]:
+                  - generic [ref=f36e138]: Safety incidents
+                  - spinbutton "Safety incidents" [ref=f36e139]: "0"
+            - generic [ref=f36e140]:
+              - generic [ref=f36e141]: Materials Management
+              - generic [ref=f36e147]:
+                - generic [ref=f36e148]: Materials Received Today
+                - 'textbox "e.g. 2 truckloads of sheeting coils, batch #2026-A" [ref=f36e149]'
+              - generic [ref=f36e150]:
+                - generic [ref=f36e151]: Materials Required on Site
+                - textbox "e.g. Need 400 self-drilling screws and ridge caps by Friday" [ref=f36e152]
+            - generic [ref=f36e153]:
+              - generic [ref=f36e154]: Problems, Delays & Blockers
+              - generic [ref=f36e158]:
+                - generic [ref=f36e159]: Delay Reason (if work delayed)
+                - combobox [ref=f36e160] [cursor=pointer]:
+                  - option "No Delay Today" [selected]
+                  - option "Weather"
+                  - option "Client site not ready"
+                  - option "Material or supply delay"
+                  - option "Drawings or approvals pending"
+                  - option "Labour shortage"
+                  - option "Payment hold"
+                  - option "Other"
+              - generic [ref=f36e161]:
+                - generic [ref=f36e162]: Problems / Obstacles Encountered
+                - textbox "e.g. Heavy rainfall from 2 PM to 5 PM stopped high-elevation sheeting work..." [ref=f36e163]
+              - generic [ref=f36e164]:
+                - generic [ref=f36e165]:
+                  - generic [ref=f36e166]: Action Required
+                  - textbox "e.g. Arrange extra crane shift" [ref=f36e167]
+                - generic [ref=f36e168]:
+                  - generic [ref=f36e169]: Responsible Party
+                  - textbox "e.g. Project Manager / Client" [ref=f36e170]
+            - generic [ref=f36e171]:
+              - generic [ref=f36e172]:
+                - generic [ref=f36e173]: Site Photos (Compressed on Device)
+                - generic [ref=f36e178]: 0 photos
+              - paragraph [ref=f36e179]: Photos are automatically compressed to under 1MB for fast upload on remote 4G/3G site connections.
+              - generic [ref=f36e181] [cursor=pointer]:
+                - generic [ref=f36e185]: Tap to Take or Select Photos
+                - generic [ref=f36e186]: Supports camera capture or gallery selection
+            - button "Submit Daily Site Report" [ref=f36e188] [cursor=pointer]
+  - generic [ref=f36e197] [cursor=pointer]:
+    - button "Open Next.js Dev Tools" [ref=f36e198]
+    - generic [ref=f36e202]:
+      - button "Open issues overlay" [ref=f36e203]:
+        - generic [ref=f36e204]:
+          - generic [aria-hidden] [ref=f36e205]: "0"
+          - generic [ref=f36e206]: "1"
+        - generic [ref=f36e207]: Insight
+      - button "Collapse issues badge" [ref=f36e208]
+  - alert [ref=f36e211]

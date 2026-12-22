@@ -1,68 +1,73 @@
 import { Suspense } from "react";
-import { getTasksList } from "@/lib/tasks/queries";
-import { getProjectsList } from "@/lib/projects/queries";
-import { getSiteReportsList } from "@/lib/site-reports/queries";
-import { getDocumentsList } from "@/lib/documents/queries";
-import { getEnquiries } from "@/lib/sales/queries";
-import { EmployeeMyWorkClient } from "./my-work-client";
-
-import { createEmployeePortalClient } from "@/lib/supabase/server-employee";
 import { connection } from "next/server";
+import { getTasksList } from "@/lib/tasks/queries";
+import { getProjectsList, getTonsDoneByProject } from "@/lib/projects/queries";
+import { getEnquiries } from "@/lib/sales/queries";
+import { getDailyTargets } from "@/lib/targets/queries";
+import { getIstDateString } from "@/lib/rules/alerts";
+import { createEmployeePortalClient } from "@/lib/supabase/server-employee";
+import { EmployeeMyWorkClient, Job } from "./my-work-client";
+import { AccountsWork } from "./accounts-work";
+import { getProductionData } from "@/lib/production/queries";
+import { ProductionBoard } from "@/components/production-board";
 import { PageSkeleton } from "@/components/skeleton";
+import { getSalesBoard } from "@/lib/sales/board";
+import { getLostReasons } from "@/lib/sales/queries";
+import { SalesBoard } from "@/components/sales/sales-board";
 
 async function EmployeeWorkContent() {
   await connection();
   const supabase = await createEmployeePortalClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return null;
 
-  let userRole: "site_engineer" | "sales" | "accounts" | "purchase_pm" | undefined;
-  let salesMode: "lead" | "field" | "both" = "both";
+  const today = getIstDateString();
+  const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", user.id);
+  const r = (roles || []).map((x) => x.role as string);
+  const job: Job = r.includes("project_manager") ? "project_manager" : r.includes("sales") ? "sales" : r.includes("accounts") ? "accounts" : null;
 
-  if (user) {
-    const { data: roles } = await supabase
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", user.id);
-
-    const rList = (roles || []).map((r) => r.role);
-    if (rList.includes("sales_lead")) salesMode = "lead";
-    else if (rList.includes("sales_field")) salesMode = "field";
-    if (rList.includes("sales")) userRole = "sales";
-    else if (rList.includes("accounts")) userRole = "accounts";
-    else if (rList.includes("project_manager") || rList.includes("purchase")) userRole = "purchase_pm";
-    else if (rList.includes("site_engineer")) userRole = "site_engineer";
-  }
-
-  const [tasks, projects, reports, pendingDrawings, enquiries] = await Promise.all([
-    user ? getTasksList({ assigneeId: user.id }) : Promise.resolve([]),
-    getProjectsList(),
-    getSiteReportsList(),
-    getDocumentsList({ category: "drawing", reviewStatus: "pending" }),
-    userRole === "sales" ? getEnquiries() : Promise.resolve([]),
+  const [tasks, targets, projects, tons, reportsToday, enquiries] = await Promise.all([
+    getTasksList({ assigneeId: user.id }),
+    getDailyTargets(today),
+    job === "project_manager" ? getProjectsList() : Promise.resolve([]),
+    job === "project_manager" ? getTonsDoneByProject() : Promise.resolve({}),
+    job === "project_manager"
+      ? supabase.from("site_reports").select("project_id").eq("report_date", today).then(({ data }) => (data || []).map((x) => x.project_id as string))
+      : Promise.resolve([]),
+    job === "sales" ? getEnquiries() : Promise.resolve([]),
   ]);
 
   return (
     <EmployeeMyWorkClient
+      job={job}
+      today={today}
       tasks={tasks}
-      projects={projects}
-      reports={reports}
-      pendingDrawings={pendingDrawings}
-      userRole={userRole}
-      salesMode={salesMode}
+      targets={targets}
+      projects={projects.filter((p) => p.status === "active")}
+      tons={tons}
+      reportsToday={reportsToday}
       enquiries={enquiries}
+      jobWork={job === "accounts" ? <AccountsWork today={today} /> : job === "project_manager" ? <ProjectWork today={today} /> : job === "sales" ? <SalesWork today={today} /> : null}
     />
   );
 }
 
+/** The Project Manager's weekly view: plan against tons, reporting gaps, delays and their causes. */
+async function ProjectWork({ today }: { today: string }) {
+  const { weekStart, rows } = await getProductionData(today);
+  return <ProductionBoard rows={rows} weekStart={weekStart} today={today} link="employee" />;
+}
+
+/** The Sales Manager's daily and weekly view: quotes to send, follow-ups, open quotes to close, and the team's week. */
+async function SalesWork({ today }: { today: string }) {
+  const [b, lostReasons] = await Promise.all([getSalesBoard(today), getLostReasons()]);
+  return <SalesBoard b={b} lostReasons={lostReasons} link="employee" />;
+}
+
 export default function EmployeeWorkPage() {
   return (
-    <Suspense
-      fallback={<PageSkeleton />}
-    >
+    <Suspense fallback={<PageSkeleton />}>
       <EmployeeWorkContent />
     </Suspense>
   );
 }
-

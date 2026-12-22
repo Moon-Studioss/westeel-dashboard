@@ -17,13 +17,14 @@ import {
   markEnquiryLostAction,
   quickLogFollowupAction,
   createQuotationAction,
-  updateQuotationStatusAction,
 } from "@/lib/sales/actions";
-import { evaluateQuotationValidity, isFollowupDue, mapEnquiryRecordToTrackerInput } from "@/lib/rules/sales";
+import { needsOwnerApproval, evaluateQuotationValidity, isFollowupDue, mapEnquiryRecordToTrackerInput } from "@/lib/rules/sales";
 import { getIstDateString } from "@/lib/rules/alerts";
 import { formatMeeting } from "@/lib/sales/meeting";
 import { SalesTrackerView } from "@/components/sales/sales-tracker-view";
 import { FileText, PhoneCall, Calendar, CheckCircle2, Plus, Search, X, Loader2, Building2, AlertCircle, Users } from "lucide-react";
+import { QuoteActions, QuoteCostFields, DoneBySelect } from "@/components/sales/quote-actions";
+import type { SalesTeamMember } from "@/lib/sales/types";
 import { PageHeader, StatTile, StatusTabs } from "@/components/page-kit";
 
 interface EmployeeEnquiriesClientProps {
@@ -32,6 +33,8 @@ interface EmployeeEnquiriesClientProps {
   customers: CustomerItem[];
   leadSources: LeadSourceItem[];
   lostReasons: LostReasonItem[];
+  minMargin: number | null;
+  team: SalesTeamMember[];
   /** lead = only adds leads, field = only visits/closes, both = unrestricted */
   mode: "lead" | "field" | "both";
   fieldStaff: { id: string; full_name: string }[];
@@ -43,6 +46,8 @@ export function EmployeeEnquiriesClient({
   customers,
   leadSources,
   lostReasons,
+  minMargin,
+  team,
   mode,
   fieldStaff,
 }: EmployeeEnquiriesClientProps) {
@@ -431,26 +436,7 @@ export function EmployeeEnquiriesClient({
                           </span>
                         </td>
                         <td className="py-3 px-4 text-right">
-                          {q.status === "draft" && (
-                            <button
-                              onClick={async () => {
-                                startTransition(async () => {
-                                  const fd = new FormData();
-                                  fd.append("quotation_id", q.id);
-                                  fd.append("status", "sent");
-                                  const res = await updateQuotationStatusAction(null, fd);
-                                  if (res.error) setErrorMsg(res.error);
-                                  else {
-                                    setSuccessMsg(`Quotation ${q.quote_number} marked as Sent`);
-                                    router.refresh();
-                                  }
-                                });
-                              }}
-                              className="px-2 py-1 text-[11px] font-semibold rounded-lg bg-blue-50 text-blue-700 border border-blue-200"
-                            >
-                              Send Quote
-                            </button>
-                          )}
+                          <QuoteActions q={q} needsApproval={q.status === "draft" && needsOwnerApproval(q, minMargin)} lostReasons={lostReasons} />
                         </td>
                       </tr>
                     );
@@ -578,6 +564,8 @@ export function EmployeeEnquiriesClient({
                   className="w-full p-2 rounded-xl border border-slate-200 text-xs"
                 />
               </div>
+
+              <DoneBySelect team={team} className="w-full p-2 rounded-xl border border-slate-200 bg-white text-base sm:text-xs" />
 
               <div className="pt-2 flex items-center justify-end gap-2 border-t border-slate-100">
                 <button
@@ -802,6 +790,18 @@ export function EmployeeEnquiriesClient({
                 </div>
               </div>
 
+              {team.some((t) => t.is_active) && (
+                <div>
+                  <label htmlFor="handled-by" className="block text-slate-700 font-semibold mb-1">Hand to</label>
+                  <select id="handled-by" name="handled_by" className="w-full p-2.5 rounded-xl border border-slate-200 bg-white text-base sm:text-xs">
+                    <option value="">Me</option>
+                    {team.filter((t) => t.is_active).map((t) => (
+                      <option key={t.id} value={t.id}>{t.name} ({t.role === "field" ? "field sales" : "tele-calling"})</option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
               <div>
                 <label className="block text-slate-700 font-semibold mb-1">
                   Next Follow-up Due
@@ -859,7 +859,7 @@ export function EmployeeEnquiriesClient({
                   const res = await createQuotationAction(null, formData);
                   if (res.error) setErrorMsg(res.error);
                   else {
-                    setSuccessMsg(`Quotation ${res.quoteNumber || ""} generated!`);
+                    setSuccessMsg(res.held ? `Quotation ${res.quoteNumber || ""} saved as a draft. Its margin is below the owner's minimum, so it went to the owner for approval.` : `Quotation ${res.quoteNumber || ""} generated!`);
                     setIsNewQuotationOpen(false);
                     router.refresh();
                   }
@@ -873,33 +873,7 @@ export function EmployeeEnquiriesClient({
                 value={selectedEnquiryForQuotation.id}
               />
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-slate-700 font-semibold mb-1">
-                    Amount (₹ Ex-GST) *
-                  </label>
-                  <input
-                    type="number"
-                    name="amount_excl_gst"
-                    defaultValue={selectedEnquiryForQuotation.expected_value_excl_gst}
-                    required
-                    className="w-full p-2.5 rounded-xl border border-slate-200 font-mono"
-                  />
-                </div>
-                <div>
-                  <label className="block text-slate-700 font-semibold mb-1">
-                    Version
-                  </label>
-                  <input
-                    type="number"
-                    name="version"
-                    defaultValue={1}
-                    min={1}
-                    required
-                    className="w-full p-2.5 rounded-xl border border-slate-200 font-mono"
-                  />
-                </div>
-              </div>
+              <QuoteCostFields key={selectedEnquiryForQuotation?.id} amount={selectedEnquiryForQuotation.expected_value_excl_gst} minMargin={minMargin} />
 
               <div className="grid grid-cols-2 gap-3">
                 <div>

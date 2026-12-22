@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { isProjectDelayed, formatMilestoneProgress, ProjectMilestoneItem } from "@/lib/rules/projects";
+import { isProjectDelayed, formatMilestoneProgress, ProjectMilestoneItem, sumTonsByProject, TonsDone } from "@/lib/rules/projects";
 import { ProjectDetail, ProjectStage, ProjectStatus } from "./types";
 
 export interface ProjectListItem {
@@ -11,6 +11,7 @@ export interface ProjectListItem {
   start_date: string;
   planned_completion_date: string;
   status: ProjectStatus;
+  steel_tons: number | null;
   current_stage: {
     id: string;
     position: number;
@@ -40,6 +41,7 @@ export async function getProjectsList(): Promise<ProjectListItem[]> {
       start_date,
       planned_completion_date,
       status,
+      steel_tons,
       current_stage_id,
       stages:current_stage_id (
         id,
@@ -104,6 +106,7 @@ export async function getProjectsList(): Promise<ProjectListItem[]> {
       start_date: p.start_date,
       planned_completion_date: p.planned_completion_date,
       status: p.status as ProjectStatus,
+      steel_tons: p.steel_tons === null ? null : Number(p.steel_tons),
       current_stage: stage,
       milestones_count: milestonesForRules.length,
       milestones_done: milestonesForRules.filter((m) => m.status === "done").length,
@@ -135,6 +138,13 @@ export async function getProjectDetail(id: string): Promise<ProjectDetail | null
       start_date,
       planned_completion_date,
       actual_completion_date,
+      steel_tons,
+      detailing_start,
+      detailing_finish,
+      fabrication_start,
+      fabrication_finish,
+      erection_start,
+      erection_finish,
       status,
       notes,
       is_archived,
@@ -166,18 +176,6 @@ export async function getProjectDetail(id: string): Promise<ProjectDetail | null
           position,
           name
         )
-      ),
-      project_members (
-        id,
-        project_id,
-        user_id,
-        member_role,
-        created_at,
-        profiles:user_id (
-          id,
-          full_name,
-          phone
-        )
       )
     `)
     .eq("id", id)
@@ -199,41 +197,11 @@ export async function getProjectDetail(id: string): Promise<ProjectDetail | null
     return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
   });
 
-  interface RawMember {
-    id: string;
-    project_id: string;
-    user_id: string;
-    member_role: string;
-    created_at: string;
-    profiles?: {
-      id: string;
-      full_name: string;
-      email?: string;
-      phone: string | null;
-    } | null;
-  }
-
-  const members = ((project.project_members || []) as unknown as RawMember[]).map((m) => ({
-    id: m.id,
-    project_id: m.project_id,
-    user_id: m.user_id,
-    member_role: m.member_role,
-    created_at: m.created_at,
-    user: m.profiles
-      ? {
-          id: m.profiles.id,
-          full_name: m.profiles.full_name,
-          email: m.profiles.email,
-          phone: m.profiles.phone,
-        }
-      : undefined,
-  }));
-
   return {
     ...project,
     current_stage: project.project_stages as unknown as ProjectStage,
     milestones,
-    members,
+    steel_tons: project.steel_tons === null ? null : Number(project.steel_tons),
   } as unknown as ProjectDetail;
 }
 
@@ -297,4 +265,17 @@ export async function getActiveEmployees() {
     phone: u.phone,
     roles: ((u.user_roles || []) as Array<{ role: string }>).map((r) => r.role),
   }));
+}
+
+/** Tons detailed, fabricated and erected per project, from the daily progress reports the caller may read. */
+export async function getTonsDoneByProject(): Promise<Record<string, TonsDone>> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("site_reports")
+    .select("project_id, tons_detailed, tons_fabricated, tons_erected, safety_incidents");
+  if (error) {
+    console.error("Error fetching tons done:", error.message);
+    return {};
+  }
+  return sumTonsByProject(data || []);
 }

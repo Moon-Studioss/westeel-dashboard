@@ -15,10 +15,13 @@ import {
   PhoneCall,
   Receipt,
   Truck,
-  UserCheck,
   LogOut,
   TrendingUp,
-  Mail,
+  Landmark,
+  CalendarCheck,
+  CalendarRange,
+  Boxes,
+  Users,
   } from "lucide-react";
 import { ShellSkeleton } from "@/components/skeleton";
 
@@ -30,25 +33,27 @@ const MODULE_GROUPS = [
       { label: "My Work", href: "/employee", icon: Briefcase },
       { label: "My Tasks", href: "/employee/tasks", icon: CheckSquare },
       { label: "Raise an Issue", href: "/employee/raise-issue", icon: AlertCircle },
-      { label: "Emails", href: "/employee/emails", icon: Mail },
     ],
   },
   {
-    category: "Site Engineer",
-    roles: ["site_engineer", "director"],
+    category: "Projects",
+    roles: ["project_manager", "director"],
     items: [
-      { label: "Daily Site Report", href: "/employee/site-report", icon: Camera },
-      { label: "My Submitted Reports", href: "/employee/my-reports", icon: FileText },
-      { label: "Project Drawings", href: "/employee/drawings", icon: FileText },
+      { label: "Daily Progress", href: "/employee/site-report", icon: Camera },
+      { label: "Weekly Update", href: "/employee/weekly-update", icon: CalendarRange },
+      { label: "Material Register", href: "/employee/materials", icon: Boxes },
+      { label: "My Reports", href: "/employee/my-reports", icon: FileText },
+      { label: "Drawings", href: "/employee/drawings", icon: FileText },
     ],
   },
   {
-    category: "Sales Quick-Log",
+    category: "Sales",
     roles: ["sales", "director"],
     items: [
       { label: "Quick-Log (Call/Visit)", href: "/employee/quick-log", icon: PhoneCall },
-      { label: "My Enquiries", href: "/employee/enquiries", icon: FileText },
-      { label: "My Tracker Numbers", href: "/employee/enquiries?tab=tracker", icon: TrendingUp },
+      { label: "Enquiries & Quotes", href: "/employee/enquiries", icon: FileText },
+      { label: "My Numbers", href: "/employee/enquiries?tab=tracker", icon: TrendingUp },
+      { label: "Sales Team", href: "/employee/sales-team", icon: Users },
     ],
   },
   {
@@ -56,30 +61,13 @@ const MODULE_GROUPS = [
     roles: ["accounts", "director"],
     items: [
       { label: "Invoices & Receipts", href: "/employee/invoices", icon: Receipt },
-      { label: "Bills & Payments", href: "/employee/bills", icon: FileText },
-      { label: "Bank Balances", href: "/employee/bank-balances", icon: Receipt },
-    ],
-  },
-  {
-    category: "Purchase & PM",
-    roles: ["project_manager", "purchase", "director"],
-    items: [
-      { label: "Vendor Orders", href: "/employee/vendor-orders", icon: Truck },
-      { label: "Review Site Reports", href: "/employee/review-reports", icon: UserCheck },
+      { label: "Bills & Expenses", href: "/employee/bills", icon: FileText },
+      { label: "Purchase Orders", href: "/employee/vendor-orders", icon: Truck },
+      { label: "Bank & Cash", href: "/employee/bank-balances", icon: Landmark },
+      { label: "Monthly Close", href: "/employee/month-close", icon: CalendarCheck },
     ],
   },
 ];
-
-const ROLE_LABELS: Record<string, string> = {
-  director: "Director",
-  project_manager: "Project Manager",
-  sales: "Sales Executive",
-  sales_lead: "Sales: Lead Generation",
-  sales_field: "Sales: Field Visits",
-  accounts: "Accounts & Billing",
-  site_engineer: "Site Engineer",
-  purchase: "Purchase Officer",
-};
 
 async function EmployeeLayoutContent({
   children,
@@ -125,9 +113,7 @@ async function EmployeeLayoutContent({
     g.roles.includes("general") || g.roles.some((r) => roles.includes(r))
   );
 
-  const primaryRole = roles[0] || "staff";
-  const roleDisplayLabel =
-    profile.designation || ROLE_LABELS[primaryRole] || "Operations";
+  const displayName = profile.full_name || profile.designation || "Staff";
 
   return (
     <AppShell
@@ -140,9 +126,9 @@ async function EmployeeLayoutContent({
         <>
           <div className="hidden sm:flex items-center gap-2 h-10 pl-1.5 pr-4 rounded-full bg-[var(--surface)] border border-[var(--line)] text-xs text-[var(--c-text)]">
             <span className="w-7 h-7 rounded-full bg-[var(--ink)] text-[var(--ink-inv)] flex items-center justify-center">
-              {(profile.full_name || roleDisplayLabel).charAt(0).toUpperCase()}
+              {(displayName).charAt(0).toUpperCase()}
             </span>
-            <span>{profile.full_name || roleDisplayLabel}</span>
+            <span>{displayName}</span>
           </div>
 
           <form action={logoutAction}>

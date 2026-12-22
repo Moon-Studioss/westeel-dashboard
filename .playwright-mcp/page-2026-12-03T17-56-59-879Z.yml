@@ -1,0 +1,199 @@
+- generic [active] [ref=f27e1]:
+  - generic [ref=f27e32] [cursor=pointer]:
+    - button "Open Next.js Dev Tools" [ref=f27e33]
+    - generic [ref=f27e37]:
+      - button "Open issues overlay" [ref=f27e38]:
+        - generic [ref=f27e47]:
+          - generic [aria-hidden] [ref=f27e48]: "1"
+          - generic [ref=f27e49]: "2"
+        - generic [ref=f27e42]:
+          - text: Insight
+          - generic [aria-hidden] [ref=f27e50]: s
+      - button "Collapse issues badge" [ref=f27e43]
+  - alert [ref=f27e46]
+  - generic [ref=f27e51]:
+    - banner [ref=f27e52]:
+      - link [ref=f27e54] [cursor=pointer]:
+        - /url: /employee
+        - img "Westeel Buildings" [ref=f27e55]
+      - navigation "Sections" [ref=f27e56]:
+        - generic [ref=f27e57]:
+          - link "General" [ref=f27e59] [cursor=pointer]:
+            - /url: /employee
+          - link "Accounts" [ref=f27e61] [cursor=pointer]:
+            - /url: /employee/invoices
+      - generic [ref=f27e63]:
+        - generic [ref=f27e64]:
+          - generic [ref=f27e65]: Z
+          - generic [ref=f27e66]: ZZ Test acc
+        - button "Sign Out" [ref=f27e68] [cursor=pointer]
+    - generic [ref=f27e73]:
+      - generic [ref=f27e74]:
+        - generic [ref=f27e75]:
+          - button "Light mode" [ref=f27e76] [cursor=pointer]
+          - button "Night mode" [ref=f27e83] [cursor=pointer]
+        - navigation "Pages" [ref=f27e86]:
+          - link "My Work" [ref=f27e88] [cursor=pointer]:
+            - /url: /employee
+          - link "My Tasks" [ref=f27e93] [cursor=pointer]:
+            - /url: /employee/tasks
+          - link "Raise an Issue" [ref=f27e98] [cursor=pointer]:
+            - /url: /employee/raise-issue
+      - main [ref=f27e102]:
+        - generic [ref=f27e103]:
+          - generic [ref=f27e105]:
+            - heading "My work" [level=1] [ref=f27e106]
+            - paragraph [ref=f27e107]: 0 targets today · 0 open tasks
+          - region "Today's targets" [ref=f27e108]:
+            - heading "Today's targets" [level=2] [ref=f27e109]
+            - generic [ref=f27e116]:
+              - paragraph [ref=f27e117]: No targets today
+              - paragraph [ref=f27e118]: The owner hasn't set a target for you today.
+          - generic [ref=f27e119]:
+            - generic [ref=f27e120]:
+              - generic [ref=f27e121]:
+                - generic [ref=f27e122]: To collect
+                - generic [ref=f27e123]: ₹0
+                - generic [ref=f27e124]: ₹0 overdue
+              - generic [ref=f27e125]:
+                - generic [ref=f27e126]: Late over 30 days
+                - generic [ref=f27e127]: ₹0
+                - generic [ref=f27e128]: 0 invoices to chase
+              - generic [ref=f27e129]:
+                - generic [ref=f27e130]: To pay this week
+                - generic [ref=f27e131]: ₹0
+                - generic [ref=f27e132]: 0 bills
+              - generic [ref=f27e133]:
+                - generic [ref=f27e134]: POs not delivered
+                - generic [ref=f27e135]: "1"
+                - generic [ref=f27e136]: 0 late or with an issue
+            - generic [ref=f27e137]:
+              - region "Chase these payments" [ref=f27e138]:
+                - generic [ref=f27e139]:
+                  - heading "Chase these payments" [level=2] [ref=f27e140]
+                  - link "Invoices" [ref=f27e141] [cursor=pointer]:
+                    - /url: /employee/invoices
+                - paragraph [ref=f27e144]: Nothing overdue from customers.
+              - region "Pay this week" [ref=f27e145]:
+                - generic [ref=f27e146]:
+                  - heading "Pay this week" [level=2] [ref=f27e147]
+                  - link "Bills" [ref=f27e148] [cursor=pointer]:
+                    - /url: /employee/bills
+                - paragraph [ref=f27e151]: No bills due in the next 7 days.
+            - region "Close November" [ref=f27e152]:
+              - generic [ref=f27e153]:
+                - heading "Close November" [level=2] [ref=f27e154]
+                - link "Monthly close" [ref=f27e155] [cursor=pointer]:
+                  - /url: /employee/month-close
+              - list [ref=f27e159]:
+                - listitem [ref=f27e160]:
+                  - generic [ref=f27e161]: TDS deposit
+                  - generic [ref=f27e162]: Due 7 Dec 2026
+                - listitem [ref=f27e165]:
+                  - generic [ref=f27e166]: GSTR-1
+                  - generic [ref=f27e167]: Due 11 Dec 2026
+                - listitem [ref=f27e170]:
+                  - generic [ref=f27e171]: GSTR-3B
+                  - generic [ref=f27e172]: Due 20 Dec 2026
+                - listitem [ref=f27e175]:
+                  - generic [ref=f27e176]: Bank balances checked
+                  - generic [ref=f27e177]: Not done
+                - listitem [ref=f27e180]:
+                  - generic [ref=f27e181]: Books closed
+                  - generic [ref=f27e182]: Not done
+            - generic [ref=f27e185]:
+              - generic [ref=f27e186]:
+                - generic [ref=f27e187]:
+                  - heading "Received and paid, last 6 months" [level=3] [ref=f27e188]
+                  - generic [ref=f27e189]:
+                    - generic [ref=f27e190]: Received
+                    - generic [ref=f27e192]: Paid
+                - generic [ref=f27e194]:
+                  - generic [ref=f27e195]:
+                    - 'generic "Jul: Received ₹0, Paid ₹0" [ref=f27e196]':
+                      - tooltip "Jul Received ₹0 Paid ₹0":
+                        - generic: Jul
+                        - generic: Received ₹0
+                        - generic: Paid ₹0
+                    - 'generic "Aug: Received ₹0, Paid ₹0" [ref=f27e197]':
+                      - tooltip "Aug Received ₹0 Paid ₹0":
+                        - generic: Aug
+                        - generic: Received ₹0
+                        - generic: Paid ₹0
+                    - 'generic "Sept: Received ₹0, Paid ₹0" [ref=f27e198]':
+                      - tooltip "Sept Received ₹0 Paid ₹0":
+                        - generic: Sept
+                        - generic: Received ₹0
+                        - generic: Paid ₹0
+                    - 'generic "Oct: Received ₹0, Paid ₹0" [ref=f27e199]':
+                      - tooltip "Oct Received ₹0 Paid ₹0":
+                        - generic: Oct
+                        - generic: Received ₹0
+                        - generic: Paid ₹0
+                    - 'generic "Nov: Received ₹0, Paid ₹0" [ref=f27e200]':
+                      - tooltip "Nov Received ₹0 Paid ₹0":
+                        - generic: Nov
+                        - generic: Received ₹0
+                        - generic: Paid ₹0
+                    - 'generic "Dec: Received ₹0, Paid ₹3,500" [ref=f27e201]':
+                      - tooltip "Dec Received ₹0 Paid ₹3,500":
+                        - generic: Dec
+                        - generic: Received ₹0
+                        - generic: Paid ₹3,500
+                  - generic [ref=f27e203]:
+                    - generic [ref=f27e204]: Jul
+                    - generic [ref=f27e205]: Aug
+                    - generic [ref=f27e206]: Sept
+                    - generic [ref=f27e207]: Oct
+                    - generic [ref=f27e208]: Nov
+                    - generic [ref=f27e209]: Dec
+              - generic [ref=f27e210]:
+                - generic [ref=f27e211]:
+                  - heading "Money in and out by age" [level=3] [ref=f27e212]
+                  - generic [ref=f27e213]:
+                    - generic [ref=f27e214]: To collect
+                    - generic [ref=f27e216]: To pay
+                - generic [ref=f27e218]:
+                  - generic [ref=f27e219]:
+                    - 'generic "Current: To collect ₹0, To pay ₹2,500" [ref=f27e220]':
+                      - tooltip "Current To collect ₹0 To pay ₹2,500":
+                        - generic: Current
+                        - generic: To collect ₹0
+                        - generic: To pay ₹2,500
+                    - 'generic "1–30 days: To collect ₹0, To pay ₹0" [ref=f27e222]':
+                      - tooltip "1–30 days To collect ₹0 To pay ₹0":
+                        - generic: 1–30 days
+                        - generic: To collect ₹0
+                        - generic: To pay ₹0
+                    - 'generic "31–60 days: To collect ₹0, To pay ₹0" [ref=f27e223]':
+                      - tooltip "31–60 days To collect ₹0 To pay ₹0":
+                        - generic: 31–60 days
+                        - generic: To collect ₹0
+                        - generic: To pay ₹0
+                    - 'generic "61–90 days: To collect ₹0, To pay ₹0" [ref=f27e224]':
+                      - tooltip "61–90 days To collect ₹0 To pay ₹0":
+                        - generic: 61–90 days
+                        - generic: To collect ₹0
+                        - generic: To pay ₹0
+                    - 'generic "90+ days: To collect ₹0, To pay ₹0" [ref=f27e225]':
+                      - tooltip "90+ days To collect ₹0 To pay ₹0":
+                        - generic: 90+ days
+                        - generic: To collect ₹0
+                        - generic: To pay ₹0
+                  - generic [ref=f27e226]:
+                    - generic [ref=f27e227]: Current
+                    - generic [ref=f27e228]: 1–30 days
+                    - generic [ref=f27e229]: 31–60 days
+                    - generic [ref=f27e230]: 61–90 days
+                    - generic [ref=f27e231]: 90+ days
+            - region "Billed and received by project" [ref=f27e232]:
+              - heading "Billed and received by project" [level=2] [ref=f27e233]
+              - paragraph [ref=f27e234]: No invoices yet.
+          - region "Open tasks" [ref=f27e235]:
+            - generic [ref=f27e236]:
+              - heading "Open tasks" [level=2] [ref=f27e237]
+              - link "All tasks" [ref=f27e238] [cursor=pointer]:
+                - /url: /employee/tasks
+            - generic [ref=f27e246]:
+              - paragraph [ref=f27e247]: Nothing open
+              - paragraph [ref=f27e248]: Tasks the owner gives you show up here.

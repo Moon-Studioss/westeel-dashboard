@@ -1,0 +1,139 @@
+- generic [active] [ref=f30e1]:
+  - generic [ref=f30e32] [cursor=pointer]:
+    - button "Open Next.js Dev Tools" [ref=f30e33]
+    - generic [ref=f30e37]:
+      - button "Open issues overlay" [ref=f30e38]:
+        - generic [ref=f30e47]:
+          - generic [aria-hidden] [ref=f30e48]: "1"
+          - generic [ref=f30e49]: "2"
+        - generic [ref=f30e42]:
+          - text: Insight
+          - generic [aria-hidden] [ref=f30e50]: s
+      - button "Collapse issues badge" [ref=f30e43]
+  - alert [ref=f30e46]
+  - generic [ref=f30e51]:
+    - banner [ref=f30e52]:
+      - link [ref=f30e54] [cursor=pointer]:
+        - /url: /employee
+        - img "Westeel Buildings" [ref=f30e55]
+      - navigation "Sections" [ref=f30e56]:
+        - generic [ref=f30e57]:
+          - link "General" [ref=f30e59] [cursor=pointer]:
+            - /url: /employee
+          - link "Projects" [ref=f30e61] [cursor=pointer]:
+            - /url: /employee/site-report
+      - generic [ref=f30e63]:
+        - generic [ref=f30e64]:
+          - generic [ref=f30e65]: Z
+          - generic [ref=f30e66]: ZZ Test pm
+        - button "Sign Out" [ref=f30e68] [cursor=pointer]
+    - generic [ref=f30e73]:
+      - generic [ref=f30e74]:
+        - generic [ref=f30e75]:
+          - button "Light mode" [ref=f30e76] [cursor=pointer]
+          - button "Night mode" [ref=f30e83] [cursor=pointer]
+        - navigation "Pages" [ref=f30e86]:
+          - link "My Work" [ref=f30e88] [cursor=pointer]:
+            - /url: /employee
+          - link "My Tasks" [ref=f30e93] [cursor=pointer]:
+            - /url: /employee/tasks
+          - link "Raise an Issue" [ref=f30e98] [cursor=pointer]:
+            - /url: /employee/raise-issue
+      - main [ref=f30e102]:
+        - generic [ref=f30e103]:
+          - generic [ref=f30e105]:
+            - heading "My work" [level=1] [ref=f30e106]
+            - paragraph [ref=f30e107]: 0 targets today · 0 open tasks
+          - region "Today's targets" [ref=f30e108]:
+            - heading "Today's targets" [level=2] [ref=f30e109]
+            - generic [ref=f30e116]:
+              - paragraph [ref=f30e117]: No targets today
+              - paragraph [ref=f30e118]: The owner hasn't set a target for you today.
+          - region "Today's progress" [ref=f30e119]:
+            - generic [ref=f30e120]:
+              - generic [ref=f30e121]:
+                - heading "Today's progress" [level=2] [ref=f30e122]
+                - paragraph [ref=f30e123]: 1 of 1 active projects reported today
+              - link "Send progress" [ref=f30e124] [cursor=pointer]:
+                - /url: /employee/site-report
+            - list [ref=f30e125]:
+              - listitem [ref=f30e126]:
+                - generic [ref=f30e127]:
+                  - generic [ref=f30e128]: ZZ Test warehouse
+                  - generic [ref=f30e129]: ZZTEST-8474 · 20 of 100 MT fabricated (20%)
+                - generic [ref=f30e130]: Sent
+          - generic [ref=f30e133]:
+            - generic [ref=f30e134]:
+              - generic [ref=f30e135]:
+                - generic [ref=f30e136]: Behind plan or delayed
+                - generic [ref=f30e137]: "1"
+                - generic [ref=f30e138]: of 1 active project
+              - generic [ref=f30e139]:
+                - generic [ref=f30e140]: Weekly updates in
+                - generic [ref=f30e141]: 1 of 1
+                - generic [ref=f30e142]: Due 5 Dec 2026, 12 noon
+              - generic [ref=f30e143]:
+                - generic [ref=f30e144]: Drawings waiting approval
+                - generic [ref=f30e145]: "0"
+                - generic [ref=f30e146]: Nothing waiting
+              - generic [ref=f30e147]:
+                - generic [ref=f30e148]: Safety incidents this month
+                - generic [ref=f30e149]: "0"
+                - generic [ref=f30e150]: From daily progress
+            - region "Planned and done" [ref=f30e151]:
+              - generic [ref=f30e152]:
+                - heading "Planned and done" [level=2] [ref=f30e153]
+                - paragraph [ref=f30e154]: Tons done against tons the plan says should be done by today
+              - table [ref=f30e156]:
+                - rowgroup [ref=f30e157]:
+                  - row [ref=f30e158]:
+                    - columnheader "Project" [ref=f30e159]
+                    - columnheader "Complete" [ref=f30e160]
+                    - columnheader "Detailing" [ref=f30e161]
+                    - columnheader "Fabrication" [ref=f30e162]
+                    - columnheader "Erection" [ref=f30e163]
+                    - columnheader "This week" [ref=f30e164]
+                    - columnheader "Status" [ref=f30e165]
+                - rowgroup [ref=f30e166]:
+                  - row [ref=f30e167]:
+                    - cell "ZZ Test warehouse ZZTEST-8474 · 100 MT" [ref=f30e168]:
+                      - link "ZZ Test warehouse" [ref=f30e169] [cursor=pointer]:
+                        - /url: /employee/weekly-update
+                      - generic [ref=f30e170]: ZZTEST-8474 · 100 MT
+                    - cell "40% This week" [ref=f30e171]:
+                      - generic [ref=f30e172]: 40%
+                      - generic [ref=f30e173]: This week
+                    - cell "100 MT 100 planned" [ref=f30e174]:
+                      - generic [ref=f30e175]: 100 MT
+                      - generic [ref=f30e176]: 100 planned
+                    - cell "20 MT 55 planned" [ref=f30e179]:
+                      - generic [ref=f30e180]: 20 MT
+                      - generic [ref=f30e181]: 55 planned
+                    - cell "0 MT 0 planned" [ref=f30e184]:
+                      - generic [ref=f30e185]: 0 MT
+                      - generic [ref=f30e186]: 0 planned
+                    - cell "20 fab · 0 erected Reported 1 of 4 days" [ref=f30e189]:
+                      - generic [ref=f30e190]: 20 fab · 0 erected
+                      - generic [ref=f30e191]: Reported 1 of 4 days
+                    - cell "Behind plan 1.5 MT reworked" [ref=f30e194]:
+                      - generic [ref=f30e195]: Behind plan
+                      - generic [ref=f30e197]: 1.5 MT reworked
+            - region "Delayed projects and why" [ref=f30e198]:
+              - heading "Delayed projects and why" [level=2] [ref=f30e199]
+              - list [ref=f30e200]:
+                - listitem [ref=f30e201]:
+                  - generic [ref=f30e202]:
+                    - generic [ref=f30e203]: ZZ Test warehouse
+                    - generic [ref=f30e204]: ZZTEST-8474 · finish planned 1 Feb 2027 · behind on fabrication
+                    - generic [ref=f30e205]:
+                      - text: "Material or supply delay: ZZ plates late from mill"
+                      - generic [ref=f30e206]: (Weekly update, 30 Nov 2026)
+                  - generic [ref=f30e207]: Behind plan
+          - region "Open tasks" [ref=f30e210]:
+            - generic [ref=f30e211]:
+              - heading "Open tasks" [level=2] [ref=f30e212]
+              - link "All tasks" [ref=f30e213] [cursor=pointer]:
+                - /url: /employee/tasks
+            - generic [ref=f30e221]:
+              - paragraph [ref=f30e222]: Nothing open
+              - paragraph [ref=f30e223]: Tasks the owner gives you show up here.

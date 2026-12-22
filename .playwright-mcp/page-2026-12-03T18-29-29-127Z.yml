@@ -1,0 +1,45 @@
+- generic [active] [ref=f32e1]:
+  - generic [ref=f32e2]:
+    - banner [ref=f32e3]:
+      - link [ref=f32e5] [cursor=pointer]:
+        - /url: /employee
+        - img "Westeel Buildings" [ref=f32e6]
+      - navigation "Sections" [ref=f32e7]:
+        - generic [ref=f32e8]:
+          - link "General" [ref=f32e9] [cursor=pointer]:
+            - /url: /employee
+          - link "Projects" [ref=f32e11] [cursor=pointer]:
+            - /url: /employee/site-report
+      - generic [ref=f32e13]:
+        - generic [ref=f32e14]:
+          - generic [ref=f32e15]: Z
+          - generic [ref=f32e16]: ZZ Test pm
+        - button "Sign Out" [ref=f32e18] [cursor=pointer]
+    - generic [ref=f32e23]:
+      - generic [ref=f32e24]:
+        - generic [ref=f32e25]:
+          - button "Light mode" [ref=f32e26] [cursor=pointer]
+          - button "Night mode" [ref=f32e33] [cursor=pointer]
+        - navigation "Pages" [ref=f32e36]:
+          - link "Daily Progress" [ref=f32e37] [cursor=pointer]:
+            - /url: /employee/site-report
+          - link "Weekly Update" [ref=f32e42] [cursor=pointer]:
+            - /url: /employee/weekly-update
+          - link "Material Register" [ref=f32e46] [cursor=pointer]:
+            - /url: /employee/materials
+          - link "My Reports" [ref=f32e58] [cursor=pointer]:
+            - /url: /employee/my-reports
+          - link "Drawings" [ref=f32e63] [cursor=pointer]:
+            - /url: /employee/drawings
+      - main [ref=f32e68]:
+        - generic "Loading" [ref=f32e69]
+  - generic [ref=f32e90] [cursor=pointer]:
+    - button "Open Next.js Dev Tools" [ref=f32e91]
+    - generic [ref=f32e95]:
+      - button "Open issues overlay" [ref=f32e96]:
+        - generic [ref=f32e97]:
+          - generic [aria-hidden] [ref=f32e98]: "0"
+          - generic [ref=f32e99]: "1"
+        - generic [ref=f32e100]: Insight
+      - button "Collapse issues badge" [ref=f32e101]
+  - alert [ref=f32e104]

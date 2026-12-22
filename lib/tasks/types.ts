@@ -81,7 +81,7 @@ export const UpdateTaskSchema = CreateTaskSchema.omit({ kind: true }).extend({
 });
 
 export const RaiseIssueSchema = z.object({
-  project_id: z.string().uuid("Project ID is required for issues"),
+  project_id: z.string().uuid().optional().nullable().or(z.literal("")),
   title: z.string().min(2, "Issue summary must be at least 2 characters"),
   description: z.string().optional().nullable(),
   priority: z.enum(TASK_PRIORITIES).default("high"),

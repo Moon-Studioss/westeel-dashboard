@@ -1,0 +1,131 @@
+- generic [ref=f6e1]:
+  - generic [ref=f6e2]:
+    - banner [ref=f6e3]:
+      - link [ref=f6e5] [cursor=pointer]:
+        - /url: /employee
+        - img "Westeel Buildings" [ref=f6e6]
+      - navigation "Sections" [ref=f6e7]:
+        - generic [ref=f6e8]:
+          - link "General" [ref=f6e10] [cursor=pointer]:
+            - /url: /employee
+          - link "Sales" [ref=f6e12] [cursor=pointer]:
+            - /url: /employee/quick-log
+      - generic [ref=f6e14]:
+        - generic [ref=f6e15]:
+          - generic [ref=f6e16]: Z
+          - generic [ref=f6e17]: ZZ Test sales
+        - button "Sign Out" [ref=f6e19] [cursor=pointer]
+    - generic [ref=f6e24]:
+      - generic [ref=f6e25]:
+        - generic [ref=f6e26]:
+          - button "Light mode" [ref=f6e27] [cursor=pointer]
+          - button "Night mode" [ref=f6e34] [cursor=pointer]
+        - navigation "Pages" [ref=f6e37]:
+          - link "Quick-Log (Call/Visit)" [ref=f6e39] [cursor=pointer]:
+            - /url: /employee/quick-log
+          - link "Enquiries & Quotes" [ref=f6e45] [cursor=pointer]:
+            - /url: /employee/enquiries
+          - link "My Numbers" [ref=f6e50] [cursor=pointer]:
+            - /url: /employee/enquiries?tab=tracker
+          - link "Sales Team" [ref=f6e55] [cursor=pointer]:
+            - /url: /employee/sales-team
+      - main [ref=f6e62]:
+        - generic [ref=f6e63]:
+          - generic [ref=f6e64]:
+            - generic [ref=f6e65]:
+              - heading "My enquiries" [level=1] [ref=f6e66]
+              - paragraph [ref=f6e67]: ₹0 in 1 open deal
+            - generic [ref=f6e68]:
+              - link "Log follow-up" [ref=f6e69] [cursor=pointer]:
+                - /url: /employee/quick-log
+              - button "New enquiry" [ref=f6e75] [cursor=pointer]
+          - generic [ref=f6e190]:
+            - generic [ref=f6e191]: Quotation WQ-2026-001 generated!
+            - button [ref=f6e196]
+          - generic [ref=f6e78]:
+            - generic [ref=f6e79]:
+              - generic [ref=f6e80]: My open pipeline
+              - generic [ref=f6e81]: ₹0
+              - generic [ref=f6e82]: 1 open or quoted
+            - generic [ref=f6e83]:
+              - generic [ref=f6e84]: Follow-ups due
+              - generic [ref=f6e85]: "0"
+              - generic [ref=f6e86]: Due today or earlier
+            - generic [ref=f6e87]:
+              - generic [ref=f6e88]: My quotations
+              - generic [ref=f6e89]: "1"
+              - generic [ref=f6e90]: 1 sent and waiting
+          - tablist "View" [ref=f6e91]:
+            - tab "Enquiries1" [selected] [ref=f6e92] [cursor=pointer]
+            - tab "Quotations1" [ref=f6e200] [cursor=pointer]
+            - tab "My numbers" [ref=f6e94] [cursor=pointer]
+          - generic [ref=f6e95]:
+            - generic [ref=f6e96]:
+              - textbox "Search enquiry, customer..." [ref=f6e101]
+              - generic [ref=f6e102]:
+                - button "all" [ref=f6e103]
+                - button "open" [ref=f6e104]
+                - button "quoted" [ref=f6e105]
+                - button "won" [ref=f6e106]
+                - button "lost" [ref=f6e107]
+            - table [ref=f6e110]:
+              - rowgroup [ref=f6e111]:
+                - row [ref=f6e112]:
+                  - columnheader "Title & Customer" [ref=f6e113]
+                  - columnheader "Expected Value" [ref=f6e114]
+                  - columnheader "Next Follow-up" [ref=f6e115]
+                  - columnheader "Status" [ref=f6e116]
+                  - columnheader "Actions" [ref=f6e117]
+              - rowgroup [ref=f6e118]:
+                - row [ref=f6e201]:
+                  - cell "ZZ Test warehouse 40x60 ZZ Test customer" [ref=f6e120]:
+                    - generic [ref=f6e121]: ZZ Test warehouse 40x60
+                    - generic [ref=f6e122]: ZZ Test customer
+                  - cell "₹0" [ref=f6e123]
+                  - cell "-" [ref=f6e124]
+                  - cell "quoted" [ref=f6e202]
+                  - cell [ref=f6e203]:
+                    - generic [ref=f6e127]:
+                      - button "Log" [ref=f6e129]
+                      - button "Quote" [active] [ref=f6e135]
+                      - button "Lost" [ref=f6e136]
+          - generic [ref=f6e205]:
+            - generic [ref=f6e206]:
+              - heading "Issue Quotation for ZZ Test warehouse 40x60" [level=3] [ref=f6e207]
+              - button [ref=f6e208]
+            - generic [ref=f6e212]:
+              - generic [ref=f6e214]:
+                - generic [ref=f6e215]:
+                  - generic [ref=f6e216]: Amount before GST (₹) *
+                  - spinbutton "Amount before GST (₹) *" [ref=f6e217]
+                - generic [ref=f6e218]:
+                  - generic [ref=f6e219]: Steel weight (MT) *
+                  - spinbutton "Steel weight (MT) *" [ref=f6e220]
+                - generic [ref=f6e221]:
+                  - generic [ref=f6e222]: Estimated cost (₹) *
+                  - spinbutton "Estimated cost (₹) *" [ref=f6e223]
+              - generic [ref=f6e224]:
+                - generic [ref=f6e225]:
+                  - generic [ref=f6e226]: Initial Status
+                  - combobox [ref=f6e227]:
+                    - option "Draft"
+                    - option "Sent to Client" [selected]
+                - generic [ref=f6e228]:
+                  - generic [ref=f6e229]: Validity Date
+                  - textbox [ref=f6e230]
+              - generic [ref=f6e231]:
+                - generic [ref=f6e232]: Notes / Technical Inclusions
+                - textbox "Includes structural frame, purlins, sheeting..." [ref=f6e233]
+              - generic [ref=f6e234]:
+                - button "Cancel" [ref=f6e235]
+                - button "Generate Quote" [ref=f6e236]
+  - generic [ref=f6e141] [cursor=pointer]:
+    - button "Open Next.js Dev Tools" [ref=f6e142]
+    - generic [ref=f6e146]:
+      - button "Open issues overlay" [ref=f6e147]:
+        - generic [ref=f6e148]:
+          - generic [aria-hidden] [ref=f6e149]: "0"
+          - generic [ref=f6e150]: "1"
+        - generic [ref=f6e151]: Insight
+      - button "Collapse issues badge" [ref=f6e152]
+  - alert [ref=f6e155]

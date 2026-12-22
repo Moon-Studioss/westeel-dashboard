@@ -27,9 +27,10 @@ import {
 
 interface OverviewClientProps {
   data: OverviewBlock1Data;
+  today?: React.ReactNode;
 }
 
-export function OverviewClient({ data }: OverviewClientProps) {
+export function OverviewClient({ data, today }: OverviewClientProps) {
   const {
     metrics,
     active_projects,
@@ -70,6 +71,8 @@ export function OverviewClient({ data }: OverviewClientProps) {
         <h1 className="text-3xl sm:text-[34px] font-medium tracking-tight text-slate-900">{greeting}</h1>
         <p className="text-sm text-slate-500 mt-1">{todayIstFormatted}</p>
       </div>
+
+      {today}
 
       {/* BLOCK 1: PROJECT STATUS & DELAYS */}
       <div className="space-y-4">

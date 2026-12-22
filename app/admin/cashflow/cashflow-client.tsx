@@ -35,10 +35,12 @@ export function CashflowClient({ data }: CashflowClientProps) {
   const isDirector = userRoles.isDirector;
   const isAccounts = userRoles.isAccounts;
   const canAddBalance = isDirector || isAccounts;
-  const canManageCashItems = isDirector;
+  const canManageCashItems = isDirector || isAccounts;
+  // The forecast is the owner's view; the Accountant keeps balances and cash items up to date.
+  const showForecast = isDirector;
 
   // Active Tab for bottom registers
-  const [activeTab, setActiveTab] = useState<"projection" | "balances" | "cash_items">("projection");
+  const [activeTab, setActiveTab] = useState<"projection" | "balances" | "cash_items">(showForecast ? "projection" : "balances");
 
   // Filter for company cash items
   const [cashItemStatusFilter, setCashItemStatusFilter] = useState<"all" | "planned" | "done" | "cancelled">("all");
@@ -171,14 +173,14 @@ export function CashflowClient({ data }: CashflowClientProps) {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Cash flow"
-        summary={`${formatPaise(cashOnHand.total_cash_on_hand_paise)} in the bank · ${formatPaise(projection.buckets.days_8_to_30.running_balance_paise)} expected after 30 days`}
+        title={showForecast ? "Cash flow" : "Bank & cash"}
+        summary={`${formatPaise(cashOnHand.total_cash_on_hand_paise)} in the bank${showForecast ? ` · ${formatPaise(projection.buckets.days_8_to_30.running_balance_paise)} expected after 30 days` : ""}`}
         action={
           <>
-            <button onClick={handleExportProjection} className="h-10 px-4 btn-spatial-glass text-sm cursor-pointer inline-flex items-center gap-2" title="Download the forecast as CSV">
+            {showForecast && <button onClick={handleExportProjection} className="h-10 px-4 btn-spatial-glass text-sm cursor-pointer inline-flex items-center gap-2" title="Download the forecast as CSV">
               <Download className="w-4 h-4" />
               <span>Forecast</span>
-            </button>
+            </button>}
             <button onClick={handleExportBalances} className="h-10 px-4 btn-spatial-glass text-sm cursor-pointer inline-flex items-center gap-2" title="Download bank balances as CSV">
               <Download className="w-4 h-4" />
               <span>Balances</span>
@@ -211,7 +213,7 @@ export function CashflowClient({ data }: CashflowClientProps) {
         }
       />
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className={`grid gap-4 ${showForecast ? "grid-cols-2 lg:grid-cols-4" : "grid-cols-1 sm:grid-cols-2"}`}>
         <StatTile
           label="Cash in bank"
           value={formatPaise(cashOnHand.total_cash_on_hand_paise)}
@@ -224,6 +226,7 @@ export function CashflowClient({ data }: CashflowClientProps) {
               : "No balances recorded yet"
           }
         />
+        {showForecast && <>
         <StatTile
           label="Cash after 30 days"
           value={formatPaise(projection.buckets.days_8_to_30.running_balance_paise)}
@@ -232,10 +235,11 @@ export function CashflowClient({ data }: CashflowClientProps) {
         />
         <StatTile label="Overdue from customers" value={formatPaise(projection.overdue_receivables_paise)} note="Not counted in the forecast" />
         <StatTile label="Ordered, not yet billed" value={formatPaise(projection.total_committed_not_billed_paise)} note="Vendor orders without a bill yet" />
+        </>}
       </div>
 
-      {/* Required disclaimer: keep visible */}
-      <p className="text-xs text-slate-500">{projection.mandatory_label}</p>
+      {/* Required disclaimer: keep visible wherever the forecast shows */}
+      {showForecast && <p className="text-xs text-slate-500">{projection.mandatory_label}</p>}
 
       {cashOnHand.accounts.length > 0 && (
         <div className="glass-panel rounded-2xl px-5 py-4 flex flex-wrap gap-x-8 gap-y-2 text-sm">
@@ -257,9 +261,9 @@ export function CashflowClient({ data }: CashflowClientProps) {
         value={activeTab}
         onChange={setActiveTab}
         tabs={[
-          { key: "projection", label: "Forecast" },
-          { key: "balances", label: "Bank balances", count: bankBalances.length },
-          { key: "cash_items", label: "Cash items", count: companyCashItems.length },
+          ...(showForecast ? [{ key: "projection" as const, label: "Forecast" }] : []),
+          { key: "balances" as const, label: "Bank balances", count: bankBalances.length },
+          { key: "cash_items" as const, label: "Cash items", count: companyCashItems.length },
         ]}
       />
 

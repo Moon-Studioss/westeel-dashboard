@@ -9,35 +9,30 @@ import { topParts, type Part } from "@/lib/overview/chart-parts";
 const rupees = (paise: number) => formatPaise(paise, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
 const bar = (value: number, max: number) => (value > 0 ? `max(2px, ${(value / max) * 100}%)` : "0");
 
-/** Grouped bars: what is due to us vs what we owe, by how overdue it is. Colours are validated for both themes. */
-export function MoneyByAgeChart({ receivables, payables }: { receivables: ReceivablesBlockData; payables: PayablesBlockData }) {
-  const buckets = [
-    { label: "Current", collect: receivables.current_paise, pay: payables.current_paise },
-    { label: "1–30 days", collect: receivables.bucket1_30_paise, pay: payables.bucket1_30_paise },
-    { label: "31–60 days", collect: receivables.bucket31_60_paise, pay: payables.bucket31_60_paise },
-    { label: "61–90 days", collect: receivables.bucket61_90_paise, pay: payables.bucket61_90_paise },
-    { label: "90+ days", collect: receivables.bucket_over90_paise, pay: payables.bucket_over90_paise },
-  ];
-  const max = Math.max(0, ...buckets.flatMap((b) => [b.collect, b.pay]));
+type Pair = { label: string; a: number; b: number };
+
+/** Grouped bars on one scale: money in beside money out (or tons). Colours are validated for both themes. */
+function PairBarsCard({ title, pairs: buckets, names, empty, format = rupees }: { title: string; pairs: Pair[]; names: [string, string]; empty: string; format?: (v: number) => string }) {
+  const max = Math.max(0, ...buckets.flatMap((b) => [b.a, b.b]));
 
   return (
     <section className="glass-panel rounded-3xl p-5 space-y-5 h-full">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-base font-semibold text-slate-900">Money in and out by age</h3>
+        <h3 className="text-base font-semibold text-slate-900">{title}</h3>
         <div className="flex items-center gap-4 text-xs text-slate-500">
           <span className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-[3px] bg-[var(--series-in)]" />
-            To collect
+            {names[0]}
           </span>
           <span className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-[3px] bg-[var(--series-out)]" />
-            To pay
+            {names[1]}
           </span>
         </div>
       </div>
 
       {max === 0 ? (
-        <p className="h-48 flex items-center justify-center text-xs text-slate-500">Nothing to collect or pay yet.</p>
+        <p className="h-48 flex items-center justify-center text-xs text-slate-500">{empty}</p>
       ) : (
         <div>
           <div className="h-48 flex items-end gap-2 border-b border-[var(--line)]">
@@ -45,18 +40,18 @@ export function MoneyByAgeChart({ receivables, payables }: { receivables: Receiv
               <div
                 key={b.label}
                 tabIndex={0}
-                aria-label={`${b.label}: to collect ${rupees(b.collect)}, to pay ${rupees(b.pay)}`}
+                aria-label={`${b.label}: ${names[0]} ${format(b.a)}, ${names[1]} ${format(b.b)}`}
                 className="group relative flex-1 h-full flex items-end justify-center gap-0.5 rounded-t-xl outline-none hover:bg-[var(--hover)] focus-visible:bg-[var(--hover)] transition-colors"
               >
-                <span className="w-3 sm:w-5 rounded-t-[4px] bg-[var(--series-in)]" style={{ height: bar(b.collect, max) }} />
-                <span className="w-3 sm:w-5 rounded-t-[4px] bg-[var(--series-out)]" style={{ height: bar(b.pay, max) }} />
+                <span className="w-3 sm:w-5 rounded-t-[4px] bg-[var(--series-in)]" style={{ height: bar(b.a, max) }} />
+                <span className="w-3 sm:w-5 rounded-t-[4px] bg-[var(--series-out)]" style={{ height: bar(b.b, max) }} />
                 <span
                   role="tooltip"
                   className="pointer-events-none absolute bottom-full mb-2 left-1/2 -translate-x-1/2 z-10 whitespace-nowrap rounded-lg bg-[var(--ink)] text-[var(--ink-inv)] px-3 py-2 text-xs leading-5 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity"
                 >
                   <span className="block font-medium">{b.label}</span>
-                  <span className="block">To collect {rupees(b.collect)}</span>
-                  <span className="block">To pay {rupees(b.pay)}</span>
+                  <span className="block">{names[0]} {format(b.a)}</span>
+                  <span className="block">{names[1]} {format(b.b)}</span>
                 </span>
               </div>
             ))}
@@ -72,6 +67,32 @@ export function MoneyByAgeChart({ receivables, payables }: { receivables: Receiv
       )}
     </section>
   );
+}
+
+export function MoneyByAgeChart({ receivables, payables }: { receivables: ReceivablesBlockData; payables: PayablesBlockData }) {
+  return (
+    <PairBarsCard
+      title="Money in and out by age"
+      names={["To collect", "To pay"]}
+      empty="Nothing to collect or pay yet."
+      pairs={[
+        { label: "Current", a: receivables.current_paise, b: payables.current_paise },
+        { label: "1–30 days", a: receivables.bucket1_30_paise, b: payables.bucket1_30_paise },
+        { label: "31–60 days", a: receivables.bucket31_60_paise, b: payables.bucket31_60_paise },
+        { label: "61–90 days", a: receivables.bucket61_90_paise, b: payables.bucket61_90_paise },
+        { label: "90+ days", a: receivables.bucket_over90_paise, b: payables.bucket_over90_paise },
+      ]}
+    />
+  );
+}
+
+export function MonthlyCashChart({ months }: { months: Pair[] }) {
+  return <PairBarsCard title="Received and paid, last 6 months" names={["Received", "Paid"]} empty="Nothing received or paid in the last 6 months." pairs={months} />;
+}
+
+/** Tons fabricated and erected per week (weeks start Monday), from daily progress. */
+export function WeeklyTonsChart({ weeks }: { weeks: Pair[] }) {
+  return <PairBarsCard title="Tons per week, last 8 weeks" names={["Fabricated", "Erected"]} empty="No tons reported in the last 8 weeks." pairs={weeks} format={(t) => `${t} MT`} />;
 }
 
 /** Single-series horizontal bars for this month's lead cohort; counts are labelled directly. */
@@ -112,23 +133,31 @@ const card = "glass-panel rounded-3xl p-5 space-y-4 h-full";
 const heading = "text-base font-semibold text-slate-900";
 const emptyNote = (text: string) => <p className="h-40 flex items-center justify-center text-xs text-slate-500">{text}</p>;
 
-/** Donut for one whole split into a few parts; the legend repeats every name, count and share as text. */
-function DonutCard({ title, parts, unit, empty }: { title: string; parts: Part[]; unit: string; empty: string }) {
+/** "₹12.5 L" style total that fits inside the donut. */
+const compact = (paise: number) => {
+  const r = paise / 100;
+  return r >= 1e7 ? `₹${(r / 1e7).toFixed(1)} Cr` : r >= 1e5 ? `₹${(r / 1e5).toFixed(1)} L` : rupees(paise);
+};
+
+/** Donut for one whole split into a few parts; the legend repeats every name, amount and share as text. */
+export function DonutCard({ title, parts, unit, empty, money }: { title: string; parts: Part[]; unit: string; empty: string; money?: boolean }) {
   const total = parts.reduce((sum, p) => sum + p.value, 0);
+  const show = (v: number) => (money ? rupees(v) : String(v));
   const R = 50;
   const C = 2 * Math.PI * R;
   const starts = parts.map((_, i) => (parts.slice(0, i).reduce((sum, p) => sum + p.value, 0) / (total || 1)) * C);
   const pct = (v: number) => Math.round((v / (total || 1)) * 100);
 
   return (
-    <section className={card}>
+    // Legend sits beside the donut only when this card is wide enough (container query), else below it.
+    <section className={`${card} @container`}>
       <h3 className={heading}>{title}</h3>
       {total === 0 ? (
         emptyNote(empty)
       ) : (
-        <div className="flex items-center gap-5">
+        <div className="flex flex-col @sm:flex-row items-center gap-5">
           <div className="relative w-36 h-36 shrink-0">
-            <svg viewBox="0 0 120 120" className="w-full h-full -rotate-90" role="img" aria-label={`${title}: ${parts.map((p) => `${p.label} ${p.value}`).join(", ")}`}>
+            <svg viewBox="0 0 120 120" className="w-full h-full -rotate-90" role="img" aria-label={`${title}: ${parts.map((p) => `${p.label} ${show(p.value)}`).join(", ")}`}>
               {parts.map((p, i) => {
                 const len = (p.value / total) * C;
                 return (
@@ -144,22 +173,22 @@ function DonutCard({ title, parts, unit, empty }: { title: string; parts: Part[]
                     strokeDasharray={`${parts.length > 1 ? Math.max(len - 2, 0.5) : len} ${C}`}
                     strokeDashoffset={-starts[i]}
                   >
-                    <title>{`${p.label}: ${p.value} (${pct(p.value)}%)`}</title>
+                    <title>{`${p.label}: ${show(p.value)} (${pct(p.value)}%)`}</title>
                   </circle>
                 );
               })}
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className="text-2xl font-semibold text-slate-900">{total}</span>
+              <span className={`${money ? "text-lg" : "text-2xl"} font-semibold text-slate-900 tabular-nums`}>{money ? compact(total) : total}</span>
               <span className="text-[11px] text-slate-500">{unit}</span>
             </div>
           </div>
-          <ul className="flex-1 min-w-0 space-y-2 text-xs">
+          <ul className="w-full @sm:w-auto @sm:flex-1 min-w-0 space-y-2 text-xs">
             {parts.map((p, i) => (
               <li key={p.label} className="flex items-center gap-2">
                 <span className="w-2.5 h-2.5 rounded-[3px] shrink-0" style={{ background: `var(--cat-${i + 1})` }} />
-                <span className="truncate text-slate-600">{p.label}</span>
-                <span className="ml-auto text-slate-900 font-medium">{p.value}</span>
+                <span className="flex-1 w-0 truncate text-slate-600">{p.label}</span>
+                <span className="ml-auto text-slate-900 font-medium tabular-nums">{show(p.value)}</span>
                 <span className="w-9 text-right text-slate-400">{pct(p.value)}%</span>
               </li>
             ))}

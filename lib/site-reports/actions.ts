@@ -26,6 +26,11 @@ export async function submitSiteReportAction(prevState: unknown, formData: FormD
     milestone_id: formData.get("milestone_id") || null,
     own_headcount: formData.get("own_headcount"),
     subcontractor_headcount: formData.get("subcontractor_headcount"),
+    tons_detailed: formData.get("tons_detailed") ?? undefined,
+    tons_fabricated: formData.get("tons_fabricated") ?? undefined,
+    tons_erected: formData.get("tons_erected") ?? undefined,
+    tons_rework: formData.get("tons_rework") ?? undefined,
+    safety_incidents: formData.get("safety_incidents") ?? undefined,
     materials_received: formData.get("materials_received") || null,
     materials_required: formData.get("materials_required") || null,
     problems_delays: formData.get("problems_delays") || null,
@@ -73,6 +78,11 @@ export async function submitSiteReportAction(prevState: unknown, formData: FormD
         milestone_id: parsed.data.milestone_id || null,
         own_headcount: parsed.data.own_headcount,
         subcontractor_headcount: parsed.data.subcontractor_headcount,
+        tons_detailed: parsed.data.tons_detailed,
+        tons_fabricated: parsed.data.tons_fabricated,
+        tons_erected: parsed.data.tons_erected,
+        tons_rework: parsed.data.tons_rework,
+        safety_incidents: parsed.data.safety_incidents,
         materials_received: parsed.data.materials_received || null,
         materials_required: parsed.data.materials_required || null,
         problems_delays: parsed.data.problems_delays || null,
@@ -105,6 +115,11 @@ export async function submitSiteReportAction(prevState: unknown, formData: FormD
         milestone_id: parsed.data.milestone_id || null,
         own_headcount: parsed.data.own_headcount,
         subcontractor_headcount: parsed.data.subcontractor_headcount,
+        tons_detailed: parsed.data.tons_detailed,
+        tons_fabricated: parsed.data.tons_fabricated,
+        tons_erected: parsed.data.tons_erected,
+        tons_rework: parsed.data.tons_rework,
+        safety_incidents: parsed.data.safety_incidents,
         materials_received: parsed.data.materials_received || null,
         materials_required: parsed.data.materials_required || null,
         problems_delays: parsed.data.problems_delays || null,
@@ -213,7 +228,6 @@ export async function reviewSiteReportAction(
 
   revalidatePath("/admin/site-reports");
   revalidatePath("/employee/my-reports");
-  revalidatePath("/employee/review-reports");
 
   return { success: true };
 }

@@ -1,0 +1,98 @@
+- generic [active] [ref=f1e1]:
+  - generic [ref=f1e2]:
+    - banner [ref=f1e3]:
+      - link [ref=f1e5] [cursor=pointer]:
+        - /url: /employee
+        - img "Westeel Buildings" [ref=f1e6]
+      - navigation "Sections" [ref=f1e7]:
+        - generic [ref=f1e8]:
+          - link "General" [ref=f1e10] [cursor=pointer]:
+            - /url: /employee
+          - link "Sales" [ref=f1e12] [cursor=pointer]:
+            - /url: /employee/quick-log
+      - generic [ref=f1e14]:
+        - generic [ref=f1e15]:
+          - generic [ref=f1e16]: Z
+          - generic [ref=f1e17]: ZZ Test sales
+        - button "Sign Out" [ref=f1e19] [cursor=pointer]
+    - generic [ref=f1e24]:
+      - generic [ref=f1e25]:
+        - generic [ref=f1e26]:
+          - button "Light mode" [ref=f1e27] [cursor=pointer]
+          - button "Night mode" [ref=f1e34] [cursor=pointer]
+        - navigation "Pages" [ref=f1e37]:
+          - link "Quick-Log (Call/Visit)" [ref=f1e39] [cursor=pointer]:
+            - /url: /employee/quick-log
+          - link "Enquiries & Quotes" [ref=f1e45] [cursor=pointer]:
+            - /url: /employee/enquiries
+          - link "My Numbers" [ref=f1e50] [cursor=pointer]:
+            - /url: /employee/enquiries?tab=tracker
+          - link "Sales Team" [ref=f1e55] [cursor=pointer]:
+            - /url: /employee/sales-team
+      - main [ref=f1e62]:
+        - generic [ref=f1e63]:
+          - generic [ref=f1e65]:
+            - heading "Sales team" [level=1] [ref=f1e66]
+            - paragraph [ref=f1e67]: 1 active
+          - region "Calls and visits this week" [ref=f1e68]:
+            - generic [ref=f1e70]:
+              - heading "Calls and visits this week" [level=2] [ref=f1e71]
+              - paragraph [ref=f1e72]: 30 Nov 2026 to 4 Dec 2026
+            - table [ref=f1e74]:
+              - rowgroup [ref=f1e75]:
+                - row [ref=f1e76]:
+                  - columnheader "Person" [ref=f1e77]
+                  - columnheader "Calls" [ref=f1e78]
+                  - columnheader "Visits and meetings" [ref=f1e79]
+                  - columnheader "Open leads" [ref=f1e80]
+              - rowgroup [ref=f1e81]:
+                - row [ref=f1e82]:
+                  - cell "ZZ Test caller Tele-calling" [ref=f1e83]:
+                    - generic [ref=f1e84]: ZZ Test caller
+                    - generic [ref=f1e85]: Tele-calling
+                  - cell "1" [ref=f1e86]
+                  - cell "0" [ref=f1e87]
+                  - cell "1" [ref=f1e88]
+          - generic [ref=f1e89]:
+            - region "People" [ref=f1e90]:
+              - heading "People" [level=2] [ref=f1e91]
+              - generic [ref=f1e92]:
+                - generic [ref=f1e93]:
+                  - generic [ref=f1e94]: Name
+                  - textbox "Name" [ref=f1e95]
+                - generic [ref=f1e96]:
+                  - generic [ref=f1e97]: Works on
+                  - combobox "Works on" [ref=f1e98]:
+                    - option "Field sales" [selected]
+                    - option "Tele-calling"
+                - button "Add person" [ref=f1e99] [cursor=pointer]
+              - list [ref=f1e100]:
+                - listitem [ref=f1e101]:
+                  - generic [ref=f1e102]:
+                    - generic [ref=f1e103]: ZZ Test caller
+                    - generic [ref=f1e104]: Tele-calling
+                  - generic [ref=f1e105]:
+                    - generic [ref=f1e106]: Active
+                    - button "Mark as left" [ref=f1e109] [cursor=pointer]
+            - region "Hand out leads" [ref=f1e110]:
+              - heading "Hand out leads" [level=2] [ref=f1e111]
+              - list [ref=f1e112]:
+                - listitem [ref=f1e113]:
+                  - generic [ref=f1e114]:
+                    - generic [ref=f1e115]: ZZ Test warehouse 40x60
+                    - generic [ref=f1e116]: ZZ Test customer · Quoted
+                  - generic [ref=f1e117]:
+                    - generic [ref=f1e118]: Handled by
+                    - combobox "Handled by" [ref=f1e119]:
+                      - option "Me"
+                      - option "ZZ Test caller (tele-calling)" [selected]
+  - generic [ref=f1e124] [cursor=pointer]:
+    - button "Open Next.js Dev Tools" [ref=f1e125]
+    - generic [ref=f1e129]:
+      - button "Open issues overlay" [ref=f1e130]:
+        - generic [ref=f1e131]:
+          - generic [aria-hidden] [ref=f1e132]: "0"
+          - generic [ref=f1e133]: "1"
+        - generic [ref=f1e134]: Insight
+      - button "Collapse issues badge" [ref=f1e135]
+  - alert [ref=f1e138]

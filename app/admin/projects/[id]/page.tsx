@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { getProjectDetail, getProjectStages, getActiveEmployees } from "@/lib/projects/queries";
+import { getProjectDetail, getProjectStages, getTonsDoneByProject } from "@/lib/projects/queries";
 import { getDocumentsList } from "@/lib/documents/queries";
 import { getProjectBillingData } from "@/lib/billing/queries";
 import { getProjectCostData } from "@/lib/costs/queries";
@@ -22,10 +22,10 @@ async function ProjectDetailContent({
   await connection();
   const { id } = await params;
 
-  const [project, stages, employees, documents, billingData, costData] = await Promise.all([
+  const [project, stages, tons, documents, billingData, costData] = await Promise.all([
     getProjectDetail(id),
     getProjectStages(),
-    getActiveEmployees(),
+    getTonsDoneByProject(),
     getDocumentsList({ projectId: id }),
     getProjectBillingData(id),
     getProjectCostData(id),
@@ -39,7 +39,7 @@ async function ProjectDetailContent({
     <ProjectDetailClient
       project={project}
       stages={stages}
-      activeEmployees={employees}
+      tonsDone={tons[id]}
       initialDocuments={documents}
       initialBillingData={billingData}
       initialCostData={costData}

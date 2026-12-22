@@ -14,7 +14,17 @@ import {
   CreateEmployeeSchema,
   UpdateEmployeeSchema,
   AppRole,
+  exactJob,
 } from "./types";
+
+/** Name of another active person who already holds this job: there is one login per job. */
+async function jobHolder(admin: ReturnType<typeof createAdminClient>, job: { roles: AppRole[] }, exceptId?: string) {
+  const { data: rows } = await admin.from("user_roles").select("user_id").eq("role", job.roles[0]);
+  const ids = (rows || []).map((r) => r.user_id as string).filter((uid) => uid !== exceptId);
+  if (ids.length === 0) return null;
+  const { data: holder } = await admin.from("profiles").select("full_name").in("id", ids).eq("is_active", true).limit(1).maybeSingle();
+  return holder?.full_name ?? null;
+}
 
 /**
  * Login user and route according to role priority (Director -> /x9admin, Others -> /employee).
@@ -401,14 +411,20 @@ export async function createEmployeeAction(data: unknown) {
     return { error: parsed.error.issues[0]?.message || "Invalid employee details." };
   }
 
-  let { email, password, fullName, designation, phone, roles } = parsed.data;
+  const { email, password, fullName, designation, phone, roles } = parsed.data;
+  const job = exactJob(roles);
+  if (!job) return { error: "Pick Accountant, Project Manager or Sales Manager." };
+
+  const adminSupabase = createAdminClient();
+  const holder = await jobHolder(adminSupabase, job);
+  if (holder) return { error: `${holder} already has the ${job.label} login. Deactivate them first.` };
+
   let cleanEmail = email.trim().toLowerCase();
   if (!cleanEmail.includes("@")) {
     cleanEmail = `${cleanEmail}@westeel.test`;
   }
 
   // 3. Create auth user using server-only service-role client
-  const adminSupabase = createAdminClient();
   const { data: newAuthUser, error: createError } = await adminSupabase.auth.admin.createUser({
     email: cleanEmail,
     password,
@@ -479,6 +495,16 @@ export async function updateEmployeeAction(data: unknown) {
   const { id, fullName, email, password, designation, phone, roles, isActive } = parsed.data;
   const adminSupabase = createAdminClient();
 
+  // The owner's own roles never change here; everyone else must hold exactly one of the three jobs.
+  const { data: currentRoles } = await adminSupabase.from("user_roles").select("role").eq("user_id", id);
+  const isOwner = (currentRoles || []).some((r) => r.role === "director");
+  const job = exactJob(roles);
+  if (!isOwner && !job) return { error: "Pick Accountant, Project Manager or Sales Manager." };
+  if (!isOwner && job && isActive) {
+    const holder = await jobHolder(adminSupabase, job, id);
+    if (holder) return { error: `${holder} already has the ${job.label} login. Deactivate them first.` };
+  }
+
   // If email or password provided, update auth user via admin client
   const authUpdates: { email?: string; password?: string } = {};
   if (email && email.trim()) {
@@ -515,13 +541,10 @@ export async function updateEmployeeAction(data: unknown) {
     return { error: profileError.message };
   }
 
-  // Synchronize roles: delete removed, insert added
-  await adminSupabase.from("user_roles").delete().eq("user_id", id);
-  const roleInserts = roles.map((role) => ({
-    user_id: id,
-    role,
-  }));
-  await adminSupabase.from("user_roles").insert(roleInserts);
+  if (!isOwner) {
+    await adminSupabase.from("user_roles").delete().eq("user_id", id);
+    await adminSupabase.from("user_roles").insert(roles.map((role) => ({ user_id: id, role })));
+  }
 
   // If deactivated, revoke active sessions immediately
   if (!isActive) {
@@ -529,48 +552,6 @@ export async function updateEmployeeAction(data: unknown) {
       await adminSupabase.auth.admin.signOut(id);
     } catch (e) {
       console.error("Failed to revoke session on employee update:", e);
-    }
-  }
-
-  revalidatePath("/x9admin/employees");
-  return { success: true };
-}
-
-/**
- * Privileged Action: Deactivate or reactivate an employee.
- */
-export async function toggleEmployeeStatusAction(id: string, isActive: boolean) {
-  const callerSupabase = await createClient();
-  const { data: { user } } = await callerSupabase.auth.getUser();
-
-  if (!user) {
-    return { error: "Unauthorized" };
-  }
-
-  const { data: isDir } = await callerSupabase.rpc("is_director");
-  if (!isDir) {
-    return { error: "Forbidden: Only the director can modify employee status." };
-  }
-
-  const adminSupabase = createAdminClient();
-  const { error } = await adminSupabase
-    .from("profiles")
-    .update({
-      is_active: isActive,
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", id);
-
-  if (error) {
-    return { error: error.message };
-  }
-
-  // If deactivated, revoke active sessions immediately
-  if (!isActive) {
-    try {
-      await adminSupabase.auth.admin.signOut(id);
-    } catch (e) {
-      console.error("Failed to revoke session on deactivation:", e);
     }
   }
 

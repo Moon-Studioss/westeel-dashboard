@@ -3,14 +3,16 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowRight } from "lucide-react";
 import { UnderConstruction } from "@/components/under-construction";
+import { ConstructionDoodles } from "@/components/construction-doodles";
 import { getSiteFlags } from "@/lib/settings/flags";
 
 async function HomeContent() {
   if ((await getSiteFlags()).underConstruction) return <UnderConstruction />;
 
   return (
-    <main className="min-h-dvh glass-canvas flex items-center justify-center p-4">
-      <div className="glass rounded-3xl w-full max-w-md p-8 sm:p-12 text-center space-y-8">
+    <main className="relative overflow-hidden min-h-dvh glass-canvas flex items-center justify-center p-4">
+      <ConstructionDoodles />
+      <div className="relative glass rounded-3xl w-full max-w-md p-8 sm:p-12 text-center space-y-8">
         <Image
           src="/westeel-logo-cropped.png"
           alt="Westeel Buildings"

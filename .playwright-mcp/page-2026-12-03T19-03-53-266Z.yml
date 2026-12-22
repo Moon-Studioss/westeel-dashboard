@@ -1,0 +1,211 @@
+- generic [active] [ref=f5e1]:
+  - generic [ref=f5e32] [cursor=pointer]:
+    - button "Open Next.js Dev Tools" [ref=f5e33]
+    - generic [ref=f5e37]:
+      - button "Open issues overlay" [ref=f5e38]:
+        - generic [ref=f5e47]:
+          - generic [aria-hidden] [ref=f5e48]: "1"
+          - generic [ref=f5e49]: "2"
+        - generic [ref=f5e42]:
+          - text: Insight
+          - generic [aria-hidden] [ref=f5e50]: s
+      - button "Collapse issues badge" [ref=f5e43]
+  - alert [ref=f5e46]
+  - generic [ref=f5e51]:
+    - banner [ref=f5e52]:
+      - link [ref=f5e54] [cursor=pointer]:
+        - /url: /employee
+        - img "Westeel Buildings" [ref=f5e55]
+      - navigation "Sections" [ref=f5e56]:
+        - generic [ref=f5e57]:
+          - link "General" [ref=f5e59] [cursor=pointer]:
+            - /url: /employee
+          - link "Sales" [ref=f5e61] [cursor=pointer]:
+            - /url: /employee/quick-log
+      - generic [ref=f5e63]:
+        - generic [ref=f5e64]:
+          - generic [ref=f5e65]: Z
+          - generic [ref=f5e66]: ZZ Test sales
+        - button "Sign Out" [ref=f5e68] [cursor=pointer]
+    - generic [ref=f5e73]:
+      - generic [ref=f5e74]:
+        - generic [ref=f5e75]:
+          - button "Light mode" [ref=f5e76] [cursor=pointer]
+          - button "Night mode" [ref=f5e83] [cursor=pointer]
+        - navigation "Pages" [ref=f5e86]:
+          - link "My Work" [ref=f5e88] [cursor=pointer]:
+            - /url: /employee
+          - link "My Tasks" [ref=f5e93] [cursor=pointer]:
+            - /url: /employee/tasks
+          - link "Raise an Issue" [ref=f5e98] [cursor=pointer]:
+            - /url: /employee/raise-issue
+      - main [ref=f5e102]:
+        - generic [ref=f5e103]:
+          - generic [ref=f5e105]:
+            - heading "My work" [level=1] [ref=f5e106]
+            - paragraph [ref=f5e107]: 0 targets today · 0 open tasks
+          - region "Today's targets" [ref=f5e108]:
+            - heading "Today's targets" [level=2] [ref=f5e109]
+            - generic [ref=f5e116]:
+              - paragraph [ref=f5e117]: No targets today
+              - paragraph [ref=f5e118]: The owner hasn't set a target for you today.
+          - region "Today's visits" [ref=f5e119]:
+            - generic [ref=f5e120]:
+              - generic [ref=f5e121]:
+                - heading "Today's visits" [level=2] [ref=f5e122]
+                - paragraph [ref=f5e123]: 0 follow-ups due
+              - link "Log a call or visit" [ref=f5e124] [cursor=pointer]:
+                - /url: /employee/quick-log
+            - paragraph [ref=f5e125]: No visits booked for today.
+          - generic [ref=f5e126]:
+            - generic [ref=f5e127]:
+              - generic [ref=f5e128]:
+                - generic [ref=f5e129]: Quotes to send
+                - generic [ref=f5e130]: "1"
+                - generic [ref=f5e131]: All within 48 hours
+              - generic [ref=f5e132]:
+                - generic [ref=f5e133]: Quotes out
+                - generic [ref=f5e134]: "0"
+                - generic [ref=f5e135]: ₹0
+              - generic [ref=f5e136]:
+                - generic [ref=f5e137]: Follow-ups overdue
+                - generic [ref=f5e138]: "0"
+                - generic [ref=f5e139]: 0 due today
+              - generic [ref=f5e140]:
+                - generic [ref=f5e141]: Win rate this year
+                - generic [ref=f5e142]: None decided
+                - generic [ref=f5e143]: 0 won of 0 decided
+            - generic [ref=f5e144]:
+              - region "Send these quotes" [ref=f5e145]:
+                - generic [ref=f5e146]:
+                  - heading "Send these quotes" [level=2] [ref=f5e147]
+                  - link "Enquiries" [ref=f5e148] [cursor=pointer]:
+                    - /url: /employee/enquiries
+                - list [ref=f5e151]:
+                  - listitem [ref=f5e152]:
+                    - generic [ref=f5e153]:
+                      - generic [ref=f5e154]: ZZ Test warehouse 40x60
+                      - generic [ref=f5e155]: ZZ Test customer · Came in 3 Dec 2026
+                    - generic [ref=f5e156]: Within 48 hours
+              - region "Follow-ups due" [ref=f5e159]:
+                - generic [ref=f5e160]:
+                  - heading "Follow-ups due" [level=2] [ref=f5e161]
+                  - link "Log a call or visit" [ref=f5e162] [cursor=pointer]:
+                    - /url: /employee/quick-log
+                - paragraph [ref=f5e165]: Nothing due.
+            - region "Open quotes" [ref=f5e166]:
+              - generic [ref=f5e167]:
+                - heading "Open quotes" [level=2] [ref=f5e168]
+                - paragraph [ref=f5e169]: No minimum margin set · close or mark lost every quote out a week or more
+              - paragraph [ref=f5e170]: No open quotes.
+            - generic [ref=f5e171]:
+              - region "Enquiries this year" [ref=f5e172]:
+                - generic [ref=f5e173]:
+                  - heading "Enquiries this year" [level=2] [ref=f5e174]
+                  - paragraph [ref=f5e175]: No quotes sent yet · 0 lost
+                - list [ref=f5e176]:
+                  - listitem [ref=f5e177]:
+                    - generic [ref=f5e178]:
+                      - generic [ref=f5e179]: Enquiries
+                      - generic [ref=f5e180]: "1"
+                  - listitem [ref=f5e183]:
+                    - generic [ref=f5e184]:
+                      - generic [ref=f5e185]: Quoted
+                      - generic [ref=f5e186]: 0 (0%)
+                  - listitem [ref=f5e188]:
+                    - generic [ref=f5e189]:
+                      - generic [ref=f5e190]: Won
+                      - generic [ref=f5e191]: 0 (0%)
+              - region "Why we won and lost this year" [ref=f5e193]:
+                - heading "Why we won and lost this year" [level=2] [ref=f5e194]
+                - generic [ref=f5e195]:
+                  - generic [ref=f5e196]:
+                    - heading "Won" [level=3] [ref=f5e197]
+                    - paragraph [ref=f5e198]: None yet
+                  - generic [ref=f5e199]:
+                    - heading "Lost" [level=3] [ref=f5e200]
+                    - paragraph [ref=f5e201]: None yet
+            - region "Month by month" [ref=f5e202]:
+              - heading "Month by month" [level=2] [ref=f5e203]
+              - table [ref=f5e205]:
+                - rowgroup [ref=f5e206]:
+                  - row [ref=f5e207]:
+                    - columnheader "Month" [ref=f5e208]
+                    - columnheader "Enquiries" [ref=f5e209]
+                    - columnheader "Quotes sent" [ref=f5e210]
+                    - columnheader "Won" [ref=f5e211]
+                    - columnheader "Lost" [ref=f5e212]
+                    - columnheader "Win rate" [ref=f5e213]
+                    - columnheader "Quoted per MT" [ref=f5e214]
+                    - columnheader "Won per MT" [ref=f5e215]
+                - rowgroup [ref=f5e216]:
+                  - row [ref=f5e217]:
+                    - cell "Dec 2026" [ref=f5e218]
+                    - cell "1" [ref=f5e219]
+                    - cell "0" [ref=f5e220]
+                    - cell "0" [ref=f5e221]
+                    - cell "0" [ref=f5e222]
+                    - cell "–" [ref=f5e223]
+                    - cell "–" [ref=f5e224]
+                    - cell "–" [ref=f5e225]
+                  - row [ref=f5e226]:
+                    - cell "Nov 2026" [ref=f5e227]
+                    - cell "0" [ref=f5e228]
+                    - cell "0" [ref=f5e229]
+                    - cell "0" [ref=f5e230]
+                    - cell "0" [ref=f5e231]
+                    - cell "–" [ref=f5e232]
+                    - cell "–" [ref=f5e233]
+                    - cell "–" [ref=f5e234]
+                  - row [ref=f5e235]:
+                    - cell "Oct 2026" [ref=f5e236]
+                    - cell "0" [ref=f5e237]
+                    - cell "0" [ref=f5e238]
+                    - cell "0" [ref=f5e239]
+                    - cell "0" [ref=f5e240]
+                    - cell "–" [ref=f5e241]
+                    - cell "–" [ref=f5e242]
+                    - cell "–" [ref=f5e243]
+                  - row [ref=f5e244]:
+                    - cell "Sept 2026" [ref=f5e245]
+                    - cell "0" [ref=f5e246]
+                    - cell "0" [ref=f5e247]
+                    - cell "0" [ref=f5e248]
+                    - cell "0" [ref=f5e249]
+                    - cell "–" [ref=f5e250]
+                    - cell "–" [ref=f5e251]
+                    - cell "–" [ref=f5e252]
+                  - row [ref=f5e253]:
+                    - cell "Aug 2026" [ref=f5e254]
+                    - cell "0" [ref=f5e255]
+                    - cell "0" [ref=f5e256]
+                    - cell "0" [ref=f5e257]
+                    - cell "0" [ref=f5e258]
+                    - cell "–" [ref=f5e259]
+                    - cell "–" [ref=f5e260]
+                    - cell "–" [ref=f5e261]
+                  - row [ref=f5e262]:
+                    - cell "Jul 2026" [ref=f5e263]
+                    - cell "0" [ref=f5e264]
+                    - cell "0" [ref=f5e265]
+                    - cell "0" [ref=f5e266]
+                    - cell "0" [ref=f5e267]
+                    - cell "–" [ref=f5e268]
+                    - cell "–" [ref=f5e269]
+                    - cell "–" [ref=f5e270]
+            - region "Calls and visits this week" [ref=f5e271]:
+              - generic [ref=f5e272]:
+                - generic [ref=f5e273]:
+                  - heading "Calls and visits this week" [level=2] [ref=f5e274]
+                  - paragraph [ref=f5e275]: 30 Nov 2026 to 4 Dec 2026
+                - link "Sales team" [ref=f5e276] [cursor=pointer]:
+                  - /url: /employee/sales-team
+              - paragraph [ref=f5e279]: No calls or visits logged this week.
+          - region "Open tasks" [ref=f5e280]:
+            - generic [ref=f5e281]:
+              - heading "Open tasks" [level=2] [ref=f5e282]
+              - link "All tasks" [ref=f5e283] [cursor=pointer]:
+                - /url: /employee/tasks
+            - generic [ref=f5e291]:
+              - paragraph [ref=f5e292]: Nothing open
+              - paragraph [ref=f5e293]: Tasks the owner gives you show up here.

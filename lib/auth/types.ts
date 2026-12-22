@@ -14,31 +14,38 @@ export const APP_ROLES = [
 export type AppRole = (typeof APP_ROLES)[number];
 
 export const ROLE_LABELS: Record<AppRole, string> = {
-  director: "Managing Director",
+  director: "Owner",
   project_manager: "Project Manager",
-  sales: "Sales Executive",
+  sales: "Sales Manager",
   sales_lead: "Sales: Lead Generation & Meetings",
   sales_field: "Sales: Field Visits & Closing",
-  purchase: "Purchase Officer",
+  purchase: "Purchase",
   site_engineer: "Site Engineer",
-  accounts: "Accounts & Billing",
+  accounts: "Accountant",
 };
 
 /**
- * One dropdown choice per job. The two sales types also carry the umbrella "sales" role,
- * so every general sales rule applies and the lead/field roles only narrow it.
+ * The only three logins besides the owner. The Accountant also runs purchase (vendor orders).
+ * The old roles (site engineer, sales lead/field, purchase officer) stay in the database enum but are no longer offered.
  */
 export const ROLE_CHOICES: { value: string; label: string; roles: AppRole[] }[] = [
+  { value: "accounts", label: ROLE_LABELS.accounts, roles: ["accounts", "purchase"] },
   { value: "project_manager", label: ROLE_LABELS.project_manager, roles: ["project_manager"] },
-  { value: "sales_lead", label: ROLE_LABELS.sales_lead, roles: ["sales", "sales_lead"] },
-  { value: "sales_field", label: ROLE_LABELS.sales_field, roles: ["sales", "sales_field"] },
-  { value: "purchase", label: ROLE_LABELS.purchase, roles: ["purchase"] },
-  { value: "site_engineer", label: ROLE_LABELS.site_engineer, roles: ["site_engineer"] },
-  { value: "accounts", label: ROLE_LABELS.accounts, roles: ["accounts"] },
+  { value: "sales", label: ROLE_LABELS.sales, roles: ["sales"] },
 ];
 
+/** Admin department tabs (URL slug) and the job whose login belongs to each. */
+export const DEPARTMENTS = { accounts: "accounts", project: "project_manager", sales: "sales" } as const;
+export type Department = keyof typeof DEPARTMENTS;
+export const isDepartment = (v: string | undefined): v is Department => !!v && Object.hasOwn(DEPARTMENTS, v);
+
+/** Closest job for display and editing (old accounts with extra roles still map to one). */
 export const roleChoiceOf = (roles: AppRole[]) =>
   ROLE_CHOICES.find((c) => c.roles.every((r) => roles.includes(r)))?.value ?? "";
+
+/** The job whose role set is exactly these roles, for validating what the owner saves. */
+export const exactJob = (roles: AppRole[]) =>
+  ROLE_CHOICES.find((c) => c.roles.length === new Set(roles).size && c.roles.every((r) => roles.includes(r)));
 
 export const UpdateDirectorAccountSchema = z
   .object({

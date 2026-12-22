@@ -28,6 +28,11 @@ export interface SiteReportItem {
   milestone_id: string | null;
   own_headcount: number;
   subcontractor_headcount: number;
+  tons_detailed: number;
+  tons_fabricated: number;
+  tons_erected: number;
+  tons_rework: number;
+  safety_incidents: number;
   materials_received: string | null;
   materials_required: string | null;
   problems_delays: string | null;
@@ -70,6 +75,11 @@ export const CreateSiteReportSchema = z.object({
   milestone_id: z.string().uuid().optional().nullable().or(z.literal("")),
   own_headcount: z.coerce.number().int().min(0, "Headcount cannot be negative").default(0),
   subcontractor_headcount: z.coerce.number().int().min(0, "Headcount cannot be negative").default(0),
+  tons_detailed: z.coerce.number().min(0, "Tons cannot be negative").max(100000).default(0),
+  tons_fabricated: z.coerce.number().min(0, "Tons cannot be negative").max(100000).default(0),
+  tons_erected: z.coerce.number().min(0, "Tons cannot be negative").max(100000).default(0),
+  tons_rework: z.coerce.number().min(0, "Tons cannot be negative").max(100000).default(0),
+  safety_incidents: z.coerce.number().int().min(0, "Incidents cannot be negative").default(0),
   materials_received: z.string().optional().nullable(),
   materials_required: z.string().optional().nullable(),
   problems_delays: z.string().optional().nullable(),

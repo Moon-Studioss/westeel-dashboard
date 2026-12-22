@@ -113,6 +113,8 @@ const CreateVendorOrderSchema = z.object({
     .enum(["ordered", "in_progress", "partially_fulfilled", "fulfilled", "issue", "cancelled"])
     .default("ordered"),
   deliveryNote: z.string().optional().nullable(),
+  quantity: z.coerce.number().positive("Quantity must be more than 0").optional().nullable(),
+  unit: z.string().trim().max(20).optional().nullable(),
 });
 
 export async function createVendorOrderAction(data: z.infer<typeof CreateVendorOrderSchema>) {
@@ -140,6 +142,8 @@ export async function createVendorOrderAction(data: z.infer<typeof CreateVendorO
     fulfilment_status: parsed.data.fulfilmentStatus,
     delivery_note: parsed.data.deliveryNote || null,
     created_by: auth.user.id,
+    // Sent only when given, so orders without a quantity save the same as before.
+    ...(parsed.data.quantity ? { quantity: parsed.data.quantity, unit: parsed.data.unit || null } : {}),
   });
 
   if (error) {

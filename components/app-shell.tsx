@@ -88,16 +88,19 @@ function Pending({ children }: { children: React.ReactNode }) {
   return <span className={`flex items-center ${pending ? "link-pending" : ""}`}>{children}</span>;
 }
 
-/** Logo top-left, section tabs in the top bar, icon rail for the open section (name on hover); slide-in drawer below md. */
+/** Logo top-left, section tabs in the top bar, icon rail for the open section (name on hover); slide-in drawer below md.
+ *  `pinned` links sit in their own rail pill under the theme switch, outside every section. */
 export function AppShell({
   home,
   nav,
+  pinned,
   actions,
   dock,
   children,
 }: {
   home: string;
   nav: NavGroup[];
+  pinned?: NavGroup["items"];
   actions: React.ReactNode;
   dock?: React.ReactNode;
   children: React.ReactNode;
@@ -108,7 +111,9 @@ export function AppShell({
   const [tip, setTip] = useState<{ label: string; top: number; left: number } | null>(null);
   // The URL alone decides what is highlighted, so the pills slide when the new page arrives, not on click.
   const isOn = (href: string) => path === href || (href !== home && path.startsWith(href + "/"));
-  const activeTab = Math.max(0, nav.findIndex((g) => g.items.some((item) => isOn(item.href))));
+  const found = nav.findIndex((g) => g.items.some((item) => isOn(item.href)));
+  // A page outside the menu keeps the home page's tab open; -1 (no section) when home is a pinned link.
+  const activeTab = found >= 0 ? found : nav.findIndex((g) => g.items.some((item) => item.href === home));
   const tabPill = useRef<HTMLSpanElement>(null);
   const railPill = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
@@ -128,6 +133,22 @@ export function AppShell({
     const r = e.currentTarget.getBoundingClientRect();
     setTip({ label, top: r.top + r.height / 2, left: r.right + 12 });
   };
+  const railLink = (item: NavGroup["items"][number], activeClass: string) => (
+    <Link
+      key={item.href}
+      href={item.href}
+      aria-label={item.label}
+      aria-current={isOn(item.href) ? "page" : undefined}
+      onMouseEnter={showTip(item.label)}
+      onFocus={showTip(item.label)}
+      onMouseLeave={() => setTip(null)}
+      onBlur={() => setTip(null)}
+      onClick={() => setTip(null)}
+      className={`press relative w-10 h-10 shrink-0 rounded-full flex items-center justify-center transition-colors duration-300 ${isOn(item.href) ? activeClass : off}`}
+    >
+      <Pending>{item.icon}</Pending>
+    </Link>
+  );
   const logo = (
     <Image src="/westeel-logo-cropped.png" alt="Westeel Buildings" width={100} height={38} className="h-6 md:h-7 w-auto object-contain" priority />
   );
@@ -174,34 +195,21 @@ export function AppShell({
       <div className="flex-1 min-h-0 flex gap-6 px-3 md:px-5">
         <div className="hidden md:flex flex-col items-center gap-3 self-start max-h-[calc(100%-1.25rem)] min-h-0 shrink-0">
           <ThemeSwitch className="flex-col" />
-          <nav
-            aria-label="Pages"
-            onScroll={() => setTip(null)}
-            className={`relative min-h-0 w-[50px] flex flex-col items-center gap-1 py-1 rounded-full ${pill} overflow-y-auto`}
-          >
-            <span ref={railPill} data-axis="y" aria-hidden className="tab-pill absolute left-1 right-1 rounded-full bg-[var(--ink)] opacity-0" />
-            {nav[activeTab]?.items.map((item) => {
-              const active = isOn(item.href);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  aria-label={item.label}
-                  aria-current={active ? "page" : undefined}
-                  onMouseEnter={showTip(item.label)}
-                  onFocus={showTip(item.label)}
-                  onMouseLeave={() => setTip(null)}
-                  onBlur={() => setTip(null)}
-                  onClick={() => setTip(null)}
-                  className={`press relative w-10 h-10 shrink-0 rounded-full flex items-center justify-center transition-colors duration-300 ${
-                    active ? "text-[var(--ink-inv)]" : off
-                  }`}
-                >
-                  <Pending>{item.icon}</Pending>
-                </Link>
-              );
-            })}
-          </nav>
+          {pinned && (
+            <nav aria-label="Home" className={`w-[50px] flex flex-col items-center gap-1 py-1 rounded-full ${pill}`}>
+              {pinned.map((item) => railLink(item, on))}
+            </nav>
+          )}
+          {activeTab >= 0 && (
+            <nav
+              aria-label="Pages"
+              onScroll={() => setTip(null)}
+              className={`relative min-h-0 w-[50px] flex flex-col items-center gap-1 py-1 rounded-full ${pill} overflow-y-auto`}
+            >
+              <span ref={railPill} data-axis="y" aria-hidden className="tab-pill absolute left-1 right-1 rounded-full bg-[var(--ink)] opacity-0" />
+              {nav[activeTab].items.map((item) => railLink(item, "text-[var(--ink-inv)]"))}
+            </nav>
+          )}
         </div>
 
         <main className={`flex-1 min-w-0 overflow-y-auto overflow-x-hidden space-y-4 md:space-y-6 ${dock ? "pb-24" : "pb-8"} md:pb-8`}>
@@ -233,9 +241,9 @@ export function AppShell({
           </button>
         </div>
         <div className="flex-1 overflow-y-auto p-3 space-y-4">
-          {nav.map((group) => (
+          {(pinned ? [{ category: "", items: pinned }, ...nav] : nav).map((group) => (
             <div key={group.category} className="space-y-1">
-              <p className="px-3 pb-1 text-[11px] text-[var(--muted)]">{group.category}</p>
+              {group.category && <p className="px-3 pb-1 text-[11px] text-[var(--muted)]">{group.category}</p>}
               {group.items.map((item) => (
                 <Link
                   key={item.href}

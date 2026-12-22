@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import {
   CreateTaskSchema,
   UpdateTaskSchema,
@@ -115,8 +116,7 @@ export async function updateTaskAction(prevState: unknown, formData: FormData) {
 }
 
 /**
- * Raises an issue on a project.
- * Per specification: "Any employee can raise an issue (kind = issue) on a project they belong to; it defaults to the project manager."
+ * Raises an issue, optionally on a project. It goes to the owner, who follows up from the dashboard.
  */
 export async function raiseIssueAction(prevState: unknown, formData: FormData) {
   const supabase = await createClient();
@@ -142,27 +142,24 @@ export async function raiseIssueAction(prevState: unknown, formData: FormData) {
     return { error: parsed.error.issues[0]?.message || "Validation failed" };
   }
 
-  // Find the assigned Project Manager for this project as the default assignee
-  const { data: pmMember } = await supabase
-    .from("project_members")
+  // The owner's id: user_roles of other people are not readable through RLS, so ask with the service role.
+  const { data: owner } = await createAdminClient()
+    .from("user_roles")
     .select("user_id")
-    .eq("project_id", parsed.data.project_id)
-    .eq("member_role", "project_manager")
+    .eq("role", "director")
     .limit(1)
     .maybeSingle();
-
-  const assigneeId = pmMember?.user_id || null;
 
   const { data, error } = await supabase
     .from("tasks")
     .insert({
-      project_id: parsed.data.project_id,
+      project_id: parsed.data.project_id || null,
       kind: "issue",
       title: parsed.data.title,
       description: parsed.data.description,
       priority: parsed.data.priority,
       due_date: parsed.data.due_date || null,
-      assignee_id: assigneeId,
+      assignee_id: owner?.user_id ?? null,
       status: "open",
       created_by: user.id,
     })
@@ -176,7 +173,7 @@ export async function raiseIssueAction(prevState: unknown, formData: FormData) {
   revalidatePath("/admin/tasks");
   revalidatePath("/employee/tasks");
   revalidatePath("/employee/raise-issue");
-  revalidatePath(`/admin/projects/${parsed.data.project_id}`);
+  if (parsed.data.project_id) revalidatePath(`/admin/projects/${parsed.data.project_id}`);
 
   return { success: true, taskId: data.id };
 }

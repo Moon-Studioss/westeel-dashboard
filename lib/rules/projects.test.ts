@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatMilestoneProgress, isProjectDelayed, ProjectMilestoneItem, ProjectRuleInput } from "./projects";
+import { addDays, formatMilestoneProgress, isBehind, isProjectDelayed, plannedByDate, ProjectMilestoneItem, ProjectRuleInput, sumTonsByProject, tonsPercent, wastage, weekStartOf } from "./projects";
 
 describe("Rule R1: isProjectDelayed", () => {
   const referenceDate = new Date("2026-10-18T12:00:00Z");
@@ -181,5 +181,53 @@ describe("Rule R2: formatMilestoneProgress", () => {
     // Ensure no percentage sign or float exists
     expect(output).not.toMatch(/%/);
     expect(output).not.toMatch(/50/);
+  });
+});
+
+describe("Tons done from daily progress", () => {
+  it("sums each project's reports without float drift", () => {
+    const done = sumTonsByProject([
+      { project_id: "a", tons_detailed: 0.1, tons_fabricated: "2.5", tons_erected: 0, safety_incidents: 0 },
+      { project_id: "a", tons_detailed: 0.2, tons_fabricated: "1.25", tons_erected: 1, safety_incidents: 1 },
+      { project_id: "b", tons_detailed: 0, tons_fabricated: 4, tons_erected: 0, safety_incidents: 0 },
+    ]);
+    expect(done.a).toEqual({ detailed: 0.3, fabricated: 3.75, erected: 1, incidents: 1 });
+    expect(done.b.fabricated).toBe(4);
+  });
+
+  it("caps percent at 100 and needs a steel weight", () => {
+    expect(tonsPercent(25, 100)).toBe(25);
+    expect(tonsPercent(130, 100)).toBe(100);
+    expect(tonsPercent(5, null)).toBeNull();
+    expect(tonsPercent(5, 0)).toBeNull();
+  });
+});
+
+describe("Weekly plan and material", () => {
+  it("finds the Monday of the week", () => {
+    expect(weekStartOf("2026-12-03")).toBe("2026-11-30"); // Thursday
+    expect(weekStartOf("2026-11-30")).toBe("2026-11-30"); // Monday
+    expect(weekStartOf("2026-12-06")).toBe("2026-11-30"); // Sunday
+    expect(addDays("2026-12-31", 1)).toBe("2027-01-01");
+  });
+
+  it("spreads planned tons evenly between start and finish", () => {
+    expect(plannedByDate(100, "2026-12-01", "2026-12-10", "2026-11-30")).toBe(0);
+    expect(plannedByDate(100, "2026-12-01", "2026-12-10", "2026-12-05")).toBe(50);
+    expect(plannedByDate(100, "2026-12-01", "2026-12-10", "2027-01-01")).toBe(100);
+    expect(plannedByDate(100, "2026-12-01", "2026-12-01", "2026-12-01")).toBe(100);
+    expect(plannedByDate(null, "2026-12-01", "2026-12-10", "2026-12-05")).toBeNull();
+    expect(plannedByDate(100, null, "2026-12-10", "2026-12-05")).toBeNull();
+  });
+
+  it("calls a project behind only past 5% of the job", () => {
+    expect(isBehind(45, 50, 100)).toBe(false);
+    expect(isBehind(44.9, 50, 100)).toBe(true);
+    expect(isBehind(0, null, 100)).toBe(false);
+  });
+
+  it("works out wastage", () => {
+    expect(wastage(5000, 4850, 90)).toEqual({ unaccounted: 60, pct: 1.2 });
+    expect(wastage(0, 0, 0)).toEqual({ unaccounted: 0, pct: null });
   });
 });

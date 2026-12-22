@@ -1,0 +1,13 @@
+- generic [active] [ref=f33e1]:
+  - generic "Loading" [ref=f33e2]:
+    - generic "Loading" [ref=f33e13]
+  - generic [ref=f33e34] [cursor=pointer]:
+    - button "Open Next.js Dev Tools" [ref=f33e35]
+    - generic [ref=f33e39]:
+      - button "Open issues overlay" [ref=f33e40]:
+        - generic [ref=f33e41]:
+          - generic [aria-hidden] [ref=f33e42]: "0"
+          - generic [ref=f33e43]: "1"
+        - generic [ref=f33e44]: Insight
+      - button "Collapse issues badge" [ref=f33e45]
+  - alert [ref=f33e48]

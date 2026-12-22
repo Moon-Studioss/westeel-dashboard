@@ -125,14 +125,13 @@ export async function getProjectCostData(
     ]);
 
   const hasExplicitContractValue = !!commRes.data;
-  const baseContractPaise = rupeesToPaise(commRes.data?.contract_value_excl_gst || 0);
   const variationInputs = (varRes.data || []).map((v) => ({
     id: "",
     amount_excl_gst: v.amount_excl_gst,
     status: v.status as "proposed" | "approved" | "rejected",
   }));
   const revisedContractValuePaise = computeRevisedContractValuePaise(
-    baseContractPaise,
+    commRes.data?.contract_value_excl_gst || 0,
     variationInputs
   );
 

@@ -10,6 +10,8 @@ import {
   getSalesAlerts,
 } from "@/lib/sales/queries";
 import { SalesWorkspaceClient } from "./sales-client";
+import { getSalesTeam } from "@/lib/sales/board";
+import { getMinMarginPerTon } from "@/lib/settings/flags";
 import { PageSkeleton } from "@/components/skeleton";
 
 
@@ -23,6 +25,8 @@ async function SalesWorkspaceContent() {
     lostReasons,
     salespeople,
     alerts,
+    team,
+    minMargin,
   ] = await Promise.all([
     getEnquiries(),
     getQuotations(),
@@ -31,6 +35,8 @@ async function SalesWorkspaceContent() {
     getLostReasons(),
     getSalespeople(),
     getSalesAlerts(),
+    getSalesTeam(),
+    getMinMarginPerTon(),
   ]);
 
   return (
@@ -42,6 +48,8 @@ async function SalesWorkspaceContent() {
       lostReasons={lostReasons}
       salespeople={salespeople}
       salesAlerts={alerts}
+      team={team}
+      minMargin={minMargin}
     />
   );
 }

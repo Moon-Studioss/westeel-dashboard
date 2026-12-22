@@ -4,7 +4,6 @@ import { useState } from "react";
 import { Users, UserPlus, X, Edit2, Trash2, AlertCircle, Loader2 } from "lucide-react";
 import { EmptyState, PageHeader, StatusDot } from "@/components/page-kit";
 import {
-  APP_ROLES,
   ROLE_LABELS,
   AppRole,
   EmployeeProfile,
@@ -37,7 +36,7 @@ export function EmployeeTable({ initialEmployees }: EmployeeTableProps) {
   const [password, setPassword] = useState("");
   const [phone, setPhone] = useState("");
   const [designation, setDesignation] = useState("Staff");
-  const [selectedRoles, setSelectedRoles] = useState<AppRole[]>(["site_engineer"]);
+  const [selectedRoles, setSelectedRoles] = useState<AppRole[]>([]);
 
   // Form State for Edit Employee
   const [editEmail, setEditEmail] = useState("");
@@ -49,15 +48,10 @@ export function EmployeeTable({ initialEmployees }: EmployeeTableProps) {
     setPassword("");
     setPhone("");
     setDesignation("Staff");
-    setSelectedRoles(["site_engineer"]);
+    setSelectedRoles([]);
     setError(null);
   };
 
-  const handleToggleRole = (role: AppRole) => {
-    setSelectedRoles((prev) =>
-      prev.includes(role) ? prev.filter((r) => r !== role) : [...prev, role]
-    );
-  };
 
   const handleCreateSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -145,10 +139,10 @@ export function EmployeeTable({ initialEmployees }: EmployeeTableProps) {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Employees"
+        title="Logins"
         summary={
           employees.length === 0
-            ? "No team members yet"
+            ? "No logins yet"
             : `${employees.filter((e) => e.isActive).length} active${
                 employees.some((e) => !e.isActive) ? ` · ${employees.filter((e) => !e.isActive).length} deactivated` : ""
               }`
@@ -162,7 +156,7 @@ export function EmployeeTable({ initialEmployees }: EmployeeTableProps) {
             className="fab inline-flex items-center gap-2 px-4 h-10 rounded-full bg-blue-600 text-white text-sm font-medium cursor-pointer"
           >
             <UserPlus className="w-4 h-4" />
-            <span>Add employee</span>
+            <span>Add login</span>
           </button>
         }
       />
@@ -171,8 +165,8 @@ export function EmployeeTable({ initialEmployees }: EmployeeTableProps) {
         {employees.length === 0 ? (
           <EmptyState
             icon={<Users />}
-            title="No team members yet"
-            text="Add each employee with their own username and password, then pick their role."
+            title="No logins yet"
+            text="Add one login each for the Accountant, Project Manager and Sales Manager, with their own username and password."
             action={
               <button
                 onClick={() => {
@@ -182,7 +176,7 @@ export function EmployeeTable({ initialEmployees }: EmployeeTableProps) {
                 className="inline-flex items-center gap-2 px-4 h-10 rounded-full bg-blue-600 text-white text-sm font-medium cursor-pointer"
               >
                 <UserPlus className="w-4 h-4" />
-                <span>Add employee</span>
+                <span>Add login</span>
               </button>
             }
           />
@@ -202,10 +196,9 @@ export function EmployeeTable({ initialEmployees }: EmployeeTableProps) {
               </thead>
               <tbody>
                 {employees.map((emp) => {
-                  const roles = emp.roles
-                    .filter((r) => !(r === "sales" && emp.roles.some((x) => x === "sales_lead" || x === "sales_field")))
-                    .map((r) => ROLE_LABELS[r])
-                    .join(", ");
+                  const roles =
+                    ROLE_CHOICES.find((c) => c.value === roleChoiceOf(emp.roles))?.label ??
+                    emp.roles.map((r) => ROLE_LABELS[r]).join(", ");
                   const username = emp.email?.endsWith("@westeel.test") ? emp.email.replace("@westeel.test", "") : emp.email;
                   return (
                     <tr key={emp.id} className="border-t border-[var(--line)]">
@@ -267,7 +260,7 @@ export function EmployeeTable({ initialEmployees }: EmployeeTableProps) {
             <div className="flex items-center justify-between pb-3 border-b border-slate-800">
               <h2 className="text-sm font-semibold text-slate-100 flex items-center gap-2">
                 <UserPlus className="w-4 h-4 text-amber-400" />
-                <span>Create New Employee Account</span>
+                <span>Add login</span>
               </h2>
               <button
                 onClick={() => setIsAddOpen(false)}
@@ -388,7 +381,7 @@ export function EmployeeTable({ initialEmployees }: EmployeeTableProps) {
                   className="px-4 py-2 rounded-full bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-semibold text-xs transition flex items-center gap-1.5 cursor-pointer"
                 >
                   {isSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                  <span>{isSubmitting ? "Creating..." : "Save Employee"}</span>
+                  <span>{isSubmitting ? "Creating..." : "Create login"}</span>
                 </button>
               </div>
             </form>
@@ -403,7 +396,7 @@ export function EmployeeTable({ initialEmployees }: EmployeeTableProps) {
             <div className="flex items-center justify-between pb-3 border-b border-slate-800">
               <h2 className="text-sm font-semibold text-slate-100 flex items-center gap-2">
                 <Edit2 className="w-4 h-4 text-amber-400" />
-                <span>Edit Employee: {editingEmployee.fullName}</span>
+                <span>Edit login: {editingEmployee.fullName}</span>
               </h2>
               <button
                 onClick={() => setEditingEmployee(null)}

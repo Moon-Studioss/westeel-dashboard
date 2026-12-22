@@ -1,0 +1,121 @@
+- generic [active] [ref=f35e1]:
+  - generic [ref=f35e2]:
+    - banner [ref=f35e3]:
+      - link [ref=f35e5] [cursor=pointer]:
+        - /url: /employee
+        - img "Westeel Buildings" [ref=f35e6]
+      - navigation "Sections" [ref=f35e7]:
+        - generic [ref=f35e8]:
+          - link "General" [ref=f35e9] [cursor=pointer]:
+            - /url: /employee
+          - link "Projects" [ref=f35e11] [cursor=pointer]:
+            - /url: /employee/site-report
+      - generic [ref=f35e13]:
+        - generic [ref=f35e14]:
+          - generic [ref=f35e15]: Z
+          - generic [ref=f35e16]: ZZ Test pm
+        - button "Sign Out" [ref=f35e18] [cursor=pointer]
+    - generic [ref=f35e23]:
+      - generic [ref=f35e24]:
+        - generic [ref=f35e25]:
+          - button "Light mode" [ref=f35e26] [cursor=pointer]
+          - button "Night mode" [ref=f35e33] [cursor=pointer]
+        - navigation "Pages" [ref=f35e36]:
+          - link "Daily Progress" [ref=f35e37] [cursor=pointer]:
+            - /url: /employee/site-report
+          - link "Weekly Update" [ref=f35e42] [cursor=pointer]:
+            - /url: /employee/weekly-update
+          - link "Material Register" [ref=f35e46] [cursor=pointer]:
+            - /url: /employee/materials
+          - link "My Reports" [ref=f35e58] [cursor=pointer]:
+            - /url: /employee/my-reports
+          - link "Drawings" [ref=f35e63] [cursor=pointer]:
+            - /url: /employee/drawings
+      - main [ref=f35e68]:
+        - generic [ref=f35e69]:
+          - generic [ref=f35e71]:
+            - heading "Material register" [level=1] [ref=f35e72]
+            - paragraph [ref=f35e73]: Wastage limit 3% of steel issued
+          - form "Add an entry" [ref=f35e74]:
+            - heading "Add an entry" [level=2] [ref=f35e75]
+            - generic [ref=f35e76]:
+              - generic [ref=f35e77]:
+                - generic [ref=f35e78]: Project
+                - combobox "Project" [ref=f35e79]:
+                  - option "ZZTEST-8474 · ZZ Test warehouse" [selected]
+              - generic [ref=f35e80]:
+                - generic [ref=f35e81]: Date
+                - textbox "Date" [ref=f35e82]: 2026-12-04
+              - generic [ref=f35e83]:
+                - generic [ref=f35e84]: Material
+                - textbox "Material" [ref=f35e85]:
+                  - /placeholder: e.g. ISMB 300 beams and plates
+            - generic [ref=f35e86]:
+              - generic [ref=f35e87]:
+                - generic [ref=f35e88]: Received (kg)
+                - spinbutton "Received (kg)" [ref=f35e89]
+              - generic [ref=f35e90]:
+                - generic [ref=f35e91]: Issued to work (kg)
+                - spinbutton "Issued to work (kg)" [ref=f35e92]
+              - generic [ref=f35e93]:
+                - generic [ref=f35e94]: Used, net fabricated (kg)
+                - spinbutton "Used, net fabricated (kg)" [ref=f35e95]
+              - generic [ref=f35e96]:
+                - generic [ref=f35e97]: Scrap returned (kg)
+                - spinbutton "Scrap returned (kg)" [ref=f35e98]
+            - generic [ref=f35e99]:
+              - generic [ref=f35e100]: Note (optional)
+              - textbox "Note (optional)" [ref=f35e101]
+            - button "Add entry" [ref=f35e103] [cursor=pointer]
+          - region "Wastage by project" [ref=f35e104]:
+            - heading "Wastage by project" [level=2] [ref=f35e105]
+            - table [ref=f35e107]:
+              - rowgroup [ref=f35e108]:
+                - row [ref=f35e109]:
+                  - columnheader "Project" [ref=f35e110]
+                  - columnheader "Issued (kg)" [ref=f35e111]
+                  - columnheader "Used (kg)" [ref=f35e112]
+                  - columnheader "Scrap (kg)" [ref=f35e113]
+                  - columnheader "Unaccounted (kg)" [ref=f35e114]
+                  - columnheader "Wastage" [ref=f35e115]
+              - rowgroup [ref=f35e116]:
+                - row [ref=f35e117]:
+                  - cell "ZZ Test warehouse ZZTEST-8474" [ref=f35e118]:
+                    - generic [ref=f35e119]: ZZ Test warehouse
+                    - generic [ref=f35e120]: ZZTEST-8474
+                  - cell "5,000" [ref=f35e121]
+                  - cell "4,850" [ref=f35e122]
+                  - cell "90" [ref=f35e123]
+                  - cell "60" [ref=f35e124]
+                  - cell "1.2%" [ref=f35e125]
+          - region "Recent entries" [ref=f35e128]:
+            - heading "Recent entries" [level=2] [ref=f35e129]
+            - table [ref=f35e131]:
+              - rowgroup [ref=f35e132]:
+                - row [ref=f35e133]:
+                  - columnheader "Date" [ref=f35e134]
+                  - columnheader "Material" [ref=f35e135]
+                  - columnheader "Received" [ref=f35e136]
+                  - columnheader "Issued to work" [ref=f35e137]
+                  - columnheader "Used" [ref=f35e138]
+                  - columnheader "Scrap returned" [ref=f35e139]
+              - rowgroup [ref=f35e140]:
+                - row [ref=f35e141]:
+                  - cell "3 Dec 2026" [ref=f35e142]
+                  - cell "ZZ ISMB 300 ZZTEST-8474" [ref=f35e143]:
+                    - generic [ref=f35e144]: ZZ ISMB 300
+                    - generic [ref=f35e145]: ZZTEST-8474
+                  - cell "—" [ref=f35e146]
+                  - cell "5,000" [ref=f35e147]
+                  - cell "4,850" [ref=f35e148]
+                  - cell "90" [ref=f35e149]
+  - generic [ref=f35e154] [cursor=pointer]:
+    - button "Open Next.js Dev Tools" [ref=f35e155]
+    - generic [ref=f35e159]:
+      - button "Open issues overlay" [ref=f35e160]:
+        - generic [ref=f35e161]:
+          - generic [aria-hidden] [ref=f35e162]: "0"
+          - generic [ref=f35e163]: "1"
+        - generic [ref=f35e164]: Insight
+      - button "Collapse issues badge" [ref=f35e165]
+  - alert [ref=f35e168]

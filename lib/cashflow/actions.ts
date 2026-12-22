@@ -190,13 +190,7 @@ export async function createCompanyCashItemAction(formData: FormData) {
       return { success: false, error: auth.error };
     }
 
-    // Section 5: Company cash items are RW for Director, R for Accounts
-    if (!auth.isDirector) {
-      return {
-        success: false,
-        error: "Unauthorized: Only the Director can add or edit company cash items",
-      };
-    }
+    // Director and Accounts add cash items (checkCashAuth allows only those two); only the Director deletes.
 
     const parsed = CreateCompanyCashItemSchema.safeParse({
       direction: formData.get("direction"),
@@ -281,11 +275,8 @@ export async function updateCompanyCashItemStatusAction(
   try {
     const supabase = await createClient();
     const auth = await checkCashAuth(supabase);
-    if (!auth.authorized || !auth.isDirector) {
-      return {
-        success: false,
-        error: "Unauthorized: Only the Director can update company cash items",
-      };
+    if (!auth.authorized) {
+      return { success: false, error: auth.error };
     }
 
     const parsed = UpdateCompanyCashItemStatusSchema.safeParse({ id, status });

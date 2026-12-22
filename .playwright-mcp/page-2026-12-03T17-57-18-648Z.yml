@@ -1,0 +1,45 @@
+- generic [active] [ref=f28e1]:
+  - generic [ref=f28e2]:
+    - banner [ref=f28e3]:
+      - link [ref=f28e5] [cursor=pointer]:
+        - /url: /employee
+        - img "Westeel Buildings" [ref=f28e6]
+      - navigation "Sections" [ref=f28e7]:
+        - generic [ref=f28e8]:
+          - link "General" [ref=f28e9] [cursor=pointer]:
+            - /url: /employee
+          - link "Accounts" [ref=f28e11] [cursor=pointer]:
+            - /url: /employee/invoices
+      - generic [ref=f28e13]:
+        - generic [ref=f28e14]:
+          - generic [ref=f28e15]: Z
+          - generic [ref=f28e16]: ZZ Test acc
+        - button "Sign Out" [ref=f28e18] [cursor=pointer]
+    - generic [ref=f28e23]:
+      - generic [ref=f28e24]:
+        - generic [ref=f28e25]:
+          - button "Light mode" [ref=f28e26] [cursor=pointer]
+          - button "Night mode" [ref=f28e33] [cursor=pointer]
+        - navigation "Pages" [ref=f28e36]:
+          - link "Invoices & Receipts" [ref=f28e37] [cursor=pointer]:
+            - /url: /employee/invoices
+          - link "Bills & Expenses" [ref=f28e42] [cursor=pointer]:
+            - /url: /employee/bills
+          - link "Purchase Orders" [ref=f28e47] [cursor=pointer]:
+            - /url: /employee/vendor-orders
+          - link "Bank & Cash" [ref=f28e54] [cursor=pointer]:
+            - /url: /employee/bank-balances
+          - link "Monthly Close" [ref=f28e58] [cursor=pointer]:
+            - /url: /employee/month-close
+      - main [ref=f28e63]:
+        - generic "Loading" [ref=f28e64]
+  - generic [ref=f28e85] [cursor=pointer]:
+    - button "Open Next.js Dev Tools" [ref=f28e86]
+    - generic [ref=f28e90]:
+      - button "Open issues overlay" [ref=f28e91]:
+        - generic [ref=f28e92]:
+          - generic [aria-hidden] [ref=f28e93]: "0"
+          - generic [ref=f28e94]: "1"
+        - generic [ref=f28e95]: Insight
+      - button "Collapse issues badge" [ref=f28e96]
+  - alert [ref=f28e99]

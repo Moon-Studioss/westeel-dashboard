@@ -1,4 +1,3 @@
-import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isTaskOverdue, isTaskBlocked } from "@/lib/rules/tasks";
 import { TaskItem, TaskComment, TaskKind, TaskStatus } from "./types";
@@ -218,64 +217,13 @@ export async function getTaskDetail(taskId: string): Promise<TaskItem | null> {
   } as TaskItem;
 }
 
-/**
- * Fetches projects assigned to the current employee (for issue raising dropdown).
- */
+/** Active projects for the issue dropdown (names only; any login may raise an issue on any project). */
 export async function getMyProjectsForIssues() {
-  const supabase = await createClient();
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) return [];
-
-  // Director can raise issue on any project
-  const { data: roles } = await supabase
-    .from("user_roles")
-    .select("role")
-    .eq("user_id", user.id);
-
-  const isDirector = (roles || []).some((r) => r.role === "director");
-
-  if (isDirector) {
-    const { data: projects } = await supabase
-      .from("projects")
-      .select("id, code, name")
-      .eq("status", "active")
-      .order("name", { ascending: true });
-    return projects || [];
-  }
-
-  // Employees can raise issues only on projects they belong to
-  const { data: members } = await supabase
-    .from("project_members")
-    .select(`
-      project_id,
-      projects!project_members_project_id_fkey (
-        id,
-        code,
-        name,
-        status
-      )
-    `)
-    .eq("user_id", user.id);
-
-  if (!members) return [];
-
-  interface RawProjectMember {
-    project_id: string;
-    projects: {
-      id: string;
-      code: string;
-      name: string;
-      status: string;
-    } | null;
-  }
-
-  const list = (members as unknown as RawProjectMember[])
-    .map((m) => m.projects)
-    .filter((p): p is { id: string; code: string; name: string; status: string } => p !== null && p.status === "active");
-
-  return list;
+  const { data } = await createAdminClient()
+    .from("projects")
+    .select("id, code, name")
+    .eq("status", "active")
+    .eq("is_archived", false)
+    .order("name", { ascending: true });
+  return data || [];
 }

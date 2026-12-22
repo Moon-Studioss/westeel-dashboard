@@ -18,7 +18,6 @@ import {
   markEnquiryLostAction,
   quickLogFollowupAction,
   createQuotationAction,
-  updateQuotationStatusAction,
   convertQuotationToProjectAction,
 } from "@/lib/sales/actions";
 import { SalesAlertItem } from "@/lib/sales/queries";
@@ -27,6 +26,8 @@ import { evaluateQuotationValidity, isFollowupDue, mapEnquiryRecordToTrackerInpu
 import { getIstDateString } from "@/lib/rules/alerts";
 import { SalesTrackerView } from "@/components/sales/sales-tracker-view";
 import { Users, FileText, PhoneCall, Calendar, AlertTriangle, CheckCircle2, Download, Plus, Search, X, Loader2, Building2, ChevronDown, ChevronRight, ExternalLink, Clock, Check, AlertCircle } from "lucide-react";
+import { QuoteActions, QuoteCostFields, DoneBySelect } from "@/components/sales/quote-actions";
+import type { SalesTeamMember } from "@/lib/sales/types";
 import { PageHeader, StatTile, StatusDot, StatusTabs, shortDate } from "@/components/page-kit";
 
 interface SalesWorkspaceClientProps {
@@ -35,6 +36,8 @@ interface SalesWorkspaceClientProps {
   initialCustomers: CustomerItem[];
   leadSources: LeadSourceItem[];
   lostReasons: LostReasonItem[];
+  minMargin: number | null;
+  team: SalesTeamMember[];
   salespeople: { id: string; full_name: string }[];
   salesAlerts: SalesAlertItem[];
 }
@@ -45,6 +48,8 @@ export function SalesWorkspaceClient({
   initialCustomers,
   leadSources,
   lostReasons,
+  minMargin,
+  team,
   salespeople,
   salesAlerts,
 }: SalesWorkspaceClientProps) {
@@ -773,50 +778,7 @@ export function SalesWorkspaceClient({
                           {/* Actions */}
                           <td className="py-3 px-4 text-right">
                             <div className="flex items-center justify-end gap-1.5">
-                              {/* Change status actions */}
-                              {q.status === "draft" && (
-                                <button
-                                  onClick={async () => {
-                                    startTransition(async () => {
-                                      const fd = new FormData();
-                                      fd.append("quotation_id", q.id);
-                                      fd.append("status", "sent");
-                                      const res = await updateQuotationStatusAction(null, fd);
-                                      if (res.error) setErrorMsg(res.error);
-                                      else {
-                                        setSuccessMsg(`Quotation ${q.quote_number} marked as Sent`);
-                                        router.refresh();
-                                      }
-                                    });
-                                  }}
-                                  disabled={isPending}
-                                  className="px-2 py-1 text-[11px] font-semibold rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 transition"
-                                >
-                                  Send Quote
-                                </button>
-                              )}
-
-                              {(q.status === "sent" || q.status === "negotiating") && (
-                                <button
-                                  onClick={async () => {
-                                    startTransition(async () => {
-                                      const fd = new FormData();
-                                      fd.append("quotation_id", q.id);
-                                      fd.append("status", "accepted");
-                                      const res = await updateQuotationStatusAction(null, fd);
-                                      if (res.error) setErrorMsg(res.error);
-                                      else {
-                                        setSuccessMsg(`Quotation ${q.quote_number} marked as Accepted`);
-                                        router.refresh();
-                                      }
-                                    });
-                                  }}
-                                  disabled={isPending}
-                                  className="px-2 py-1 text-[11px] font-semibold rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition"
-                                >
-                                  Mark Accepted
-                                </button>
-                              )}
+                              <QuoteActions q={q} owner lostReasons={lostReasons} />
 
                               {/* Rule S12 Conversion button */}
                               {isConvertible && (
@@ -1084,6 +1046,8 @@ export function SalesWorkspaceClient({
                   className="w-full p-2.5 rounded-xl border border-slate-200 bg-white text-slate-900 focus:outline-none focus:border-blue-500"
                 />
               </div>
+
+              <DoneBySelect team={team} className="w-full p-2.5 rounded-xl border border-slate-200 bg-white text-slate-900" />
 
               <div className="pt-2 flex items-center justify-end gap-2 border-t border-slate-100">
                 <button
@@ -1446,7 +1410,7 @@ export function SalesWorkspaceClient({
                   if (res.error) {
                     setErrorMsg(res.error);
                   } else {
-                    setSuccessMsg(`Quotation ${res.quoteNumber || ""} created successfully!`);
+                    setSuccessMsg(res.held ? `Quotation ${res.quoteNumber || ""} saved as a draft. Its margin is below the owner's minimum, so it went to the owner for approval.` : `Quotation ${res.quoteNumber || ""} created successfully!`);
                     setIsNewQuotationOpen(false);
                     router.refresh();
                   }
@@ -1475,36 +1439,7 @@ export function SalesWorkspaceClient({
                 </select>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-slate-700 font-semibold mb-1">
-                    Quoted Amount (₹ Ex-GST) *
-                  </label>
-                  <input
-                    type="number"
-                    name="amount_excl_gst"
-                    defaultValue={selectedEnquiryForQuotation?.expected_value_excl_gst || 0}
-                    required
-                    min={0}
-                    step={1000}
-                    className="w-full p-2.5 rounded-xl border border-slate-200 bg-white text-slate-900 focus:outline-none focus:border-blue-500 font-mono text-xs"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-slate-700 font-semibold mb-1">
-                    Version Number
-                  </label>
-                  <input
-                    type="number"
-                    name="version"
-                    defaultValue={1}
-                    min={1}
-                    required
-                    className="w-full p-2.5 rounded-xl border border-slate-200 bg-white text-slate-900 focus:outline-none focus:border-blue-500 font-mono text-xs"
-                  />
-                </div>
-              </div>
+              <QuoteCostFields key={selectedEnquiryForQuotation?.id} amount={selectedEnquiryForQuotation?.expected_value_excl_gst || 0} minMargin={minMargin} />
 
               <div className="grid grid-cols-2 gap-3">
                 <div>

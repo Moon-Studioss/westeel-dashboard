@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { AppRole } from "@/lib/auth/types";
 
 export const PROJECT_STATUSES = ["active", "on_hold", "closed", "cancelled"] as const;
 export type ProjectStatus = (typeof PROJECT_STATUSES)[number];
@@ -19,13 +18,13 @@ export const DELAY_REASONS = [
 export type DelayReason = (typeof DELAY_REASONS)[number];
 
 export const DELAY_REASON_LABELS: Record<DelayReason, string> = {
-  weather: "Adverse Weather",
-  client_site_not_ready: "Client Site Not Ready",
-  material_delay: "Material / Supply Delay",
-  drawings_pending: "Drawings / Approvals Pending",
-  labour_shortage: "Labour / Erection Shortage",
-  payment_delay: "Payment / Financial Hold",
-  other: "Other Reason",
+  weather: "Weather",
+  client_site_not_ready: "Client site not ready",
+  material_delay: "Material or supply delay",
+  drawings_pending: "Drawings or approvals pending",
+  labour_shortage: "Labour shortage",
+  payment_delay: "Payment hold",
+  other: "Other",
 };
 
 export interface ProjectStage {
@@ -34,20 +33,6 @@ export interface ProjectStage {
   name: string;
   created_at: string;
   updated_at: string;
-}
-
-export interface ProjectMember {
-  id: string;
-  project_id: string;
-  user_id: string;
-  member_role: AppRole;
-  created_at: string;
-  user?: {
-    id: string;
-    full_name: string;
-    email: string;
-    phone: string | null;
-  };
 }
 
 export interface ProjectMilestone {
@@ -79,6 +64,13 @@ export interface ProjectDetail {
   start_date: string;
   planned_completion_date: string;
   actual_completion_date: string | null;
+  steel_tons: number | null;
+  detailing_start?: string | null;
+  detailing_finish?: string | null;
+  fabrication_start?: string | null;
+  fabrication_finish?: string | null;
+  erection_start?: string | null;
+  erection_finish?: string | null;
   status: ProjectStatus;
   notes: string | null;
   is_archived: boolean;
@@ -87,8 +79,29 @@ export interface ProjectDetail {
   updated_at: string;
   current_stage?: ProjectStage | null;
   milestones?: ProjectMilestone[];
-  members?: ProjectMember[];
 }
+
+/** Blank means "not known yet". */
+const steelTons = z.preprocess((v) => (v === "" || v === null || v === undefined ? null : v), z.coerce.number().min(0, "Steel weight cannot be negative").max(1e6).nullable());
+
+const planDate = z.preprocess((v) => (v === "" || v === undefined ? null : v), z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable());
+
+/** Steel weight and the planned start and finish of detailing, fabrication and erection. */
+export const ProductionPlanSchema = z
+  .object({
+    id: z.string().uuid(),
+    steel_tons: steelTons,
+    detailing_start: planDate,
+    detailing_finish: planDate,
+    fabrication_start: planDate,
+    fabrication_finish: planDate,
+    erection_start: planDate,
+    erection_finish: planDate,
+  })
+  .refine(
+    (p) => (["detailing", "fabrication", "erection"] as const).every((a) => !p[`${a}_start`] || !p[`${a}_finish`] || p[`${a}_finish`]! >= p[`${a}_start`]!),
+    "A finish date cannot be before its start date.",
+  );
 
 export const CreateProjectSchema = z.object({
   name: z.string().min(2, "Project name must be at least 2 characters"),
@@ -100,6 +113,7 @@ export const CreateProjectSchema = z.object({
   planned_completion_date: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/, "Planned completion date must be YYYY-MM-DD"),
+  steel_tons: steelTons,
   notes: z.string().optional().nullable(),
 });
 
@@ -140,22 +154,4 @@ export const UpdateMilestoneSchema = z.object({
   status: z.enum(MILESTONE_STATUSES),
   delay_reason: z.enum(DELAY_REASONS).optional().nullable().or(z.literal("")),
   delay_note: z.string().optional().nullable(),
-});
-
-export const AssignMemberSchema = z.object({
-  project_id: z.string().uuid("Invalid project ID"),
-  user_id: z.string().uuid("Invalid user ID"),
-  member_role: z.enum([
-    "director",
-    "site_engineer",
-    "project_manager",
-    "accounts",
-    "purchase",
-    "sales",
-  ]),
-});
-
-export const RemoveMemberSchema = z.object({
-  project_id: z.string().uuid("Invalid project ID"),
-  user_id: z.string().uuid("Invalid user ID"),
 });

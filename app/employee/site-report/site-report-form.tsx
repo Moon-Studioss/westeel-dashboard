@@ -28,6 +28,11 @@ interface SiteReportFormProps {
     milestone_id?: string | null;
     own_headcount: number;
     subcontractor_headcount: number;
+    tons_detailed?: number;
+    tons_fabricated?: number;
+    tons_erected?: number;
+    tons_rework?: number;
+    safety_incidents?: number;
     materials_received?: string | null;
     materials_required?: string | null;
     problems_delays?: string | null;
@@ -77,6 +82,13 @@ export function SiteReportForm({ projects, prefilledReport }: SiteReportFormProp
   const [subcontractorHeadcount, setSubcontractorHeadcount] = useState(
     prefilledReport?.subcontractor_headcount?.toString() || draft?.subcontractorHeadcount || "0"
   );
+  const [tons, setTons] = useState<Record<"detailed" | "fabricated" | "erected" | "rework" | "incidents", string>>({
+    detailed: prefilledReport?.tons_detailed?.toString() || draft?.tons?.detailed || "0",
+    fabricated: prefilledReport?.tons_fabricated?.toString() || draft?.tons?.fabricated || "0",
+    erected: prefilledReport?.tons_erected?.toString() || draft?.tons?.erected || "0",
+    rework: prefilledReport?.tons_rework?.toString() || draft?.tons?.rework || "0",
+    incidents: prefilledReport?.safety_incidents?.toString() || draft?.tons?.incidents || "0",
+  });
   const [materialsReceived, setMaterialsReceived] = useState(
     prefilledReport?.materials_received || draft?.materialsReceived || ""
   );
@@ -125,6 +137,7 @@ export function SiteReportForm({ projects, prefilledReport }: SiteReportFormProp
           milestoneId,
           ownHeadcount,
           subcontractorHeadcount,
+          tons,
           materialsReceived,
           materialsRequired,
           problemsDelays,
@@ -147,6 +160,7 @@ export function SiteReportForm({ projects, prefilledReport }: SiteReportFormProp
     milestoneId,
     ownHeadcount,
     subcontractorHeadcount,
+    tons,
     materialsReceived,
     materialsRequired,
     problemsDelays,
@@ -164,6 +178,7 @@ export function SiteReportForm({ projects, prefilledReport }: SiteReportFormProp
     setMilestoneId("");
     setOwnHeadcount("0");
     setSubcontractorHeadcount("0");
+    setTons({ detailed: "0", fabricated: "0", erected: "0", rework: "0", incidents: "0" });
     setMaterialsReceived("");
     setMaterialsRequired("");
     setProblemsDelays("");
@@ -244,6 +259,11 @@ export function SiteReportForm({ projects, prefilledReport }: SiteReportFormProp
     if (milestoneId) formData.append("milestone_id", milestoneId);
     formData.append("own_headcount", ownHeadcount);
     formData.append("subcontractor_headcount", subcontractorHeadcount);
+    formData.append("tons_detailed", tons.detailed);
+    formData.append("tons_fabricated", tons.fabricated);
+    formData.append("tons_erected", tons.erected);
+    formData.append("tons_rework", tons.rework);
+    formData.append("safety_incidents", tons.incidents);
     if (materialsReceived) formData.append("materials_received", materialsReceived);
     if (materialsRequired) formData.append("materials_required", materialsRequired);
     if (problemsDelays) formData.append("problems_delays", problemsDelays);
@@ -275,8 +295,8 @@ export function SiteReportForm({ projects, prefilledReport }: SiteReportFormProp
   return (
     <div className="max-w-xl mx-auto space-y-6">
       <PageHeader
-        title={prefilledReport ? "Edit site report" : "Daily site report"}
-        summary="Today's work, headcount, materials and photos."
+        title={prefilledReport ? "Edit daily progress" : "Daily progress"}
+        summary="Today's work, tons done, headcount, delays and photos, one report per project."
         action={
           hasDraftRestored &&
           !prefilledReport && (
@@ -450,6 +470,35 @@ export function SiteReportForm({ projects, prefilledReport }: SiteReportFormProp
                 className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xs text-slate-100 focus:outline-none focus:border-amber-500 font-mono"
               />
             </div>
+          </div>
+        </div>
+
+        {/* Tons done today */}
+        <div className="bg-slate-900/70 border border-slate-800 rounded-xl p-4 space-y-3">
+          <div className="text-slate-300 font-semibold">Tons done today</div>
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            {([
+              ["detailed", "Detailed (MT)"],
+              ["fabricated", "Fabricated (MT)"],
+              ["erected", "Erected (MT)"],
+              ["rework", "Reworked (MT)"],
+              ["incidents", "Safety incidents"],
+            ] as const).map(([key, label]) => (
+              <div key={key}>
+                <label htmlFor={`tons-${key}`} className="block text-[11px] font-medium text-slate-400 mb-1">{label}</label>
+                <input
+                  id={`tons-${key}`}
+                  type="number"
+                  min="0"
+                  step={key === "incidents" ? "1" : "any"}
+                  inputMode={key === "incidents" ? "numeric" : "decimal"}
+                  required
+                  value={tons[key]}
+                  onChange={(e) => setTons({ ...tons, [key]: e.target.value })}
+                  className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xs text-slate-100 focus:outline-none focus:border-amber-500 font-mono"
+                />
+              </div>
+            ))}
           </div>
         </div>
 

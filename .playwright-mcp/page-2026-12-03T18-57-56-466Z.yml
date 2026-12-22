@@ -1,0 +1,102 @@
+- generic [ref=f3e1]:
+  - generic [ref=f3e2]:
+    - banner [ref=f3e3]:
+      - link [ref=f3e5] [cursor=pointer]:
+        - /url: /employee
+        - img "Westeel Buildings" [ref=f3e6]
+      - navigation "Sections" [ref=f3e7]:
+        - generic [ref=f3e8]:
+          - link "General" [ref=f3e10] [cursor=pointer]:
+            - /url: /employee
+          - link "Sales" [ref=f3e12] [cursor=pointer]:
+            - /url: /employee/quick-log
+      - generic [ref=f3e14]:
+        - generic [ref=f3e15]:
+          - generic [ref=f3e16]: Z
+          - generic [ref=f3e17]: ZZ Test sales
+        - button "Sign Out" [ref=f3e19] [cursor=pointer]
+    - generic [ref=f3e24]:
+      - generic [ref=f3e25]:
+        - generic [ref=f3e26]:
+          - button "Light mode" [ref=f3e27] [cursor=pointer]
+          - button "Night mode" [ref=f3e34] [cursor=pointer]
+        - navigation "Pages" [ref=f3e37]:
+          - link "Quick-Log (Call/Visit)" [ref=f3e39] [cursor=pointer]:
+            - /url: /employee/quick-log
+          - link "Enquiries & Quotes" [ref=f3e45] [cursor=pointer]:
+            - /url: /employee/enquiries
+          - link "My Numbers" [ref=f3e50] [cursor=pointer]:
+            - /url: /employee/enquiries?tab=tracker
+          - link "Sales Team" [ref=f3e55] [cursor=pointer]:
+            - /url: /employee/sales-team
+      - main [ref=f3e62]:
+        - generic [ref=f3e99]:
+          - generic [ref=f3e100]:
+            - generic [ref=f3e101]:
+              - heading "My enquiries" [level=1] [ref=f3e102]
+              - paragraph [ref=f3e103]: ₹0 in 1 open deal
+            - generic [ref=f3e104]:
+              - link "Log follow-up" [ref=f3e105] [cursor=pointer]:
+                - /url: /employee/quick-log
+              - button "New enquiry" [ref=f3e111] [cursor=pointer]
+          - generic [ref=f3e238]:
+            - generic [ref=f3e239]: Quotation WQ-2026-001-v2 saved as a draft. Its margin is below the owner's minimum, so it went to the owner for approval.
+            - button [ref=f3e244]
+          - generic [ref=f3e114]:
+            - generic [ref=f3e115]:
+              - generic [ref=f3e116]: My open pipeline
+              - generic [ref=f3e117]: ₹0
+              - generic [ref=f3e118]: 1 open or quoted
+            - generic [ref=f3e119]:
+              - generic [ref=f3e120]: Follow-ups due
+              - generic [ref=f3e121]: "0"
+              - generic [ref=f3e122]: Due today or earlier
+            - generic [ref=f3e123]:
+              - generic [ref=f3e124]: My quotations
+              - generic [ref=f3e125]: "3"
+              - generic [ref=f3e126]: 0 sent and waiting
+          - tablist "View" [ref=f3e127]:
+            - tab "Enquiries1" [ref=f3e128] [cursor=pointer]
+            - tab "Quotations3" [active] [selected] [ref=f3e248] [cursor=pointer]
+            - tab "My numbers" [ref=f3e130] [cursor=pointer]
+          - table [ref=f3e251]:
+            - rowgroup [ref=f3e252]:
+              - row [ref=f3e253]:
+                - columnheader "Quote Number" [ref=f3e254]
+                - columnheader "Enquiry" [ref=f3e255]
+                - columnheader "Amount (Ex-GST)" [ref=f3e256]
+                - columnheader "Validity" [ref=f3e257]
+                - columnheader "Status" [ref=f3e258]
+                - columnheader "Actions" [ref=f3e259]
+            - rowgroup [ref=f3e260]:
+              - row [ref=f3e261]:
+                - cell "WQ-2026-001-v2" [ref=f3e262]
+                - cell "ZZ Test warehouse 40x60" [ref=f3e263]
+                - cell "₹5,20,000" [ref=f3e264]
+                - cell "-" [ref=f3e265]
+                - cell "draft" [ref=f3e267]
+                - cell "With the owner" [ref=f3e268]
+              - row [ref=f3e271]:
+                - cell "ZZQ-3664dc" [ref=f3e272]
+                - cell "ZZ Test warehouse 40x60" [ref=f3e273]
+                - cell "₹5,20,000" [ref=f3e274]
+                - cell "-" [ref=f3e275]
+                - cell "rejected" [ref=f3e277]
+                - cell [ref=f3e278]
+              - row [ref=f3e279]:
+                - cell "ZZQ-53436f" [ref=f3e280]
+                - cell "ZZ Test warehouse 40x60" [ref=f3e281]
+                - cell "₹6,00,000" [ref=f3e282]
+                - cell "-" [ref=f3e283]
+                - cell "accepted" [ref=f3e285]
+                - cell [ref=f3e286]
+  - generic [ref=f3e84] [cursor=pointer]:
+    - button "Open Next.js Dev Tools" [ref=f3e85]
+    - generic [ref=f3e89]:
+      - button "Open issues overlay" [ref=f3e90]:
+        - generic [ref=f3e91]:
+          - generic [aria-hidden] [ref=f3e92]: "0"
+          - generic [ref=f3e93]: "1"
+        - generic [ref=f3e94]: Insight
+      - button "Collapse issues badge" [ref=f3e95]
+  - alert [ref=f3e98]

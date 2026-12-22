@@ -16,10 +16,10 @@ import {
   addDefaultMilestonesAction,
   createMilestoneAction,
   updateMilestoneAction,
-  assignProjectMemberAction,
-  removeProjectMemberAction,
+  updateProductionPlanAction,
 } from "@/lib/projects/actions";
-import { isProjectDelayed, formatMilestoneProgress } from "@/lib/rules/projects";
+import { ACTIVITIES, isBehind, isProjectDelayed, formatMilestoneProgress, plannedByDate, tonsPercent, TonsDone } from "@/lib/rules/projects";
+import { getIstDateString } from "@/lib/rules/alerts";
 import { DocumentItem, DOC_CATEGORIES } from "@/lib/documents/types";
 import {
   uploadDocumentAction,
@@ -31,19 +31,13 @@ import { BillingTab } from "./billing-tab";
 import { ProjectCostsData } from "@/lib/costs/types";
 import { OrdersTab } from "./orders-tab";
 import { ProfitabilityTab } from "./profitability-tab";
-import { ArrowLeft, CheckCircle2, Clock, MapPin, User, Phone, Layers, Users, Flag, Plus, Edit2, Trash2, Loader2, Check, AlertTriangle, FileText, Upload, Download, FileCheck, Ban, Lock } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Clock, MapPin, User, Phone, Layers, Flag, Plus, Edit2, Loader2, Check, AlertTriangle, FileText, Upload, Download, FileCheck, Ban, Lock } from "lucide-react";
 import { PageHeader, StatusDot, StatusTabs, shortDate } from "@/components/page-kit";
 
 interface ProjectDetailClientProps {
   project: ProjectDetail;
   stages: ProjectStage[];
-  activeEmployees: Array<{
-    id: string;
-    full_name: string;
-    email: string;
-    phone: string | null;
-    roles: string[];
-  }>;
+  tonsDone?: TonsDone;
   initialDocuments?: DocumentItem[];
   initialBillingData?: ProjectBillingData | null;
   initialCostData?: ProjectCostsData | null;
@@ -52,12 +46,13 @@ interface ProjectDetailClientProps {
 export function ProjectDetailClient({
   project,
   stages,
-  activeEmployees,
+  tonsDone,
   initialDocuments = [],
   initialBillingData = null,
   initialCostData = null,
 }: ProjectDetailClientProps) {
   const router = useRouter();
+  const today = getIstDateString();
   const searchParams = useSearchParams();
   const initialTabParam = searchParams.get("tab");
   const validInitialTab =
@@ -65,13 +60,12 @@ export function ProjectDetailClient({
     initialTabParam === "orders" ||
     initialTabParam === "profitability" ||
     initialTabParam === "milestones" ||
-    initialTabParam === "team" ||
     initialTabParam === "documents"
       ? initialTabParam
       : "overview";
 
   const [activeTab, setActiveTab] = useState<
-    "overview" | "milestones" | "team" | "documents" | "billing" | "orders" | "profitability"
+    "overview" | "milestones" | "documents" | "billing" | "orders" | "profitability"
   >(validInitialTab);
 
   // Loading states
@@ -84,9 +78,6 @@ export function ProjectDetailClient({
   const [editingMilestone, setEditingMilestone] = useState<ProjectMilestone | null>(null);
   const [isSubmittingMilestone, setIsSubmittingMilestone] = useState(false);
 
-  // Member Modal
-  const [isAssignMemberModalOpen, setIsAssignMemberModalOpen] = useState(false);
-  const [isSubmittingMember, setIsSubmittingMember] = useState(false);
 
   // Document states
   const [isUploadDocModalOpen, setIsUploadDocModalOpen] = useState(false);
@@ -237,36 +228,6 @@ export function ProjectDetailClient({
     setIsSubmittingMilestone(false);
   }
 
-  // Handle Assign Member
-  async function handleAssignMember(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setIsSubmittingMember(true);
-    setActionError(null);
-
-    const formData = new FormData(e.currentTarget);
-    formData.append("project_id", project.id);
-
-    const res = await assignProjectMemberAction(null, formData);
-    if (res.error) {
-      setActionError(res.error);
-    } else {
-      setIsAssignMemberModalOpen(false);
-      router.refresh();
-    }
-    setIsSubmittingMember(false);
-  }
-
-  // Handle Remove Member
-  async function handleRemoveMember(userId: string) {
-    setActionError(null);
-    const res = await removeProjectMemberAction(project.id, userId);
-    if (res.error) {
-      setActionError(res.error);
-    } else {
-      router.refresh();
-    }
-  }
-
   const currentStagePosition = project.current_stage?.position || 1;
 
   return (
@@ -306,7 +267,6 @@ export function ProjectDetailClient({
         tabs={[
           { key: "overview", label: "Overview" },
           { key: "milestones", label: "Milestones", count: project.milestones?.length || 0 },
-          { key: "team", label: "Team", count: project.members?.length || 0 },
           { key: "documents", label: "Documents", count: initialDocuments.length },
           { key: "billing", label: "Billing", count: initialBillingData?.invoices.length },
           { key: "orders", label: "Orders & costs", count: initialCostData?.orders.length },
@@ -317,6 +277,74 @@ export function ProjectDetailClient({
       {/* TAB 1: OVERVIEW & STAGES */}
       {activeTab === "overview" && (
         <div className="space-y-6">
+          <form
+            className="glass-panel rounded-2xl p-5 space-y-4"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              setActionError(null);
+              const f = Object.fromEntries([...new FormData(e.currentTarget)].map(([k, v]) => [k, String(v)]));
+              const res = await updateProductionPlanAction({ id: project.id, ...f });
+              if (res.error) setActionError(res.error);
+              else router.refresh();
+            }}
+          >
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <h3 className="font-semibold text-sm text-slate-900">Production plan</h3>
+              <div className="flex items-end gap-2">
+                <div>
+                  <label htmlFor="steel_tons" className="block text-xs text-slate-500 mb-1">Steel weight (MT)</label>
+                  <input id="steel_tons" name="steel_tons" type="number" min="0" step="any" inputMode="decimal" defaultValue={project.steel_tons ?? ""} className="w-32 h-9 px-3 rounded-lg border border-[var(--line)] bg-[var(--surface)] text-slate-900" />
+                </div>
+                <button type="submit" className="press h-9 px-4 btn-spatial-glass text-xs cursor-pointer">Save plan</button>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+              {ACTIVITIES.map(({ key, label }, i) => {
+                const prefix = (["detailing", "fabrication", "erection"] as const)[i];
+                const start = project[`${prefix}_start`] ?? null;
+                const finish = project[`${prefix}_finish`] ?? null;
+                const done = tonsDone?.[key] ?? 0;
+                const pct = tonsPercent(done, project.steel_tons);
+                const planned = plannedByDate(project.steel_tons, start, finish, today);
+                const plannedPct = tonsPercent(planned ?? 0, project.steel_tons);
+                const behind = isBehind(done, planned, project.steel_tons);
+                return (
+                  <fieldset key={key} className="space-y-2 min-w-0">
+                    <legend className="w-full flex justify-between text-xs text-slate-500">
+                      <span>{label}</span>
+                      <span className="tabular-nums">{done} {project.steel_tons ? `of ${project.steel_tons} MT` : "MT"}</span>
+                    </legend>
+                    <div className="relative h-1.5 rounded-full bg-[var(--line)]">
+                      <div className="h-full rounded-full" style={{ width: `${pct ?? 0}%`, background: behind ? "var(--critical)" : "var(--ink)" }} />
+                      {planned !== null && <span className="absolute -top-1 h-3.5 w-0.5 rounded bg-slate-500" style={{ left: `${plannedPct}%` }} aria-hidden="true" />}
+                    </div>
+                    <div className="text-xs">
+                      {planned === null ? (
+                        <span className="text-slate-500">Add start and finish to see the plan</span>
+                      ) : (
+                        <StatusDot tone={behind ? "bad" : "good"}>{behind ? `Behind: ${planned} MT planned by today` : `On plan: ${planned} MT planned by today`}</StatusDot>
+                      )}
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <label htmlFor={`${prefix}_start`} className="block text-[11px] text-slate-500 mb-1">Start</label>
+                        <input id={`${prefix}_start`} name={`${prefix}_start`} type="date" defaultValue={start ?? ""} className="w-full h-9 px-2 rounded-lg border border-[var(--line)] bg-[var(--surface)] text-slate-900 text-sm" />
+                      </div>
+                      <div>
+                        <label htmlFor={`${prefix}_finish`} className="block text-[11px] text-slate-500 mb-1">Finish</label>
+                        <input id={`${prefix}_finish`} name={`${prefix}_finish`} type="date" defaultValue={finish ?? ""} className="w-full h-9 px-2 rounded-lg border border-[var(--line)] bg-[var(--surface)] text-slate-900 text-sm" />
+                      </div>
+                    </div>
+                  </fieldset>
+                );
+              })}
+            </div>
+            <p className="text-xs text-slate-500">
+              {project.steel_tons ? "" : "Set the steel weight to see how much is done. "}
+              Tons come from the Project Manager&apos;s daily progress. The grey mark is where the plan says work should be today.
+              {tonsDone?.incidents ? ` ${tonsDone.incidents} safety ${tonsDone.incidents === 1 ? "incident" : "incidents"} reported.` : ""}
+            </p>
+          </form>
           {/* Stage Pipeline Visualizer */}
           <div className="bg-slate-900/60 border border-slate-800 rounded-xl p-5 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -631,91 +659,6 @@ export function ProjectDetailClient({
                         </tr>
                       );
                     })
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* TAB 3: TEAM MEMBERS */}
-      {activeTab === "team" && (
-        <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-slate-900/60 border border-slate-800 rounded-xl p-4">
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="font-semibold text-sm text-slate-100">Assigned Team Members</h3>
-                <span className="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono border border-slate-700">
-                  {project.members?.length || 0} assigned
-                </span>
-              </div>
-              <p className="text-xs text-slate-400 mt-0.5">
-                Assigned team members get contextual access to this project based on their departmental roles.
-              </p>
-            </div>
-
-            <button
-              onClick={() => setIsAssignMemberModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition cursor-pointer"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Assign Member</span>
-            </button>
-          </div>
-
-          {/* Members Table */}
-          <div className="bg-slate-900/50 border border-slate-800 rounded-xl overflow-hidden shadow-sm">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-950/60 border-b border-slate-800 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
-                  <tr>
-                    <th className="py-3 px-4">Employee</th>
-                    <th className="py-3 px-4">Email</th>
-                    <th className="py-3 px-4">Contact Phone</th>
-                    <th className="py-3 px-4">Assigned Role on Project</th>
-                    <th className="py-3 px-4 text-right">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-800/60">
-                  {(!project.members || project.members.length === 0) ? (
-                    <tr>
-                      <td colSpan={5} className="py-12 text-center text-slate-500">
-                        <Users className="w-8 h-8 mx-auto mb-2 text-slate-600" />
-                        <div>No members assigned to this project yet.</div>
-                        <div className="text-[11px] text-slate-400 mt-1">
-                          Click &quot;Assign Member&quot; to attach site engineers, project managers, or sales officers.
-                        </div>
-                      </td>
-                    </tr>
-                  ) : (
-                    project.members.map((m) => (
-                      <tr key={m.id} className="hover:bg-slate-800/30 transition">
-                        <td className="py-3 px-4 font-medium text-slate-100">
-                          {m.user?.full_name || "Unknown User"}
-                        </td>
-                        <td className="py-3 px-4 text-slate-300 font-mono text-[11px]">
-                          {m.user?.email || "—"}
-                        </td>
-                        <td className="py-3 px-4 text-slate-300 font-mono text-[11px]">
-                          {m.user?.phone || "—"}
-                        </td>
-                        <td className="py-3 px-4">
-                          <span className="inline-block px-2 py-0.5 rounded text-[11px] font-medium bg-amber-500/10 border border-amber-500/20 text-amber-300 capitalize">
-                            {m.member_role.replace("_", " ")}
-                          </span>
-                        </td>
-                        <td className="py-3 px-4 text-right">
-                          <button
-                            onClick={() => handleRemoveMember(m.user_id)}
-                            className="inline-flex items-center gap-1 px-2 py-1 rounded bg-rose-950/30 hover:bg-rose-900/50 text-rose-300 text-[11px] transition cursor-pointer border border-rose-800/30"
-                          >
-                            <Trash2 className="w-3 h-3" />
-                            <span>Remove</span>
-                          </button>
-                        </td>
-                      </tr>
-                    ))
                   )}
                 </tbody>
               </table>
@@ -1131,84 +1074,6 @@ export function ProjectDetailClient({
                 >
                   {isSubmittingMilestone && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   <span>Save Milestone</span>
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* MODAL 3: ASSIGN MEMBER */}
-      {isAssignMemberModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-150">
-          <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-xl shadow-2xl overflow-hidden">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-slate-800 bg-slate-950/40">
-              <h3 className="font-semibold text-sm text-slate-100">
-                Assign Team Member to Project
-              </h3>
-              <button
-                onClick={() => setIsAssignMemberModalOpen(false)}
-                className="text-slate-400 hover:text-slate-200"
-              >
-                ×
-              </button>
-            </div>
-            <form onSubmit={handleAssignMember} className="p-5 space-y-4 text-xs">
-              <div>
-                <label className="block text-[11px] font-medium text-slate-300 mb-1">
-                  Select Employee *
-                </label>
-                <select
-                  name="user_id"
-                  required
-                  defaultValue=""
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xs text-slate-100 focus:outline-none focus:border-amber-500"
-                >
-                  <option value="" disabled>
-                    Choose an employee...
-                  </option>
-                  {activeEmployees.map((emp) => (
-                    <option key={emp.id} value={emp.id}>
-                      {emp.full_name} ({emp.email})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-medium text-slate-300 mb-1">
-                  Project Role *
-                </label>
-                <select
-                  name="member_role"
-                  required
-                  defaultValue="site_engineer"
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xs text-slate-100 focus:outline-none focus:border-amber-500"
-                >
-                  <option value="site_engineer">Site Engineer</option>
-                  <option value="project_manager">Project Manager</option>
-                  <option value="sales">Sales Officer</option>
-                  <option value="accounts">Accounts Officer</option>
-                  <option value="purchase">Purchase Officer</option>
-                </select>
-              </div>
-
-              <div className="flex justify-end gap-2 pt-2 border-t border-slate-800">
-                <button
-                  type="button"
-                  onClick={() => setIsAssignMemberModalOpen(false)}
-                  disabled={isSubmittingMember}
-                  className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={isSubmittingMember}
-                  className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs disabled:opacity-50"
-                >
-                  {isSubmittingMember && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                  <span>Assign to Project</span>
                 </button>
               </div>
             </form>

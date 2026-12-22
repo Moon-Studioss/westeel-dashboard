@@ -12,9 +12,12 @@ interface TasksClientProps {
   initialTasks: TaskItem[];
   projects: Array<{ id: string; code: string; name: string }>;
   employees: Array<{ id: string; full_name: string; email: string }>;
+  title: string;
+  /** Pre-selected assignee when opened from a department tab. */
+  defaultAssignee?: string;
 }
 
-export function TasksClient({ initialTasks, projects, employees }: TasksClientProps) {
+export function TasksClient({ initialTasks, projects, employees, title, defaultAssignee }: TasksClientProps) {
   const router = useRouter();
 
   // Filters
@@ -170,7 +173,7 @@ export function TasksClient({ initialTasks, projects, employees }: TasksClientPr
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Tasks & issues"
+        title={title}
         summary={summary}
         action={
           <>
@@ -385,7 +388,7 @@ export function TasksClient({ initialTasks, projects, employees }: TasksClientPr
                   </label>
                   <select
                     name="assignee_id"
-                    defaultValue=""
+                    defaultValue={defaultAssignee ?? ""}
                     className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xs text-slate-100 focus:outline-none focus:border-amber-500"
                   >
                     <option value="">Unassigned</option>

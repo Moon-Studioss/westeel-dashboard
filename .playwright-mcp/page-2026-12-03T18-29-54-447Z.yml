@@ -1,0 +1,82 @@
+- generic [active] [ref=f34e1]:
+  - generic [ref=f34e2]:
+    - banner [ref=f34e3]:
+      - link [ref=f34e5] [cursor=pointer]:
+        - /url: /employee
+        - img "Westeel Buildings" [ref=f34e6]
+      - navigation "Sections" [ref=f34e7]:
+        - generic [ref=f34e8]:
+          - link "General" [ref=f34e9] [cursor=pointer]:
+            - /url: /employee
+          - link "Projects" [ref=f34e11] [cursor=pointer]:
+            - /url: /employee/site-report
+      - generic [ref=f34e13]:
+        - generic [ref=f34e14]:
+          - generic [ref=f34e15]: Z
+          - generic [ref=f34e16]: ZZ Test pm
+        - button "Sign Out" [ref=f34e18] [cursor=pointer]
+    - generic [ref=f34e23]:
+      - generic [ref=f34e24]:
+        - generic [ref=f34e25]:
+          - button "Light mode" [ref=f34e26] [cursor=pointer]
+          - button "Night mode" [ref=f34e33] [cursor=pointer]
+        - navigation "Pages" [ref=f34e36]:
+          - link "Daily Progress" [ref=f34e37] [cursor=pointer]:
+            - /url: /employee/site-report
+          - link "Weekly Update" [ref=f34e42] [cursor=pointer]:
+            - /url: /employee/weekly-update
+          - link "Material Register" [ref=f34e46] [cursor=pointer]:
+            - /url: /employee/materials
+          - link "My Reports" [ref=f34e58] [cursor=pointer]:
+            - /url: /employee/my-reports
+          - link "Drawings" [ref=f34e63] [cursor=pointer]:
+            - /url: /employee/drawings
+      - main [ref=f34e68]:
+        - generic [ref=f34e69]:
+          - generic [ref=f34e70]:
+            - generic [ref=f34e71]:
+              - heading "Weekly update" [level=1] [ref=f34e72]
+              - paragraph [ref=f34e73]: Week of 30 Nov 2026 · due 5 Dec 2026, 12 noon · 1 of 1 done
+            - tablist "Week" [ref=f34e75]:
+              - tab "This week" [selected] [ref=f34e76] [cursor=pointer]
+              - tab "Last week" [ref=f34e77] [cursor=pointer]
+          - form "ZZ Test warehouse" [ref=f34e78]:
+            - generic [ref=f34e79]:
+              - generic [ref=f34e80]:
+                - heading "ZZ Test warehouse" [level=2] [ref=f34e81]
+                - paragraph [ref=f34e82]: ZZTEST-8474 · detailing 100 · fabrication 20 · erection 0 MT of 100 MT
+              - generic [ref=f34e83]:
+                - generic [ref=f34e84]: Behind plan
+                - generic [ref=f34e86]: Sent 3 Dec 2026
+            - generic [ref=f34e89]:
+              - generic [ref=f34e90]:
+                - generic [ref=f34e91]: Complete (%)
+                - spinbutton "Complete (%)" [ref=f34e92]: "40"
+              - generic [ref=f34e93]:
+                - generic [ref=f34e94]: Delay this week
+                - combobox "Delay this week" [ref=f34e95]:
+                  - option "No delay"
+                  - option "Weather"
+                  - option "Client site not ready"
+                  - option "Material or supply delay" [selected]
+                  - option "Drawings or approvals pending"
+                  - option "Labour shortage"
+                  - option "Payment hold"
+                  - option "Other"
+            - generic [ref=f34e96]:
+              - generic [ref=f34e97]: What is causing it, and what is being done
+              - textbox "What is causing it, and what is being done" [ref=f34e98]: ZZ plates late from mill
+            - generic [ref=f34e99]:
+              - generic [ref=f34e100]: Rework, workshop or detailer issues (optional)
+              - textbox "Rework, workshop or detailer issues (optional)" [ref=f34e101]
+            - button "Update" [ref=f34e103] [cursor=pointer]
+  - generic [ref=f34e108] [cursor=pointer]:
+    - button "Open Next.js Dev Tools" [ref=f34e109]
+    - generic [ref=f34e113]:
+      - button "Open issues overlay" [ref=f34e114]:
+        - generic [ref=f34e115]:
+          - generic [aria-hidden] [ref=f34e116]: "0"
+          - generic [ref=f34e117]: "1"
+        - generic [ref=f34e118]: Insight
+      - button "Collapse issues badge" [ref=f34e119]
+  - alert [ref=f34e122]

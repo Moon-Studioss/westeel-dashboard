@@ -8,6 +8,8 @@ import {
   getLostReasons,
 } from "@/lib/sales/queries";
 import { EmployeeEnquiriesClient } from "./enquiries-client";
+import { getSalesTeam } from "@/lib/sales/board";
+import { getMinMarginPerTon } from "@/lib/settings/flags";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { PageSkeleton } from "@/components/skeleton";
@@ -15,13 +17,15 @@ import { PageSkeleton } from "@/components/skeleton";
 
 async function EmployeeEnquiriesContent() {
   await connection();
-  const [enquiries, quotations, customers, leadSources, lostReasons] =
+  const [enquiries, quotations, customers, leadSources, lostReasons, team, minMargin] =
     await Promise.all([
       getEnquiries(),
       getQuotations(),
       getCustomers(),
       getLeadSources(),
       getLostReasons(),
+      getSalesTeam(),
+      getMinMarginPerTon(),
     ]);
 
   const supabase = await createClient();
@@ -54,6 +58,8 @@ async function EmployeeEnquiriesContent() {
       customers={customers}
       leadSources={leadSources}
       lostReasons={lostReasons}
+      team={team}
+      minMargin={minMargin}
     />
   );
 }
